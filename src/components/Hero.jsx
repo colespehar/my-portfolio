@@ -120,8 +120,9 @@ export default function Hero() {
               Node.js, and AWS Cloud Architecture. I have a proven track record of
               transforming complex datasets into actionable insights through
               scalable web applications and real-time analytics. Beyond the IDE, I’m a
-              dedicated cyclist and golfer who believes the discipline of
-              sport translates directly into the precision of my code.
+              dedicated cyclist, golfer, and watch enthusiast who believes the
+              discipline of sport and the craft of watchmaking translate
+              directly into the precision of my code.
             </p>
 
             <div className="d-flex gap-2 mt-4">

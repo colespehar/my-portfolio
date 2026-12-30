@@ -8,15 +8,23 @@ export default function About() {
         {/* About Section */}
         <div data-aos="fade-up">
           <h2 className="fw-bold mb-4">About</h2>
+          <p className="lead mb-3">
+            I build tools that make complicated data easy to use. In wealth
+            management, that has meant a dashboard that brings advisors’
+            onboarding, rankings and performance into one place, a retirement
+            calculator, and the AWS pipeline that checks trade data before it
+            reaches them.
+          </p>
+          <p className="lead mb-3">
+            On my own time, I build things I’m curious about: an AI interviewer
+            that runs practice job interviews out loud and a tracker that reads
+            Call of Duty minimaps. For our engineering capstone, my team built a
+            cocktail app that won first place.
+          </p>
           <p className="lead mb-4">
-            I build software that bridges the gap between
-            sophisticated data and intuitive design. As a
-            Full-Stack Engineer with a background in
-            enterprise finance and freelance innovation, I’ve
-            spent my career scaling platforms like PrepPal and
-            architecting secure, cloud-native solutions. I thrive
-            at the intersection of TypeScript, React, and Node.js,
-            focusing on clean code that scales.
+            Whatever I’m building, the goal is the same: the complicated part
+            stays behind the scenes, and the person using it just gets their
+            answer.
           </p>
         </div>
 

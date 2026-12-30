@@ -2,11 +2,11 @@ import React, { useEffect, useRef } from "react";
 import Lottie from "lottie-react";
 import cycling from "../assets/animations/cycling.json";
 import golf from "../assets/animations/golf.json";
-import gym from "../assets/animations/gym.json";
+import watch from "../assets/animations/watch.json";
 
 import { HOBBIES } from "./hobbies.js";
 
-const DATA = { cycling, golf, gym };
+const DATA = { cycling, golf, watch };
 
 // These are looping decorative animations. The stylesheet's reduced-motion
 // rule only reaches CSS animations, so the JS-driven player needs its own

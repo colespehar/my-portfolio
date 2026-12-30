@@ -3,5 +3,5 @@
 export const HOBBIES = [
   { key: "cycling", label: "Cycling" },
   { key: "golf", label: "Golf" },
-  { key: "gym", label: "Gym" },
+  { key: "watch", label: "Watches" },
 ];
