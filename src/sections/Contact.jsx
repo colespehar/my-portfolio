@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Container, Row, Col, Form, Button, Alert } from "react-bootstrap";
 import { buildMailto, CONTACT_EMAIL as EMAIL } from "../utils/mailto.js";
 
 // Formspree form IDs are public by design (they ship in the page HTML), but
@@ -108,96 +107,83 @@ export default function Contact() {
 
   const errorProps = (field) =>
     fieldErrors[field]
-      ? { isInvalid: true, "aria-invalid": true, "aria-describedby": `contact-${field}-error` }
+      ? { "aria-invalid": true, "aria-describedby": `contact-${field}-error` }
       : {};
   const fieldError = (field) =>
     fieldErrors[field] && (
-      <Form.Control.Feedback type="invalid" id={`contact-${field}-error`}>
+      <span className="field-error" id={`contact-${field}-error`}>
         {fieldErrors[field]}
-      </Form.Control.Feedback>
+      </span>
     );
 
   return (
-    <section id="contact" className="py-4 bg-body-tertiary">
-      <Container>
-        <Row className="align-items-center g-4">
-          <Col lg={6} data-aos="fade-right">
-            <h2 className="fw-bold mt-3 mb-3">Let's Connect!</h2>
-            <p className="mb-0">Open to opportunities, freelance work, and interesting problems. Reach out and say hello!</p>
-          </Col>
-          <Col lg={6} data-aos="fade-left">
-            <div className="contact-box p-4 rounded-4">
-              <Form
-                action={ENDPOINT ?? undefined}
-                method={ENDPOINT ? "POST" : undefined}
-                onSubmit={onSubmit}
-                onChange={onChange}
-                noValidate
-              >
-                {/* Spam trap: bots fill this, humans never see it. */}
-                <input
-                  type="text"
-                  name="_gotcha"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  className="d-none"
-                  aria-hidden="true"
-                />
-
-                <Row className="g-3">
-                  <Col md={6}>
-                    <Form.Label htmlFor="contact-name" className="visually-hidden">Your Name</Form.Label>
-                    <Form.Control id="contact-name" name="name" required placeholder="Your Name" autoComplete="name" readOnly={sending} {...errorProps("name")} />
-                    {fieldError("name")}
-                  </Col>
-                  <Col md={6}>
-                    <Form.Label htmlFor="contact-email" className="visually-hidden">Email</Form.Label>
-                    <Form.Control id="contact-email" name="email" required type="email" placeholder="Email" autoComplete="email" readOnly={sending} {...errorProps("email")} />
-                    {fieldError("email")}
-                  </Col>
-                  <Col xs={12}>
-                    <Form.Label htmlFor="contact-message" className="visually-hidden">Message</Form.Label>
-                    <Form.Control id="contact-message" name="message" as="textarea" rows={4} required placeholder="Message..." readOnly={sending} {...errorProps("message")} />
-                    {fieldError("message")}
-                  </Col>
-
-                  <Col xs={12}>
-                    {/* aria-live so the outcome is announced, not just shown. */}
-                    <div role="status" aria-live="polite">
-                      {status === "sent" && (
-                        <Alert variant="success" className="mb-0 py-2">
-                          Thanks — your message is on its way. I’ll get back to you soon.
-                        </Alert>
-                      )}
-                      {status === "handoff" && (
-                        <Alert variant="info" className="mb-0 py-2">
-                          Your email app should have opened with the message ready to send.
-                          If nothing happened,{" "}
-                          <Alert.Link href={`mailto:${EMAIL}`}>email me directly</Alert.Link>.
-                        </Alert>
-                      )}
-                      {status === "error" && (
-                        <Alert variant="danger" className="mb-0 py-2">
-                          Couldn’t send your message. {errorMsg}{" "}
-                          <Alert.Link href={`mailto:${EMAIL}`}>Email me directly</Alert.Link> instead.
-                        </Alert>
-                      )}
-                    </div>
-                  </Col>
-
-                  <Col xs={12} className="d-flex justify-content-end">
-                    {/* aria-disabled, not disabled: disabling the focused button
-                        would drop keyboard focus to the top of the page. */}
-                    <Button type="submit" variant="primary" aria-disabled={sending}>
-                      {sending ? "Sending…" : "Send"}
-                    </Button>
-                  </Col>
-                </Row>
-              </Form>
+    <section id="contact">
+      <div className="wrap">
+        <div className="card contact">
+          <div>
+            <h2>Get in touch</h2>
+            <p>Send me a message here, or find me wherever you prefer.</p>
+            <div className="contact-links">
+              <a className="link" href="https://www.linkedin.com/in/colespehar/" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a className="link" href="https://github.com/colespehar" target="_blank" rel="noreferrer">GitHub</a>
+              <a className="link" href={`mailto:${EMAIL}`}>Email</a>
             </div>
-          </Col>
-        </Row>
-      </Container>
+          </div>
+          <form
+            action={ENDPOINT ?? undefined}
+            method={ENDPOINT ? "POST" : undefined}
+            onSubmit={onSubmit}
+            onChange={onChange}
+            noValidate
+          >
+            {/* Spam trap: bots fill this, humans never see it. */}
+            <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />
+
+            <div className="field">
+              <label htmlFor="contact-name">Name</label>
+              <input id="contact-name" name="name" required autoComplete="name" readOnly={sending} {...errorProps("name")} />
+              {fieldError("name")}
+            </div>
+            <div className="field">
+              <label htmlFor="contact-email">Email</label>
+              <input id="contact-email" name="email" type="email" required autoComplete="email" readOnly={sending} {...errorProps("email")} />
+              {fieldError("email")}
+            </div>
+            <div className="field">
+              <label htmlFor="contact-message">Message</label>
+              <textarea id="contact-message" name="message" rows={4} required readOnly={sending} {...errorProps("message")} />
+              {fieldError("message")}
+            </div>
+
+            {/* aria-disabled, not disabled: disabling the focused button
+                would drop keyboard focus to the top of the page. */}
+            <button type="submit" className="button" aria-disabled={sending}>
+              {sending ? "Sending…" : "Send message"}
+            </button>
+
+            {/* aria-live so the outcome is announced, not just shown. */}
+            <div role="status" aria-live="polite">
+              {status === "sent" && (
+                <p className="notice notice-sent">
+                  Thanks, your message is on its way. I’ll get back to you soon.
+                </p>
+              )}
+              {status === "handoff" && (
+                <p className="notice">
+                  Your email app should have opened with the message ready to send.
+                  If nothing happened, <a href={`mailto:${EMAIL}`}>email me directly</a>.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="notice notice-error">
+                  Couldn’t send your message. {errorMsg}{" "}
+                  <a href={`mailto:${EMAIL}`}>Email me directly</a> instead.
+                </p>
+              )}
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
   );
 }

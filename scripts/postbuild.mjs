@@ -1,10 +1,8 @@
-// Turns the client build into the page we ship: prerendered HTML with only the
-// CSS it needs, inlined. Together these let the first paint happen before any
-// other file arrives; either one alone gains little.
+// Turns the client build into the page we ship: prerendered HTML with the CSS
+// inlined, so the first paint does not wait for any other file.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { PurgeCSS } from "purgecss";
 
 const DIST = "dist";
 const SSR = "dist-ssr";
@@ -20,36 +18,21 @@ function replaceOnce(html, pattern, replacement, what) {
 // 1. Prerender.
 const { render } = await import(pathToFileURL(path.resolve(SSR, "entry-server.js")));
 const markup = await render();
-for (const id of ["hero", "about", "projects", "contact"]) {
+for (const id of ["hero", "work", "experience", "personal", "about", "contact"]) {
   if (!markup.includes(`id="${id}"`)) throw new Error(`postbuild: #${id} was not prerendered`);
 }
 let html = fs.readFileSync(page, "utf8");
 html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${markup}</div>`, "the page");
-fs.writeFileSync(page, html);
 
-// 2. Drop unused CSS.
+// 2. Inline the CSS.
 const [cssFile, ...extra] = fs.readdirSync(assets).filter((f) => f.endsWith(".css"));
 if (!cssFile || extra.length) throw new Error("postbuild: expected exactly one stylesheet");
 const cssPath = path.join(assets, cssFile);
-const [{ css }] = await new PurgeCSS().purge({
-  content: [page, `${assets}/!(HobbyAnimations)*.js`],
-  css: [cssPath],
-  safelist: {
-    // Classes react-bootstrap assembles at runtime.
-    standard: [
-      /^modal/, /^navbar/, /^nav-/, /^collaps/, /^fade/, /^show$/, /^btn/, /^alert/, /^badge/,
-      /^form-/, /^is-invalid$/, /^invalid-/, /^ratio/, /^col-/, /^row-cols/, /^aos-/,
-    ],
-    greedy: [/data-aos/, /data-bs-theme/],
-  },
-  variables: true,
-  keyframes: true,
-});
-
-// 3. Inline it.
+const css = fs.readFileSync(cssPath, "utf8").trim();
 html = replaceOnce(html, /<link rel="stylesheet"[^>]*>/, `<style>${css}</style>`, "the CSS");
+
 fs.writeFileSync(page, html);
-const kb = (n) => `${(n / 1024).toFixed(0)}KB`;
-console.log(`postbuild: CSS ${kb(fs.statSync(cssPath).size)} -> ${kb(css.length)}, index.html ${kb(html.length)}`);
 fs.rmSync(cssPath);
 fs.rmSync(SSR, { recursive: true });
+const kb = (n) => `${(n / 1024).toFixed(0)}KB`;
+console.log(`postbuild: CSS ${kb(css.length)}, index.html ${kb(html.length)}`);
