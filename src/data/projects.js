@@ -106,7 +106,7 @@ export const PROJECTS = [
 		categorygroup: "AI & Data",
 		tags: ["React", "Node.js", "MongoDB", "Google Cloud Vision", "AI"],
 		blurb:
-			"A full-stack web app that scans the ingredients you have and finds matching cocktail recipes. Built with React, Node.js, MongoDB, and the Google Cloud Vision API. Won 1st place at Engineering Capstone Day.",
+			"A full-stack web app that scans the ingredients you have and finds matching cocktail recipes. Built with React, Node.js, MongoDB, and the Google Cloud Vision API. Built with a team, it won 1st place at Engineering Capstone Day.",
 		img: snapmixImg,
 		thumb: snapmixImgSm,
 		media: {
