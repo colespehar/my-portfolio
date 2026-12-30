@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Single-page site: the section anchors (#work, #about, #contact) are
-     not separate URLs and must not be listed as such. -->
+<!-- The build adds each project page. The section anchors (#work, #about,
+     #contact) are not separate URLs and must not be listed as such. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://colecantcode.dev/</loc>
