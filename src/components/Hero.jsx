@@ -29,12 +29,12 @@ export default function Hero() {
 					<span aria-hidden="true">code.</span>
 				</h1>
 				<p>
-					I’m a full-stack software developer in Toronto. I build tools that make complicated data easy to use,
+					I’m a Full-Stack Software Developer in Toronto. I build tools that make complicated data easy to use,
 					mostly in React, Next.js, Node.js, Supabase and AWS.
 				</p>
 				<div className="actions">
-					<a className="button" href="#work">See for yourself</a>
-					<a className="link" href="#contact">Get in touch</a>
+					<a className="button" href="#work">See for Yourself</a>
+					<a className="link" href="#contact">Get in Touch</a>
 				</div>
 			</div>
 			<Dial />

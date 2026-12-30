@@ -121,7 +121,7 @@ export default function Contact() {
       <div className="wrap">
         <div className="card contact">
           <div>
-            <h2>Get in touch</h2>
+            <h2>Get in Touch</h2>
             <p>Send me a message here, or find me wherever you prefer.</p>
             <div className="contact-links">
               <a className="link" href="https://www.linkedin.com/in/colespehar/" target="_blank" rel="noreferrer">LinkedIn</a>
@@ -158,7 +158,7 @@ export default function Contact() {
             {/* aria-disabled, not disabled: disabling the focused button
                 would drop keyboard focus to the top of the page. */}
             <button type="submit" className="button" aria-disabled={sending}>
-              {sending ? "Sending…" : "Send message"}
+              {sending ? "Sending…" : "Send Message"}
             </button>
 
             {/* aria-live so the outcome is announced, not just shown. */}

@@ -72,7 +72,7 @@ function Portal() {
 				</g>
 			))}
 			<rect x="312" y="52" width="148" height="66" rx="12" fill="#14181b" stroke={BRASS} strokeWidth="2" />
-			<text x="386" y="92" textAnchor="middle" fill="#E6CB8D" fontWeight="600">One portal</text>
+			<text x="386" y="92" textAnchor="middle" fill="#E6CB8D" fontWeight="600">One Portal</text>
 		</svg>
 	);
 }
@@ -87,7 +87,7 @@ function Pipeline() {
 			<path d="M230 70l7 8 14-16" fill="none" stroke={BRASS} strokeWidth="2.5" />
 			<circle className="parcel" r="4" fill={BRASS} />
 			<g fill="#A3A9B0" textAnchor="middle">
-				<text x="60" y="118">Trade data</text>
+				<text x="60" y="118">Trade Data</text>
 				<text x="240" y="118">Checked</text>
 				<text x="420" y="118">Dashboards</text>
 			</g>

@@ -7,7 +7,7 @@ export default function Personal() {
 	return (
 		<section id="personal">
 			<div className="wrap">
-				<h2 className="h2-small">On my own time</h2>
+				<h2 className="h2-small">On My Own Time</h2>
 				<div className="rows">
 					{PERSONAL.map(({ id, title, stack, text, image, film, demo, code }) => (
 						<article className="row" key={id}>
@@ -21,7 +21,7 @@ export default function Personal() {
 								<div className="row-links">
 									{film && <FilmLink {...film} title={title} />}
 									{demo && (
-										<a className="link" href={demo} target="_blank" rel="noreferrer" aria-label={`Try it: ${title}`}>Try it</a>
+										<a className="link" href={demo} target="_blank" rel="noreferrer" aria-label={`Try It: ${title}`}>Try It</a>
 									)}
 									{code && (
 										<a className="link" href={code} target="_blank" rel="noreferrer" aria-label={`Code for ${title}`}>Code</a>
