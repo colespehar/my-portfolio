@@ -130,11 +130,9 @@ export const PROJECTS = [
 			type: "image",
 			poster: minimapImg,
 		},
-		// No hosted demo yet. Omit rather than pointing at a placeholder — the
-		// card only renders a Demo button when there is a real link.
-		links: {
-			github: "https://github.com/colespehar/ai-minimap-tracker",
-		},
+		// No hosted demo or public repo yet — the card only renders buttons for
+		// links that exist.
+		links: {},
 	},
 ];
 

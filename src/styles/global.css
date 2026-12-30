@@ -410,15 +410,15 @@ body {
 
 /* The previous ring was rgba(255,255,255,0.06) with outline:none on top of it,
    which is invisible against the dark contact box — keyboard users had no way
-   to tell which field they were in. :focus-visible keeps it off for mouse
-   clicks while meeting the 3:1 the indicator needs. */
+   to tell which field they were in. The ring is a light tint because the
+   accent itself falls short of 3:1 contrast on these dark backgrounds. */
 #contact .form-control:focus {
   border-color: rgba(255, 255, 255, 0.28) !important;
 }
 
 #contact .form-control:focus-visible {
-  border-color: var(--custom-accent) !important;
-  box-shadow: 0 0 0 3px rgba(161, 0, 242, 0.55) !important;
+  border-color: #c77dff !important;
+  box-shadow: 0 0 0 3px #c77dff !important;
   outline: 2px solid transparent; /* visible in forced-colors mode */
   outline-offset: 2px;
 }
@@ -960,5 +960,13 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* aos.css hides [data-aos] until AOS animates it in. AOS is disabled under
+     this preference and never sees the lazy-loaded sections, so without this
+     they stay invisible. */
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
