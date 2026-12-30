@@ -1,25 +1,22 @@
 <!doctype html>
-<!-- Dark-only by design: the stylesheet has no light-theme variants. Setting
-     this here rather than from JS means no flash of the wrong theme on load. -->
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/webp" href="./favicon.webp" />
+    <link rel="icon" type="image/webp" href="/favicon.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- LCP element is the hero background. Preloading it lets the fetch start
-         with the HTML instead of waiting for the stylesheet to parse. -->
-    <link rel="preload" as="image" href="/purplebg-mobile.webp" media="(max-width: 767px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/purplebgupdated.webp" media="(min-width: 767.02px)" fetchpriority="high" />
+    <!-- Both fonts show on the first screen, so fetch them with the HTML. -->
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/archivo-headline.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/instrument-sans.woff2" crossorigin />
     <!-- Tells the browser to render scrollbars, form controls and the like
          in dark, instead of light chrome around a dark page. -->
     <meta name="color-scheme" content="dark" />
     <title>Cole Spehar — Full-Stack Software Developer</title>
     <meta
       name="description"
-      content="Full-Stack Software Developer based in Toronto working in React, Next.js, Node.js, Supabase, and AWS. Selected work in data platforms, ETL pipelines, and AI applications."
+      content="Full-Stack Software Developer based in Toronto working in React, Next.js, Node.js, Supabase, and AWS. See my work: an inventory system, advisor dashboards and data pipelines."
     />
     <meta name="author" content="Cole Spehar" />
-    <meta name="theme-color" content="#a100f2" />
+    <meta name="theme-color" content="#0c0e10" />
     <link rel="canonical" href="https://colecantcode.dev/" />
 
     <!-- Open Graph / LinkedIn. Crawlers do not resolve relative paths, so
@@ -39,7 +36,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Cole Spehar — Full-Stack Software Developer, Toronto. React, Next.js, Supabase, AWS."
+      content="Cole can code, with the ’t in can’t scribbled out, beside a watch dial. Cole Spehar, full-stack software developer, Toronto."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -51,7 +48,7 @@
     <meta name="twitter:image" content="https://colecantcode.dev/og-image.jpg" />
     <meta
       name="twitter:image:alt"
-      content="Cole Spehar — Full-Stack Software Developer, Toronto. React, Next.js, Supabase, AWS."
+      content="Cole can code, with the ’t in can’t scribbled out, beside a watch dial. Cole Spehar, full-stack software developer, Toronto."
     />
     <script type="application/ld+json">
       {
@@ -60,6 +57,7 @@
         "name": "Cole Spehar",
         "url": "https://colecantcode.dev/",
         "jobTitle": "Full-Stack Software Developer",
+        "worksFor": { "@type": "Organization", "name": "Grewal Guyatt LLP" },
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Toronto",
@@ -69,15 +67,8 @@
         "sameAs": ["https://github.com/colespehar", "https://www.linkedin.com/in/colespehar/"]
       }
     </script>
-    <!-- The built page is prerendered; these parts otherwise wait for JS. -->
-    <noscript>
-      <style>
-        [data-aos] { opacity: 1 !important; transform: none !important; }
-        #hero .untyped { visibility: visible !important; }
-      </style>
-    </noscript>
   </head>
-  <body>
+  <body id="top">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

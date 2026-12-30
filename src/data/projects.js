@@ -1,146 +1,113 @@
-// IMPORT ALL ASSETS (Vite will now include them in dist/assets/)
-import advisorPic from "../assets/advisorpicture.webp";
-import advisorPicSm from "../assets/advisorpicture-768.webp";
+import dashboard from "../assets/dashboard.webp";
+import dashboardSm from "../assets/dashboard-768.webp";
+import retirement from "../assets/retirement-chart.webp";
+import cocktail from "../assets/cocktail.webp";
+import cocktailSm from "../assets/cocktail-768.webp";
+import interview from "../assets/interview-prep-img.webp";
+import interviewSm from "../assets/interview-prep-img-768.webp";
+import minimap from "../assets/minimaptrack.webp";
+import minimapSm from "../assets/minimaptrack-768.webp";
 
-import awsImg from "../assets/aws.webp";
-
-import retireImg from "../assets/retire.webp";
-import retireImgSm from "../assets/retire-768.webp";
-
-import interviewImg from "../assets/interview-prep-img.webp";
-import interviewImgSm from "../assets/interview-prep-img-768.webp";
-
-import snapmixImg from "../assets/snapnmix.webp";
-import snapmixImgSm from "../assets/snapnmix-768.webp";
-
-import minimapImg from "../assets/minimaptrack.webp";
-import minimapImgSm from "../assets/minimaptrack-768.webp";
-
-// `thumb` is a 768px copy for the cards; the modal shows the full-size image.
-export const PROJECTS = [
+// The two big cards. `drawing` names a component in components/Drawings.jsx and
+// is used where there is no screenshot to show.
+export const FEATURED = [
 	{
-		id: 1,
-		title: "Centralized Advisor Dashboard",
-		category: "work",
-		categorygroup: "WellingtonAccess",
-		tags: [
-			"React",
-			"Chart.js",
-			"Redshift",
-			"AWS",
-			"Bootstrap",
-			"JavaScript",
-			"UI/UX",
+		id: "inventory",
+		role: "Sole developer, Grewal Guyatt",
+		title: "Inventory Management System",
+		text: [
+			"Shows who has what: every laptop, monitor, keyboard, mouse and app, with serial numbers.",
+			"It also manages subscriptions and what they cost, tracks recycled electronics and logs every change.",
 		],
-		blurb:
-			"A centralized advisor hub built with React, JavaScript, CSS, and Bootstrap to streamline access to onboarding trackers, advisor leaderboards, and hierarchy views. Includes interactive Chart.js performance visualizations and a fully responsive design backed by SQL-driven dashboards.",
-		img: advisorPic,
-		thumb: advisorPicSm,
-		media: {
-			type: "video",
-			// Short silent clip for the muted hover preview; the modal keeps the
-			// full-length video with audio.
-			preview: "/media/advisor-preview.mp4",
-			poster: advisorPic,
-			modal: "/media/advisor-720p.mp4",
-		},
-		// Internal Wellington-Altus work — no public demo or repo to link to.
-		links: {},
+		stack: "Next.js, Supabase, moving to AWS",
+		drawing: "inventory",
 	},
-
 	{
-		id: 2,
-		title: "AWS Glue ETL for Trade Data",
-		category: "work",
-		categorygroup: "Backend & Cloud",
-		tags: ["AWS", "Glue", "Python", "S3", "Lambda", "Redshift"],
-		blurb:
-			"A fully automated ETL pipeline for processing NBIN trade data, using AWS Glue, S3, Lambda, Athena, and Redshift. Integrated validation logic ensured accurate and reliable delivery of clean trade data to advisor dashboards.",
-		img: awsImg,
-		media: {
-			type: "image",
-			poster: awsImg,
+		id: "dashboard",
+		role: "Lead developer, Wellington-Altus",
+		title: "Centralized Advisor Dashboard",
+		text: [
+			"One home for the apps investment advisors and their associates use. It tracks client onboarding, ranks the top advisors and maps out the advisor hierarchy.",
+		],
+		stack: "React, Chart.js, SQL, Redshift",
+		image: {
+			src: dashboard,
+			srcSet: `${dashboardSm} 768w, ${dashboard} 1280w`,
+			sizes: "(max-width: 900px) 100vw, 820px",
+			width: 1280,
+			height: 720,
+			alt: "The advisor dashboard, with charts for onboarding progress",
 		},
-	},
-
-	{
-		id: 3,
-		title: "Retirement Decumulation Calculator",
-		category: "work",
-		categorygroup: "Frontend & UI",
-		tags: ["React", "Bootstrap", "Chart.js", "Finance"],
-		blurb:
-			"An interactive platform built with React, Bootstrap, and Chart.js to help advisors manage retirement portfolios. Features data-driven fund visualizations, permission-based access controls, and responsive layouts for desktop and mobile.",
-		img: retireImg,
-		thumb: retireImgSm,
-		media: {
-			type: "image",
-			poster: retireImg,
-		},
-	},
-
-	{
-		id: 4,
-		title: "AI Interview Platform",
-		category: "personal",
-		categorygroup: "AI & Data",
-		tags: ["Next.js", "TypeScript", "Firebase", "Google Gemini", "AI"],
-		blurb:
-			"An AI-powered interview preparation platform simulating real job interviews using Vapi voice agents and Google Gemini. Built with Next.js, Firebase, and Tailwind CSS for responsive design and integrated with shadcn/ui for a polished UI experience.",
-		img: interviewImg,
-		thumb: interviewImgSm,
-		media: {
-			type: "image",
-			poster: interviewImg,
-		},
-		links: {
-			github: "https://github.com/colespehar/preppal_ai_interview",
-			demo: "https://preppal-ai-interview.vercel.app/sign-in",
-		},
-	},
-
-	{
-		id: 5,
-		title: "AI Cocktail Generator",
-		category: "personal",
-		categorygroup: "AI & Data",
-		tags: ["React", "Node.js", "MongoDB", "Google Cloud Vision", "AI"],
-		blurb:
-			"A full-stack web app that scans the ingredients you have and finds matching cocktail recipes. Built with React, Node.js, MongoDB, and the Google Cloud Vision API. Built with a team, it won 1st place at Engineering Capstone Day.",
-		img: snapmixImg,
-		thumb: snapmixImgSm,
-		media: {
-			type: "video",
-			// Short silent clip for the muted hover preview; the modal keeps the
-			// full-length video with audio.
-			preview: "/media/snapmix-preview.mp4",
-			poster: snapmixImg,
-			modal: "/media/snapmix-720p.mp4",
-		},
-		links: {
-			github: "https://github.com/colespehar/snapnmix",
-			demo: "https://snapnmix.com/",
-		},
-	},
-
-	{
-		id: 6,
-		title: "AI Mini-map Arrow Tracker",
-		category: "personal",
-		categorygroup: "AI & Data",
-		tags: ["Python", "Computer Vision", "Analytics", "AI"],
-		blurb:
-			"A real-time minimap tracking system for Call of Duty gameplay, built with Python and computer vision. Detects player movement, death events, and objectives for advanced analytics and team performance review.",
-		img: minimapImg,
-		thumb: minimapImgSm,
-		media: {
-			type: "image",
-			poster: minimapImg,
-		},
-		// No hosted demo or public repo yet — the card only renders buttons for
-		// links that exist.
-		links: {},
+		film: { src: "/media/advisor-720p.mp4", label: "Watch the one-minute film" },
 	},
 ];
 
-export const ALL_TAG = "All";
+export const WORK = [
+	{
+		id: "support",
+		role: "Sole developer, Grewal Guyatt",
+		title: "Support Portal",
+		text: ["One place for staff to get help from IT, HR and finance."],
+		stack: "Next.js, Supabase, moving to AWS",
+		drawing: "portal",
+	},
+	{
+		id: "etl",
+		role: "Lead developer, Wellington-Altus",
+		title: "AWS Glue ETL for Trade Data",
+		text: [
+			"An automated pipeline that takes in trade data from NBIN and checks it’s accurate before advisors see it.",
+		],
+		stack: "AWS Glue, Lambda, S3, CloudWatch, Athena, Redshift",
+		drawing: "pipeline",
+	},
+	{
+		id: "retirement",
+		role: "Lead developer, Wellington-Altus",
+		title: "Retirement Calculator",
+		text: [
+			"Advisors enter a client’s savings, contributions, interest rate and time frame, and it calculates how their retirement funds could grow.",
+		],
+		stack: "React, Chart.js, Bootstrap",
+		image: { src: retirement, width: 782, height: 411, alt: "The retirement calculator’s growth chart" },
+	},
+];
+
+const thumb = (sm, src, width, height, alt, position) => ({
+	src,
+	srcSet: `${sm} 768w, ${src} ${width}w`,
+	sizes: "(max-width: 640px) 92vw, 267px",
+	width,
+	height,
+	alt,
+	position,
+});
+
+export const PERSONAL = [
+	{
+		id: "cocktail",
+		title: "AI Cocktail Generator",
+		stack: "React, Node.js, MongoDB",
+		text: "Scan the bottles you have and it finds drinks you can make. My team won first place with it at Engineering Capstone Day.",
+		image: thumb(cocktailSm, cocktail, 1280, 720, "The cocktail app beside a phone", "12% 50%"),
+		film: { src: "/media/snapmix-720p.mp4", label: "Watch" },
+		demo: "https://snapnmix.com/",
+		code: "https://github.com/colespehar/snapnmix",
+	},
+	{
+		id: "interview",
+		title: "AI Interview Platform",
+		stack: "Next.js, TypeScript, Firebase",
+		text: "Practice job interviews out loud with an AI interviewer that gives you feedback.",
+		image: thumb(interviewSm, interview, 1400, 785, "The PrepPal home screen", "50% 0"),
+		demo: "https://preppal-ai-interview.vercel.app/sign-in",
+		code: "https://github.com/colespehar/preppal_ai_interview",
+	},
+	{
+		id: "minimap",
+		title: "AI Mini-map Tracker",
+		stack: "Python, computer vision",
+		text: "Reads a Call of Duty minimap in real time to track movement, deaths and objectives.",
+		image: thumb(minimapSm, minimap, 1400, 785, "The minimap tracker labelling players", "0 0"),
+	},
+];

@@ -1,6 +1,6 @@
 # colecantcode.dev
 
-Personal portfolio — React 19 + Vite, styled with Bootstrap 5.
+Personal portfolio — React 19 + Vite, plain CSS, no UI libraries.
 
 ## Getting started
 
@@ -33,13 +33,17 @@ but never expose a real secret this way.
 
 ```
 src/
-  components/   Navbar, Hero, project card + modal, error boundary
-  sections/     About, Projects, Contact (lazy-loaded)
-  data/         projects.js — the project list
+  components/   Header, Hero, the watch dial, drawings, pictures, film dialog
+  sections/     Work, Experience, Personal, About, Contact
+  data/         projects.js (all projects), profile.js (jobs and skills)
+  hooks/        useScrollFrame.js
   styles/       global.css
-  assets/       images (WebP) and Lottie animations
-public/media/   project demo videos
+  assets/       images (WebP) and fonts
+public/media/   project films
 ```
+
+To change a project, job or skill, edit the files in `src/data/`. A work project
+has either an `image` or a `drawing` (a component in `components/Drawings.jsx`).
 
 ## Build
 
@@ -47,29 +51,22 @@ public/media/   project demo videos
 
 1. `vite build` writes the site to `dist/`.
 2. A second Vite build compiles `src/entry-server.jsx` to `dist-ssr/`.
-3. `scripts/postbuild.mjs` renders the page into `dist/index.html`, strips CSS
-   the site does not use, inlines the rest, and deletes `dist-ssr/`.
+3. `scripts/postbuild.mjs` renders the page into `dist/index.html`, inlines the
+   CSS and deletes `dist-ssr/`.
 
-Visitors therefore see the page before any JavaScript arrives. Two rules follow:
-
-- The first render must not read `window`, `localStorage` or the date in a way
-  that differs from the prerendered HTML. Do that in an effect.
-- PurgeCSS keeps classes it finds in the built files. A class name assembled at
-  runtime needs an entry in the safelist in `scripts/postbuild.mjs`.
+Visitors therefore see the page before any JavaScript arrives. So the first
+render must not read `window` or the clock in a way that differs from the
+prerendered HTML. Do that in an effect, as `Dial.jsx` does.
 
 The site must be served from the domain root (`base: "/"`).
 
 ## Notes
 
-- The three page sections are `React.lazy`-loaded behind an error boundary,
-  so a failed chunk fetch degrades to a retry prompt rather than a blank page.
-- The Lottie player (~200KB) is deliberately kept out of the eager bundle via
-  a dynamic import in `Hero`. Do not add `lottie-react` to `manualChunks` in
-  `vite.config.js` — that would pull it back onto the critical path.
-- Project images are WebP. `projects.js` entries with `media.type: "video"`
-  must point `preview`/`modal` at an actual video file; the card falls back
-  to the poster image otherwise.
-- Style project card titles through `.project-card .card-title`. React-Bootstrap
-  renders `Card.Title` as a `<div>`, so an `h5` selector never matches it.
-- Below 992px everything in a project card is centred (text, tags, buttons);
-  from 992px up it is all left-aligned. Change them together.
+- The headline says "can’t" with the ’t scribbled out. Its `aria-label` gives screen
+  readers "Cole can code."
+- The moving light on the dial is one layer turned with a `transform`. Animating
+  the gradient itself redraws it every frame, which is slow.
+- Every animation stops under `prefers-reduced-motion`.
+- The fonts are cut down to basic Latin letters, and Archivo to the one width and
+  weights used. Any other character falls back to a system font. Both are under
+  the SIL Open Font License (see `src/assets/fonts`).
