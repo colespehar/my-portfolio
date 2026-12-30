@@ -31,8 +31,7 @@ html { background: var(--bg); scrollbar-gutter: stable; scroll-behavior: smooth;
 body {
   overflow-x: hidden;
   overflow-x: clip;
-  /* The hobby pattern, fading in down the first screen. */
-  background: linear-gradient(var(--bg) 64px, transparent 960px) no-repeat 50% 0 / 100% 960px, url("../assets/hobby-pattern.svg") 50% 0, var(--bg);
+  background: url("../assets/hobby-pattern.svg") 50% 0, var(--bg);
   color: var(--text);
   font: 17px/1.6 "Instrument Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
