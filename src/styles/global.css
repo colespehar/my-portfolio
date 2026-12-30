@@ -235,8 +235,8 @@ body {
   font-weight: 700;
 }
 
-#about h5.text-primary {
-  color: #fff !important;
+#about h4 {
+  color: #fff;
   font-size: 0.95rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -291,6 +291,19 @@ body {
 .project-card .card-title {
   color: #f2f2f2 !important;
   font-weight: 600;
+}
+
+/* Fixed size: badges sit inside the title and would scale with it. */
+.project-card .badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Cards without buttons keep that row's space, so blurbs line up across a row. */
+@media (min-width: 576px) {
+  .project-card .blurb-wrap:last-child {
+    margin-bottom: 31px;
+  }
 }
 
 .project-card .project-blurb {
@@ -846,11 +859,15 @@ body {
 /* ==============================
    SECTION HEADINGS & PROJECTS — RESPONSIVE
 ============================== */
-@media (max-width: 992px) {
+@media (max-width: 991.98px) {
   #about h2,
   #projects h2,
   #contact h2 {
     font-size: 1.75rem;
+    text-align: center;
+  }
+
+  #projects h3 {
     text-align: center;
   }
 
@@ -884,11 +901,10 @@ body {
 /* ==============================
    MOBILE BUTTONS & LAYOUT
 ============================== */
-@media (max-width: 576px) {
+@media (max-width: 575.98px) {
   .project-card .btn {
     font-size: 0.85rem;
     padding: 0.4rem 0.85rem;
-    margin: 0.25rem;
   }
 }
 

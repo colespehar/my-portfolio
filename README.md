@@ -57,3 +57,5 @@ public/media/   project demo videos
   to the poster image otherwise.
 - Style project card titles through `.project-card .card-title`. React-Bootstrap
   renders `Card.Title` as a `<div>`, so an `h5` selector never matches it.
+- Below 992px everything in a project card is centred (text, tags, buttons);
+  from 992px up it is all left-aligned. Change them together.
