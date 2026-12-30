@@ -24,9 +24,10 @@ export default function Interests() {
 			async ([entry]) => {
 				if (!entry.isIntersecting) return;
 				near.disconnect();
-				const { load } = await import("../utils/hobbyPlayer.js");
-				if (gone) return;
-				players.current = HOBBIES.map(([id], i) => load(id, list.current.children[i].firstChild));
+				// Without the player the labels still say it all.
+				const player = await import("../utils/hobbyPlayer.js").catch(() => null);
+				if (gone || !player) return;
+				players.current = HOBBIES.map(([id], i) => player.load(id, list.current.children[i].firstChild));
 				players.current.forEach((player) => player.show(STILL));
 			},
 			{ rootMargin: "600px" }

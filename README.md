@@ -88,7 +88,8 @@ The site must be served from the domain root (`base: "/"`).
   `src/assets/hobbies/`, loaded as they come near the screen and recoloured in `global.css`.
   Anything that moves for more than five seconds needs a pause button (`useAnimation`
   has the state for one, and stops offscreen).
-- Every colour is a variable at the top of `global.css`.
+- The site's colours are variables at the top of `global.css`. The terminal sets its own in
+  `.terminal`, and `public/404.html` has its own copy.
 - The faint bikes, watches, golf clubs and balls behind the page are one repeating tile,
   `src/assets/hobby-pattern.svg`. Its `stroke-opacity` sets how strong they look.
 - The terminal's commands are in `Terminal.jsx`. The four projects it lists are `SELECTED`

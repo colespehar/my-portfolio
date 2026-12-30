@@ -96,7 +96,7 @@ export default function Snake({ onEnd }) {
 				onKeyDown={(e) => {
 					if (e.key === "Escape") onEnd(score);
 					const to = KEYS[e.key];
-					if (!to || e.ctrlKey || e.metaKey) return;
+					if (!to || e.ctrlKey || e.metaKey || e.altKey) return;
 					e.preventDefault();
 					turn(to);
 				}}
@@ -104,7 +104,7 @@ export default function Snake({ onEnd }) {
 					from.current = [e.clientX, e.clientY];
 				}}
 				onPointerMove={(e) => {
-					if (!from.current) return;
+					if (!from.current || !e.buttons) return;
 					const [x, y] = [e.clientX - from.current[0], e.clientY - from.current[1]];
 					if (Math.max(Math.abs(x), Math.abs(y)) < 18) return;
 					turn(Math.abs(x) > Math.abs(y) ? [Math.sign(x), 0] : [0, Math.sign(y)]);

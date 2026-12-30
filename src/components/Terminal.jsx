@@ -90,7 +90,9 @@ export default function Terminal() {
 	const onKeyDown = (e) => {
 		if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
 		e.preventDefault();
-		recall.current = Math.min(lines.length, Math.max(0, recall.current + (e.key === "ArrowUp" ? 1 : -1)));
+		const next = Math.min(lines.length, Math.max(0, recall.current + (e.key === "ArrowUp" ? 1 : -1)));
+		if (next === recall.current) return;
+		recall.current = next;
 		setValue(recall.current ? lines.at(-recall.current).typed : "");
 	};
 
