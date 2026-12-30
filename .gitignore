@@ -28,3 +28,5 @@ dist-ssr
 *.sln
 *.sw?
 * [0-9].*
+# QA evidence
+build/qa/

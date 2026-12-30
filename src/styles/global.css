@@ -867,6 +867,10 @@ body {
     text-align: center;
   }
 
+  .project-card-tags {
+    justify-content: center;
+  }
+
   .project-card h5 {
     font-size: 1.15rem;
   }
@@ -884,10 +888,6 @@ body {
     font-size: 0.85rem;
     padding: 0.4rem 0.85rem;
     margin: 0.25rem;
-  }
-
-  .project-card .d-flex.flex-wrap.gap-1 {
-    justify-content: center !important;
   }
 }
 

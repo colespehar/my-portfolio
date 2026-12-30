@@ -109,9 +109,11 @@ export default function ProjectCard({ project, onOpen }) {
       </div>
 
       <Card.Body className="d-flex flex-column">
-        <Card.Title className="d-flex align-items-start justify-content-between gap-2">
-          <span>{project.title}</span>
-          <span className="d-flex gap-1 flex-wrap justify-content-end">
+        {/* Tags sit under the title: side by side, a long tag cannot shrink and
+            spills out of narrow cards. */}
+        <Card.Title>
+          <span className="d-block">{project.title}</span>
+          <span className="project-card-tags d-flex gap-1 flex-wrap mt-2">
             {project.tags.slice(0, 3).map((tg) => (
               <Badge key={tg} bg="secondary" pill>
                 {tg}
