@@ -2,11 +2,13 @@ import dashboard from "../assets/dashboard.webp";
 import dashboardSm from "../assets/dashboard-768.webp";
 import retirement from "../assets/retirement-chart.webp";
 import cocktail from "../assets/cocktail.webp";
+import cocktailXs from "../assets/cocktail-400.webp";
 import cocktailSm from "../assets/cocktail-768.webp";
 import interview from "../assets/interview-prep-img.webp";
+import interviewXs from "../assets/interview-prep-img-400.webp";
 import interviewSm from "../assets/interview-prep-img-768.webp";
 import minimap from "../assets/minimaptrack.webp";
-import minimapSm from "../assets/minimaptrack-768.webp";
+import minimapXs from "../assets/minimaptrack-400.webp";
 
 // The two big cards. `drawing` names a component in components/Drawings.jsx and
 // is used where there is no screenshot to show.
@@ -38,7 +40,7 @@ export const FEATURED = [
 			height: 720,
 			alt: "The advisor dashboard, with charts for onboarding progress",
 		},
-		film: { src: "/media/advisor-720p.mp4", label: "Watch the One-Minute Film" },
+		film: { src: "/media/advisor-720p.mp4", captions: "/media/advisor.en.vtt", label: "Watch the One-Minute Film" },
 	},
 ];
 
@@ -73,10 +75,10 @@ export const WORK = [
 	},
 ];
 
-const thumb = (sm, src, width, height, alt, position) => ({
+const thumb = (xs, sm, src, width, height, alt, position) => ({
 	src,
-	srcSet: `${sm} 768w, ${src} ${width}w`,
-	sizes: "(max-width: 640px) 92vw, 267px",
+	srcSet: `${xs} 400w, ${sm ? `${sm} 768w, ` : ""}${src} ${width}w`,
+	sizes: "(max-width: 640px) 92vw, 237px",
 	width,
 	height,
 	alt,
@@ -89,9 +91,8 @@ export const PERSONAL = [
 		title: "AI Cocktail Generator",
 		stack: "React, Node.js, MongoDB",
 		text: "Scan the bottles you have and it finds drinks you can make. My team won first place with it at Engineering Capstone Day.",
-		image: thumb(cocktailSm, cocktail, 1280, 720, "The cocktail app beside a phone", "12% 50%"),
-		film: { src: "/media/snapmix-720p.mp4", label: "Watch" },
-		demo: "https://snapnmix.com/",
+		image: thumb(cocktailXs, cocktailSm, cocktail, 1280, 720, "The cocktail app beside a phone", "12% 50%"),
+		film: { src: "/media/snapmix-720p.mp4", captions: "/media/snapmix.en.vtt", label: "Watch" },
 		code: "https://github.com/colespehar/snapnmix",
 	},
 	{
@@ -99,7 +100,7 @@ export const PERSONAL = [
 		title: "AI Interview Platform",
 		stack: "Next.js, TypeScript, Firebase",
 		text: "Practice job interviews out loud with an AI interviewer that gives you feedback.",
-		image: thumb(interviewSm, interview, 1400, 785, "The PrepPal home screen", "50% 0"),
+		image: thumb(interviewXs, interviewSm, interview, 1400, 1086, "The PrepPal home screen", "50% 0"),
 		demo: "https://preppal-ai-interview.vercel.app/sign-in",
 		code: "https://github.com/colespehar/preppal_ai_interview",
 	},
@@ -108,6 +109,6 @@ export const PERSONAL = [
 		title: "AI Mini-Map Tracker",
 		stack: "Python, computer vision",
 		text: "Reads a Call of Duty minimap in real time to track movement, deaths and objectives.",
-		image: thumb(minimapSm, minimap, 1400, 785, "The minimap tracker labelling players", "0 0"),
+		image: thumb(minimapXs, null, minimap, 634, 582, "The minimap tracker labelling players, deaths and the hill"),
 	},
 ];

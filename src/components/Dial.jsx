@@ -13,6 +13,7 @@ const clock = new Intl.DateTimeFormat("en-CA", {
 	day: "numeric",
 	hourCycle: "h23",
 });
+const spoken = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
 
 function torontoTime() {
 	const parts = {};
@@ -59,7 +60,8 @@ function Hand({ ref, tip, width, start }) {
 }
 
 /** A working watch: Toronto time and date, with a second hand that ticks eight times a second. */
-export default function Dial() {
+export default function Dial({ paused }) {
+	const face = useRef(null);
 	const shine = useRef(null);
 	const hour = useRef(null);
 	const minute = useRef(null);
@@ -74,23 +76,28 @@ export default function Dial() {
 			hour.current.setAttribute("transform", `rotate(${((t.hour % 12) + m / 60) * 30} 200 200)`);
 			minute.current.setAttribute("transform", `rotate(${m * 6} 200 200)`);
 			date.current.textContent = t.day;
-			return t.second;
+			face.current.setAttribute("aria-label", `A watch dial showing ${spoken.format(new Date())} in Toronto`);
+			return t.second * 1000 + (Date.now() % 1000);
 		};
-		// Browsers slow timers and pause animations in background tabs, so line
-		// the second hand up again whenever the tab comes back.
+		// The second hand can fall out of step when the tab is hidden or the
+		// computer sleeps, so line it up again whenever it is noticeably off.
 		const sync = () => {
 			if (document.hidden) return;
-			const s = set();
-			for (const a of second.current.getAnimations?.() ?? []) a.currentTime = s * 1000;
+			const now = set();
+			if (paused) return;
+			for (const a of second.current.getAnimations?.() ?? []) {
+				const off = Math.abs((a.currentTime % 60000) - now);
+				if (Math.min(off, 60000 - off) > 200) a.currentTime = now;
+			}
 		};
 		sync();
-		const timer = setInterval(set, 5000);
+		const timer = setInterval(sync, 5000);
 		document.addEventListener("visibilitychange", sync);
 		return () => {
 			clearInterval(timer);
 			document.removeEventListener("visibilitychange", sync);
 		};
-	}, []);
+	}, [paused]);
 
 	// Turning one layer with a transform is cheap; redrawing the gradient is not.
 	useScrollFrame(
@@ -103,7 +110,7 @@ export default function Dial() {
 	return (
 		<div className="dial">
 			<i ref={shine} />
-			<svg viewBox="0 0 400 400" role="img" aria-label="A watch dial showing the current time in Toronto">
+			<svg ref={face} viewBox="0 0 400 400" role="img" aria-label="A watch dial">
 				<circle cx="200" cy="200" r="197" fill="none" stroke="#3a3f45" strokeWidth="2" />
 				<circle cx="200" cy="200" r="191" fill="none" stroke="#22262a" strokeWidth="6" />
 				<Marks radius={185} length={4} count={240} width={0.5} colour="#5d636a" />

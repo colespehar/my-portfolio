@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 const ITEMS = [
 	["Laptop", "M5 5h16v11H5zM2 20h22"],
@@ -78,8 +78,17 @@ function Portal() {
 }
 
 function Pipeline() {
+	const svg = useRef(null);
+
+	// Off screen, the moving dot would still cost work on every frame.
+	useEffect(() => {
+		const seen = new IntersectionObserver(([entry]) => entry.target.classList.toggle("offscreen", !entry.isIntersecting));
+		seen.observe(svg.current);
+		return () => seen.disconnect();
+	}, []);
+
 	return (
-		<svg viewBox="0 0 480 130" role="img" aria-label="Trade data is checked, then sent to the dashboards">
+		<svg ref={svg} viewBox="0 0 480 130" role="img" aria-label="Trade data is checked, then sent to the dashboards">
 			<path d="M60 70H420" stroke="#6b727a" />
 			<circle cx="60" cy="70" r="13" fill="#14181b" stroke="#F2EEE6" strokeWidth="1.5" />
 			<circle cx="420" cy="70" r="13" fill="#14181b" stroke="#F2EEE6" strokeWidth="1.5" />
