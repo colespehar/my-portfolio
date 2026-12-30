@@ -12,10 +12,12 @@ dist
 dist-ssr
 *.local
 
-# Local env — .env.example is the committed template
+# Local env — .env.example is the committed template, and .env.production
+# holds only public build-time values
 .env
 .env.*
 !.env.example
+!.env.production
 
 # Editor directories and files
 .vscode/*
