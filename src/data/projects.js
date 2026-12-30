@@ -123,3 +123,15 @@ export const PERSONAL = [
 		image: thumb(minimapXs, null, minimap, 634, 582, "The minimap tracker labelling players, deaths and the hill"),
 	},
 ];
+
+const { image: dashboardImage } = FEATURED.find((p) => p.id === "dashboard");
+const { image: cocktailImage } = PERSONAL.find((p) => p.id === "cocktail");
+const still = ({ src, srcSet, width, height, alt }) => ({ src, srcSet, width, height, alt });
+
+// The four links on the first screen, with the picture each one shows.
+export const SELECTED = [
+	{ id: "dashboard", title: "Centralized Advisor Dashboard", note: "Lead Developer, Wellington-Altus", href: "#work-dashboard", image: still(dashboardImage) },
+	{ id: "inventory", title: "Inventory Management System", note: "Sole Developer, Grewal Guyatt", href: "#work-inventory", drawing: "inventory" },
+	{ id: "cocktail", title: "AI Cocktail Generator", note: "First place, Engineering Capstone Day", href: "#personal-cocktail", image: still(cocktailImage) },
+	{ id: "arcade", title: ARCADE.title, note: "In design, C++ and ESP32", href: `/projects/${ARCADE.id}/`, image: still(ARCADE.image) },
+];
