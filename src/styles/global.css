@@ -571,7 +571,7 @@ form .button { justify-self: start; }
   .plate a { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 14px; }
   .plotter-demo { border-radius: 10px; }
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .site-header .wrap { padding-block: 8px 2px; }
   .site-header nav { gap: 0; width: 100%; justify-content: space-between; } /* Under the name: five links do not fit beside it. */
 }
