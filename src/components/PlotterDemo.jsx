@@ -4,16 +4,12 @@ import beamImage from "../assets/projects/plotter-front-beam.webp";
 import penImage from "../assets/projects/plotter-front-pen.webp";
 import MotionToggle from "./MotionToggle.jsx";
 import { useAnimation } from "../hooks/useAnimation.js";
+import { arc, DOCK, follow, plan } from "../utils/plotter.js";
 
-// Everything here is in millimetres from the board's lower left corner, as in
-// the CAD model. Only the SVG at the end turns y upside down.
-const DOCK = [-55, 457];
+// In millimetres, y up. Only the SVG at the end turns y upside down.
 const PEN = [609.5, 457]; // Where the pen is in the pictures.
 
 const line = (...points) => points;
-const circle = (cx, cy, r) =>
-	Array.from({ length: 41 }, (_, i) => [cx + r * Math.cos((i * Math.PI) / 20), cy + r * Math.sin((i * Math.PI) / 20)]);
-
 // The Toronto skyline, one stroke after another.
 const STROKES = [
 	line(
@@ -24,28 +20,10 @@ const STROKES = [
 	),
 	line([1090, 160], [130, 160]),
 	line([200, 120], [1010, 120]),
-	circle(930, 690, 62),
+	arc(930, 690, 62, 0, 360),
 ];
 
-// The whole trip as straight moves: dock, each stroke, dock. Pen-up moves go faster.
-const MOVES = [];
-{
-	let at = DOCK;
-	let start = 0.6;
-	const go = (to, draws, speed, stroke) => {
-		const time = Math.hypot(to[0] - at[0], to[1] - at[1]) / speed;
-		MOVES.push({ from: at, to, start, end: (start += time), draws, stroke });
-		at = to;
-	};
-	STROKES.forEach((points, stroke) => {
-		go(points[0], false, 900);
-		points.slice(1).forEach((p) => go(p, true, 520, stroke));
-	});
-	go(DOCK, false, 900);
-}
-const DONE = MOVES.at(-1).end;
-const HOLD = 3.5;
-const FADE = 0.8;
+const PLAN = plan(STROKES);
 
 const flip = (y) => 1042 - y;
 const toPath = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${flip(y).toFixed(1)}`).join("");
@@ -60,19 +38,11 @@ export default function PlotterDemo() {
 	const [paused, setPaused] = useAnimation(
 		root,
 		useCallback((seconds) => {
-			const t = seconds % (DONE + HOLD + FADE);
-			let at = DOCK;
-			const drawn = STROKES.map((points) => [points[0]]);
-			for (const { from, to, start, end, draws, stroke } of MOVES) {
-				if (t < start) break;
-				const part = Math.min(1, (t - start) / (end - start));
-				at = [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part];
-				if (draws) drawn[stroke].push(at);
-			}
+			const { at, drawn, ink: strength } = follow(PLAN, seconds);
 			beam.current.setAttribute("transform", `translate(${at[0] - PEN[0]} 0)`);
 			pen.current.setAttribute("transform", `translate(0 ${PEN[1] - at[1]})`);
-			ink.current.setAttribute("d", drawn.filter((s) => s.length > 1).map(toPath).join(""));
-			ink.current.setAttribute("opacity", Math.min(1, Math.max(0, (DONE + HOLD + FADE - t) / FADE)));
+			ink.current.setAttribute("d", drawn.map(toPath).join(""));
+			ink.current.setAttribute("opacity", strength);
 		}, [])
 	);
 

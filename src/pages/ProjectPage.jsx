@@ -1,14 +1,20 @@
 import React from "react";
+import ArcadeHero from "../components/ArcadeHero.jsx";
 import PlotterDemo from "../components/PlotterDemo.jsx";
+import PlotterHero from "../components/PlotterHero.jsx";
 import Screens from "../components/Screens.jsx";
 import Status from "../components/Status.jsx";
 
+const MOTION = { arcade: ArcadeHero, plotter: PlotterHero };
+
 /** Numbers on the picture match the list under it, so it works without JavaScript. */
-function Annotated({ callouts, ...img }) {
+function Annotated({ callouts, motion, ...img }) {
+	const Motion = MOTION[motion];
 	return (
 		<div className="annotated">
 			<div className="plate">
 				<img {...img} fetchPriority="high" />
+				<Motion />
 				{callouts.map(({ x, y, label }, i) => (
 					<a key={label} href={`#part-${i + 1}`} aria-label={`${i + 1}: ${label}`} style={{ left: `${x}%`, top: `${y}%` }}>{i + 1}</a>
 				))}
@@ -45,7 +51,7 @@ export default function ProjectPage({ project }) {
 				<p className="lead">{text}</p>
 				<p className="stack">{stack}</p>
 			</header>
-			<Annotated {...hero} />
+			<Annotated {...hero} motion={page.motion} />
 			<Section id="standing" title="Where It Stands">
 				<p className="lead">{standing}</p>
 			</Section>
