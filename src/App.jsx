@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, Suspense } from "react";
 import AOS from "aos";
 import { Container } from "react-bootstrap";
 import SiteNavbar from "./components/SiteNavbar.jsx";
@@ -23,7 +23,8 @@ function ScrollToHash() {
 }
 
 export default function App() {
-  const [showTop, setShowTop] = useState(false);
+  // Keep state out of this component. Re-rendering it before the section chunks
+  // arrive makes React drop their prerendered HTML and show the fallback.
 
   // data-bs-theme="dark" is set in index.html — the site is dark-only.
   useEffect(() => {
@@ -36,12 +37,6 @@ export default function App() {
       disable: () =>
         window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 600);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
@@ -71,7 +66,7 @@ export default function App() {
       </footer>
 
       {/* Only one Back to Top button, scroll-triggered */}
-      <ScrollTop visible={showTop} />
+      <ScrollTop />
     </>
   );
 }
