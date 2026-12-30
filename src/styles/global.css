@@ -31,7 +31,8 @@ html { background: var(--bg); scrollbar-gutter: stable; scroll-behavior: smooth;
 body {
   overflow-x: hidden;
   overflow-x: clip;
-  background: var(--bg);
+  /* The hobby pattern, fading in down the first screen. */
+  background: linear-gradient(var(--bg) 64px, transparent 960px) no-repeat 50% 0 / 100% 960px, url("../assets/hobby-pattern.svg") 50% 0, var(--bg);
   color: var(--text);
   font: 17px/1.6 "Instrument Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -568,6 +569,7 @@ form .button { justify-self: start; }
 }
 
 @media print {
+  body { background: none; }
   :root { --bg: #fff; --surface: #fff; --surface-2: #fff; --line: #bbb; --edge: #888; --text: #111; --muted: #444; --accent: #1d5a7c; }
   .site-header, .motion-toggle, .back-to-top, .row-links, .card-text > .link, form { display: none; }
   .struck path { animation: none; }
