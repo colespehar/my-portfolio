@@ -5,14 +5,14 @@ import Status from "../components/Status.jsx";
 import { PERSONAL } from "../data/projects.js";
 
 const GROUPS = [
-	["On the Drawing Board", PERSONAL.filter((p) => p.status === "design")],
 	["Built", PERSONAL.filter((p) => p.status !== "design")],
+	["On the Drawing Board", PERSONAL.filter((p) => p.status === "design")],
 ].filter(([, list]) => list.length);
 
 function Row({ id, title, kind, status, stack, text, image, film, demo, code, page }) {
 	const url = page && `/projects/${id}/`;
 	return (
-		<article className="row">
+		<article className="row" id={`personal-${id}`}>
 			<Picture {...image} />
 			<div>
 				<h4>{url ? <a href={url}>{title}</a> : title}</h4>

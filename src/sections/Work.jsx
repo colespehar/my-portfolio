@@ -8,7 +8,7 @@ function Card({ project, featured }) {
 	const { id, role, title, text, stack, drawing, image, film } = project;
 	const visual = drawing ? <Drawing name={drawing} /> : <Picture {...image} />;
 	return (
-		<article className={`card card-${id}${featured ? " featured" : ""}`}>
+		<article id={`work-${id}`} className={`card card-${id}${featured ? " featured" : ""}`}>
 			{!featured && visual}
 			<div className="card-text">
 				<p className="role">{role}</p>

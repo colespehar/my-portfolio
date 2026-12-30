@@ -1,17 +1,12 @@
-import React, { useEffect, useState } from "react";
-import Dial from "./Dial.jsx";
+import React, { useState } from "react";
 import MotionToggle from "./MotionToggle.jsx";
+import Terminal from "./Terminal.jsx";
 
 export default function Hero() {
 	const [paused, setPaused] = useState(false);
 
-	// One switch for every looping animation on the page (WCAG 2.2.2).
-	useEffect(() => {
-		document.documentElement.classList.toggle("paused", paused);
-	}, [paused]);
-
 	return (
-		<div className="wrap hero" id="hero">
+		<div className={paused ? "wrap hero paused" : "wrap hero"} id="hero">
 			<div>
 				{/* Screen readers get the corrected version. */}
 				<h1 aria-label="cole can code.">
@@ -21,15 +16,6 @@ export default function Hero() {
 						<span className="struck">
 							’t
 							<svg viewBox="0 0 100 100" preserveAspectRatio="none">
-								<defs>
-									<linearGradient id="brass" x1="0" y1=".4" x2="1" y2=".6">
-										<stop offset="0" />
-										<stop offset=".2" />
-										<stop offset=".5" />
-										<stop offset=".86" />
-										<stop offset="1" />
-									</linearGradient>
-								</defs>
 								<path pathLength="1" vectorEffect="non-scaling-stroke" d="M4 34L92 20L10 56L96 46L14 78L98 68" />
 							</svg>
 						</span>
@@ -41,12 +27,12 @@ export default function Hero() {
 					mostly in React, Next.js, Node.js, Supabase and AWS.
 				</p>
 				<div className="actions">
-					<a className="button" href="#work">See for Yourself</a>
+					<a className="button" href="#work">See My Work</a>
 					<a className="link" href="#contact">Get in Touch</a>
-					<MotionToggle paused={paused} onChange={setPaused} />
+					<MotionToggle paused={paused} onChange={setPaused} label="the headline animation" />
 				</div>
 			</div>
-			<Dial paused={paused} />
+			<Terminal />
 		</div>
 	);
 }

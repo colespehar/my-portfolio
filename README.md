@@ -34,7 +34,7 @@ but never expose a real secret this way.
 
 ```
 src/
-  components/   Layout, Header, Hero, the watch dial, drawings, pictures, film dialog
+  components/   Layout, Header, Hero, drawings, pictures, film dialog
   pages/        ProjectPage.jsx, the layout of a project's own page
   sections/     Work, Experience, Personal, About, Contact
   data/         projects.js (all projects), hardware.js (the hardware ones), profile.js (jobs and skills)
@@ -75,7 +75,7 @@ other two are recordings of the main pictures on the project pages.
 
 Visitors therefore see the page before any JavaScript arrives. So the first
 render must not read `window` or the clock in a way that differs from the
-prerendered HTML. Do that in an effect, as `Dial.jsx` does.
+prerendered HTML. Do that in an effect.
 
 The site must be served from the domain root (`base: "/"`).
 
@@ -83,12 +83,17 @@ The site must be served from the domain root (`base: "/"`).
 
 - The headline says "can’t" with the ’t scribbled out. Its `aria-label` gives screen
   readers "cole can code."
-- The moving light on the dial is one layer turned with a `transform`. Animating
-  the gradient itself redraws it every frame, which is slow.
 - Every animation stops under `prefers-reduced-motion`.
-- The pause button in the hero stops every looping animation, by putting `paused` on
-  `<html>`. Add any new looping animation to that rule in `global.css`. Animations drawn
-  by JavaScript use `useAnimation`, which has its own pause state and stops offscreen.
+- On the home page the scribble and the three interests drawings loop. The drawings are Lottie files in
+  `src/assets/hobbies/`, loaded as they come near the screen and recoloured in `global.css`.
+  Anything that moves for more than five seconds needs a pause button (`useAnimation`
+  has the state for one, and stops offscreen).
+- The site's colours are variables at the top of `global.css`. The terminal sets its own in
+  `.terminal`, and `public/404.html` has its own copy.
+- The faint bikes, watches, golf clubs and balls behind the page are one repeating tile,
+  `src/assets/hobby-pattern.svg`. Its `stroke-opacity` sets how strong they look.
+- The terminal's commands are in `Terminal.jsx`. The four projects it lists are `SELECTED`
+  in `src/data/projects.js`.
 - Each film in `public/media/` has a captions file (`.en.vtt`). Update it if the film changes.
 - The fonts are cut down to basic Latin letters, and Archivo to the one width and
   weights used. Any other character falls back to a system font. Both are under
