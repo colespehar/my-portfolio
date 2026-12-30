@@ -238,7 +238,7 @@ h1 > span { display: block; white-space: nowrap; }
 
 /* The whole watch, taller than the hero: the bracelet runs off the top */
 .stand { align-self: center; height: 0; display: flex; align-items: center; justify-content: center; }
-.dial { flex: none; width: min(760px, 80svh); }
+.dial { flex: none; width: min(690px, 72svh); }
 /* behind the menu and sinks into the dark at the bottom. The words stay above both shades. */
 .hero > .wrap > :first-child { position: relative; z-index: 1; }
 /* The empty parts of the text column overlap the bezel, so clicks go through them. */
@@ -475,7 +475,7 @@ form .button { justify-self: start; }
   .hero > .wrap { padding-top: 92px; padding-bottom: 48px; }
   .hero p { margin-top: 22px; font-size: 19px; }
   .actions { margin-top: 26px; }
-  .dial { width: max(560px, 84svh); }
+  .dial { width: max(520px, 72svh); }
 }
 @media (min-width: 1181px) and (max-height: 690px) {
   h1 { font-size: 104px; }
@@ -483,7 +483,7 @@ form .button { justify-self: start; }
 @media (max-width: 1180px) {
   h1 { font-size: 11.5vw; }
   .hero > .wrap { grid-template-columns: 48fr 52fr; min-height: min(78vw, 860px); }
-  .dial { width: 58vw; }
+  .dial { width: 54vw; }
   .hero::after { height: 230px; background: linear-gradient(#08264500, #082645 74%); }
 }
 @media (max-width: 1080px) {

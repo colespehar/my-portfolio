@@ -27,6 +27,7 @@
 .bezel-ink path { stroke: var(--bezel-ink); }
 .bezel-ink .pip { fill: #cfe6f5; stroke: var(--bezel-dark); }
 .dial :is(.place, .fine-print) { fill: var(--dial-ink); }
+.dial .minute-track { stroke: var(--dial-ink); }
 .dial .name-shadow { fill: #00060f; fill-opacity: .7; }
 .dial svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .dial :is(.dial-bezel, .dial-edge, .dial-shine, .dial-face) {
@@ -63,7 +64,7 @@
 /* Brushed outwards from the centre, so light fans across it. */
 .dial-sunburst {
   position: absolute;
-  inset: 8.8%;
+  inset: 3.1%;
   border-radius: 50%;
   background:
     radial-gradient(closest-side, #0000 55%, var(--dial-rim)),
