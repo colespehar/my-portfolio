@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Lottie from "lottie-react";
 import cycling from "../assets/animations/cycling.json";
 import golf from "../assets/animations/golf.json";
@@ -16,8 +16,34 @@ const PREFERS_REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+// Pauses while scrolled out of view: the players otherwise redraw every frame
+// for as long as the page is open.
+function HobbyLottie({ data }) {
+  const box = useRef(null);
+  const player = useRef(null);
+  useEffect(() => {
+    if (PREFERS_REDUCED_MOTION) return;
+    const io = new IntersectionObserver(([entry]) =>
+      entry.isIntersecting ? player.current?.play() : player.current?.pause()
+    );
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={box}>
+      <Lottie
+        lottieRef={player}
+        animationData={data}
+        loop={!PREFERS_REDUCED_MOTION}
+        autoplay={!PREFERS_REDUCED_MOTION}
+        className="hero-hobby-icon"
+      />
+    </div>
+  );
+}
+
 /**
- * Split out of Hero so the ~306KB lottie-web player is fetched lazily
+ * Split out of Hero so the ~200KB lottie-web player is fetched lazily
  * instead of blocking first paint. The placeholder in Hero mirrors this
  * layout exactly (see .hero-hobby-icon) so there is no shift on swap.
  *
@@ -32,12 +58,7 @@ const HobbyAnimations = React.memo(function HobbyAnimations() {
     <>
       {HOBBIES.map(({ key, label }) => (
         <div key={key} className="d-flex flex-column align-items-center">
-          <Lottie
-            animationData={DATA[key]}
-            loop={!PREFERS_REDUCED_MOTION}
-            autoplay={!PREFERS_REDUCED_MOTION}
-            className="hero-hobby-icon"
-          />
+          <HobbyLottie data={DATA[key]} />
           <span className="hero-hobby-label text-light">{label}</span>
         </div>
       ))}

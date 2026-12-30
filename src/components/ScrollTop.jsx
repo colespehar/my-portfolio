@@ -7,7 +7,7 @@ export default function ScrollTop({ visible }) {
     <Button
       aria-label="Scroll to top"
       className={`scroll-top-btn ${visible ? "show" : ""}`}
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => window.scrollTo({ top: 0 })}
       // The hidden state is opacity + pointer-events, which stops the mouse but
       // not the Tab key — without these, keyboard users land on an invisible
       // button floating over the page.

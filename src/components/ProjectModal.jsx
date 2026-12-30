@@ -31,16 +31,12 @@ export default function ProjectModal({ project, onHide }) {
     modalSrc &&
     /\.(mp4|webm|ogg)$/i.test(modalSrc);
 
-  const isGif =
-    mediaType === "gif" &&
-    modalSrc &&
-    /\.(gif)$/i.test(modalSrc);
-
   useEffect(() => {
     if (!project) return; // modal closed
     const vid = videoRef.current;
 
-    if (isVideo && vid) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isVideo && vid && !reduced) {
       try {
         vid.currentTime = 0;
         const playPromise = vid.play();
@@ -60,11 +56,20 @@ export default function ProjectModal({ project, onHide }) {
     };
   }, [project, isVideo]);
 
+  // Without this, Tab wraps from the dialog's last button to the page behind.
+  useEffect(() => {
+    if (!project) return;
+    const root = document.getElementById("root");
+    root.inert = true;
+    return () => { root.inert = false; };
+  }, [project]);
+
   return (
     <Modal
       show={!!project}
       onHide={onHide}
       centered
+      aria-labelledby="project-modal-title"
       size="lg"
       contentClassName="project-modal-content border-0 rounded-4 overflow-hidden shadow-lg"
       backdropClassName="project-modal-backdrop"
@@ -73,13 +78,13 @@ export default function ProjectModal({ project, onHide }) {
       {shown && (
         <>
           <Modal.Header closeButton className="border-0 px-4 pt-3">
-            <Modal.Title className="fw-bold">{shown.title}</Modal.Title>
+            <Modal.Title as="h2" id="project-modal-title" className="fw-bold h4">{shown.title}</Modal.Title>
           </Modal.Header>
 
           <Modal.Body className="px-4 pb-4 pt-2">
-            {/* Media (Video / GIF / Image) */}
+            {/* Media (video or image) */}
             <div
-              className={`ratio ratio-16x9 mb-3 rounded-3 overflow-hidden fade-media ${mediaLoaded ? "fade-in" : "fade-out"
+              className={`ratio ratio-16x9 mb-3 rounded-3 overflow-hidden fade-media ${isVideo || mediaLoaded ? "fade-in" : "fade-out"
                 }`}
             >
               {isVideo ? (
@@ -92,20 +97,12 @@ export default function ProjectModal({ project, onHide }) {
                   playsInline
                   loop
                   controls
-                  onLoadedData={() => setMediaLoaded(true)}
-                />
-              ) : isGif ? (
-                <img
-                  src={modalSrc}
-                  alt={`${shown.title} demo`}
-                  className="w-100 h-100 object-fit-cover"
-                  onLoad={() => setMediaLoaded(true)}
                 />
               ) : (
                 <img
                   src={poster}
                   alt={shown.title}
-                  className="w-100 h-100 object-fit-cover"
+                  className="w-100 h-100 object-fit-contain"
                   onLoad={() => setMediaLoaded(true)}
                 />
               )}

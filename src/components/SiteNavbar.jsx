@@ -78,14 +78,15 @@ export default function SiteNavbar() {
   const gotoTop = (e) => {
     e.preventDefault();
     setActive(null);
-    document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("hero")?.scrollIntoView();
     history.replaceState(null, "", "#hero");
   };
 
   return (
     <Navbar
       expand="lg"
-      fixed="top"
+      collapseOnSelect
+      sticky="top"
       className="bg-body shadow-sm"
       ref={navRef}
     >
