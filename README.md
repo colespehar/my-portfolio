@@ -84,7 +84,8 @@ The site must be served from the domain root (`base: "/"`).
 - The headline says "can’t" with the ’t scribbled out. Its `aria-label` gives screen
   readers "cole can code."
 - Every animation stops under `prefers-reduced-motion`.
-- Nothing on the home page loops: the scribble and the pipeline's dot each run once.
+- On the home page only the three interests drawings loop. They are Lottie files in
+  `src/assets/hobbies/`, loaded as they come near the screen and recoloured in `global.css`.
   Anything that moves for more than five seconds needs a pause button (`useAnimation`
   has the state for one, and stops offscreen).
 - Every colour is a variable at the top of `global.css`.

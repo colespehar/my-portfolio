@@ -398,8 +398,20 @@ dd { margin-top: 6px; color: var(--muted); font-size: 16px; }
 .interests p { max-width: 27em; margin-top: 12px; color: var(--muted); }
 .interests ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 0; list-style: none; text-align: center; }
 .interests li { font-weight: 500; }
-.interests svg { display: block; width: 100%; max-width: 160px; margin: 0 auto 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.interests .lit { stroke: var(--accent); }
+.interests li > div { width: 100%; max-width: 176px; aspect-ratio: 16 / 10; margin: 0 auto 16px; }
+.interests li svg { display: block; animation: appear .4s; }
+/* The ball rolls in from beyond the edge of the drawing. */
+.interests .golf { mask-image: linear-gradient(90deg, #000 80%, transparent); }
+/* The files' own colours, swapped for the site's: purple, white, dark grey and light grey.
+   These are the values the player writes, which are rounded down. */
+.interests [fill^="rgb(16"] { fill: var(--accent); }
+.interests [stroke^="rgb(16"] { stroke: var(--accent); }
+.interests [fill="rgb(255,255,255)"] { fill: var(--text); }
+.interests [stroke="rgb(255,255,255)"] { stroke: var(--text); }
+.interests [fill="rgb(65,65,65)"] { fill: var(--bg); }
+.interests [stroke="rgb(65,65,65)"] { stroke: var(--bg); }
+.interests [fill="rgb(194,194,194)"] { fill: var(--edge); }
+.interests .motion-toggle { margin-top: 20px; }
 
 /* ---------- Contact ---------- */
 #contact { padding-bottom: 64px; }

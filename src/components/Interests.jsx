@@ -1,70 +1,54 @@
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
+import MotionToggle from "./MotionToggle.jsx";
+import { useAnimation } from "../hooks/useAnimation.js";
 
-const clock = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "numeric", hourCycle: "h23" });
-
-function Bicycle() {
-	return (
-		<svg viewBox="0 0 160 100" aria-hidden="true">
-			<circle cx="34" cy="66" r="28" />
-			<circle cx="126" cy="66" r="28" />
-			<path d="M34 66L56 28H106L74 66zM52 20L74 66M44 20H60" />
-			<path d="M126 66L103 18H116Q123 18 121 25" />
-			<circle className="lit" cx="74" cy="66" r="6" />
-		</svg>
-	);
-}
-
-function Golf() {
-	return (
-		<svg viewBox="0 0 160 100" aria-hidden="true">
-			<path d="M4 94C40 78 118 78 156 94" />
-			<path d="M112 83V8" />
-			<path className="lit" d="M112 9L80 20L112 31" />
-			<ellipse cx="112" cy="84" rx="9" ry="2.5" />
-			<circle cx="44" cy="78" r="5" />
-		</svg>
-	);
-}
-
-/** Its hands show the time in Toronto. */
-function Watch() {
-	const hour = useRef(null);
-	const minute = useRef(null);
-
-	// The prerendered page shows 10:10 until this runs.
-	useEffect(() => {
-		const set = () => {
-			const part = Object.fromEntries(clock.formatToParts(new Date()).map((p) => [p.type, Number(p.value)]));
-			hour.current.setAttribute("transform", `rotate(${(part.hour % 12) * 30 + part.minute / 2} 80 50)`);
-			minute.current.setAttribute("transform", `rotate(${part.minute * 6} 80 50)`);
-		};
-		set();
-		const timer = setInterval(set, 5000);
-		return () => clearInterval(timer);
-	}, []);
-
-	return (
-		<svg viewBox="0 0 160 100" aria-hidden="true">
-			<path d="M66 23L69 2H91L94 23M66 77L69 98H91L94 77M110 47H114V53H110" />
-			<circle cx="80" cy="50" r="30" />
-			<path d="M80 25V29M80 71V75M55 50H59M101 50H105" />
-			<path ref={hour} className="lit" d="M80 50V36" transform="rotate(305 80 50)" />
-			<path ref={minute} className="lit" d="M80 50V30" transform="rotate(60 80 50)" />
-		</svg>
-	);
-}
+const HOBBIES = [
+	["cycling", "Cycling"],
+	["golf", "Golf"],
+	["watch", "Watches"],
+];
+// A moment when the golf ball is in view, for visitors who see them still.
+const STILL = 0.62;
 
 export default function Interests() {
+	const list = useRef(null);
+	const players = useRef([]);
+	const [paused, setPaused] = useAnimation(
+		list,
+		useCallback((seconds) => players.current.forEach((player) => player.show(STILL + seconds)), [])
+	);
+
+	useEffect(() => {
+		let gone = false;
+		const near = new IntersectionObserver(
+			async ([entry]) => {
+				if (!entry.isIntersecting) return;
+				near.disconnect();
+				const { load } = await import("../utils/hobbyPlayer.js");
+				if (gone) return;
+				players.current = HOBBIES.map(([id], i) => load(id, list.current.children[i].firstChild));
+				players.current.forEach((player) => player.show(STILL));
+			},
+			{ rootMargin: "600px" }
+		);
+		near.observe(list.current);
+		return () => {
+			gone = true;
+			near.disconnect();
+			players.current.forEach((player) => player.destroy());
+			players.current = [];
+		};
+	}, []);
+
 	return (
 		<div className="interests">
 			<div>
 				<h3>Away From the Keyboard</h3>
 				<p>I’m usually cycling, golfing or busy with watches: collecting, wearing, building and reading about them.</p>
+				<MotionToggle paused={paused} onChange={setPaused} label="the interests animations" />
 			</div>
-			<ul>
-				<li><Bicycle />Cycling</li>
-				<li><Golf />Golf</li>
-				<li><Watch />Watches</li>
+			<ul ref={list}>
+				{HOBBIES.map(([id, label]) => <li key={id}><div className={id} aria-hidden="true" />{label}</li>)}
 			</ul>
 		</div>
 	);
