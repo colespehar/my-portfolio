@@ -121,8 +121,9 @@ export default function Hero() {
               apps people actually want to use.
             </p>
             <p className="lead opacity-75 mb-4">
-              Away from the keyboard, I’m usually cycling, golfing or reading
-              about watches.
+              Away from the keyboard, I’m usually cycling, golfing or busy with
+              watches: collecting, wearing, building and reading about them. I’m
+              always learning.
             </p>
 
             <div className="d-flex gap-2 mt-4">
