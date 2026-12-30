@@ -124,13 +124,10 @@ export const PERSONAL = [
 	},
 ];
 
-const { image: cocktailImage } = PERSONAL.find((p) => p.id === "cocktail");
-const still = ({ src, srcSet, width, height, alt }) => ({ src, srcSet, width, height, alt });
-
-// The four links on the first screen, with the picture each one shows.
+// The four projects the terminal on the first screen lists.
 export const SELECTED = [
-	{ id: "inventory", title: "Inventory Management System", note: "Sole Developer, Grewal Guyatt", href: "#work-inventory", drawing: "inventory" },
-	{ id: "etl", title: "AWS Glue ETL for Trade Data", note: "Lead Developer, Wellington-Altus", href: "#work-etl", drawing: "pipeline" },
-	{ id: "cocktail", title: "AI Cocktail Generator", note: "First place, Engineering Capstone Day", href: "#personal-cocktail", image: still(cocktailImage) },
-	{ id: "arcade", title: ARCADE.title, note: "In design, C++ and ESP32", href: `/projects/${ARCADE.id}/`, image: still(ARCADE.image) },
+	{ id: "inventory", title: "Inventory Management System", note: "Sole Developer, Grewal Guyatt", href: "#work-inventory" },
+	{ id: "etl", title: "AWS Glue ETL for Trade Data", note: "Lead Developer, Wellington-Altus", href: "#work-etl" },
+	{ id: "cocktail", title: "AI Cocktail Generator", note: "First place, Engineering Capstone Day", href: "#personal-cocktail" },
+	{ id: "arcade", title: ARCADE.title, note: "In design, C++ and ESP32", href: `/projects/${ARCADE.id}/` },
 ];

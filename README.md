@@ -88,7 +88,8 @@ The site must be served from the domain root (`base: "/"`).
   Anything that moves for more than five seconds needs a pause button (`useAnimation`
   has the state for one, and stops offscreen).
 - Every colour is a variable at the top of `global.css`.
-- The first screen's four projects are `SELECTED` in `src/data/projects.js`.
+- The terminal's commands are in `Terminal.jsx`. The four projects it lists are `SELECTED`
+  in `src/data/projects.js`.
 - Each film in `public/media/` has a captions file (`.en.vtt`). Update it if the film changes.
 - The fonts are cut down to basic Latin letters, and Archivo to the one width and
   weights used. Any other character falls back to a system font. Both are under
