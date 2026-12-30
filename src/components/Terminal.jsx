@@ -35,8 +35,8 @@ const BUTTONS = ["work", "stack", "experience", "interests", "snake", "contact"]
 
 // What it types by itself, and how long each answer stays up, in milliseconds.
 const TOUR = [
-	["stack", 6000],
-	["experience", 6000],
+	["stack", 8000],
+	["experience", 8000],
 	["interests", 4000],
 	["snake", 13500], // The demo game, and time to read the score.
 	["contact", 4500],
@@ -64,6 +64,7 @@ export default function Terminal({ paused }) {
 	const [game, setGame] = useState(0); // Counts up, so asking again starts a new one. 0 is no game.
 	const [value, setValue] = useState("");
 	const recall = useRef(0);
+	const draft = useRef("");
 	const played = useRef(false);
 	const log = useRef(null);
 	const input = useRef(null);
@@ -113,7 +114,12 @@ export default function Terminal({ paused }) {
 	};
 
 	useEffect(() => {
-		setTouring(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+		// The prompt works before this script has loaded, so someone may already be typing.
+		const typed = input.current.value;
+		if (typed) setValue(typed);
+		used.current = Date.now();
+		const busy = typed || box.current.contains(document.activeElement);
+		setTouring(!busy && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 		const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.3 });
 		observer.observe(box.current);
 		return () => observer.disconnect();
@@ -137,6 +143,7 @@ export default function Terminal({ paused }) {
 					await wait(75);
 				}
 				await wait(300);
+				while (hovered.current || document.hidden) await wait(400);
 				step.current = (step.current + 1) % TOUR.length;
 				hold.current = stay;
 				runner.current(text);
@@ -149,11 +156,12 @@ export default function Terminal({ paused }) {
 		};
 	}, [active]);
 
-	// Pick the tour up again, but not over a half-typed command, a game or a focused link.
+	// Pick the tour up again, but not over a half-typed command, a game or anything in keyboard focus.
 	useEffect(() => {
 		if (touring || game || value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const timer = setInterval(() => {
 			if (hovered.current || Date.now() - used.current < IDLE || log.current?.contains(document.activeElement)) return;
+			if (box.current.querySelector(":focus-visible")) return;
 			hold.current = 0;
 			setTouring(true);
 		}, 1000);
@@ -164,7 +172,7 @@ export default function Terminal({ paused }) {
 		setGame(0);
 		if (touring) {
 			setCleared(true);
-			setLines([{ typed: "snake", output: <p>It scored {score}. Your turn: type snake, or press the button below.</p> }]);
+			setLines([{ typed: "snake", output: <p>It scored {score}. Your turn: type snake, or press snake below.</p> }]);
 			return;
 		}
 		used.current = Date.now();
@@ -173,9 +181,11 @@ export default function Terminal({ paused }) {
 	};
 
 	const pick = (name) => {
+		const unsent = touring ? "" : value;
 		takeOver();
 		if (name !== "snake") setGame(0);
 		run(name);
+		setValue(unsent);
 	};
 
 	const onKeyDown = (e) => {
@@ -183,8 +193,9 @@ export default function Terminal({ paused }) {
 		e.preventDefault();
 		const next = Math.min(lines.length, Math.max(0, recall.current + (e.key === "ArrowUp" ? 1 : -1)));
 		if (next === recall.current) return;
+		if (!recall.current) draft.current = value;
 		recall.current = next;
-		setValue(recall.current ? lines.at(-recall.current).typed : "");
+		setValue(recall.current ? lines.at(-recall.current).typed : draft.current);
 	};
 
 	const shown = game ? "snake" : lines.length ? lines.at(-1).typed.toLowerCase() : cleared ? "" : "work";
@@ -195,7 +206,10 @@ export default function Terminal({ paused }) {
 			className={lines.length ? "terminal" : "terminal fresh"}
 			role="group"
 			aria-label="A terminal about Cole"
-			onFocus={takeOver}
+			onFocus={(e) => {
+				takeOver();
+				if (touring && e.target.tagName !== "CANVAS") setGame(0);
+			}}
 			onKeyDown={() => {
 				used.current = Date.now();
 			}}
@@ -211,7 +225,7 @@ export default function Terminal({ paused }) {
 			{game ? (
 				<Snake key={game} onEnd={gameOver} demo={touring} held={!active} />
 			) : (
-				<div className="terminal-log" ref={log} role="log" aria-live={touring ? "off" : "polite"}>
+				<div className="terminal-log" onPointerDown={takeOver} ref={log} role="log" aria-live={touring ? "off" : "polite"}>
 					{!cleared && (
 						<>
 							<div className="entry intro-1">
@@ -239,10 +253,13 @@ export default function Terminal({ paused }) {
 					>
 						<input
 							ref={input}
-							className={tint(value)}
+							className={touring ? "known" : tint(value)}
 							style={{ "--typed": value.length }}
 							value={value}
-							onChange={(e) => setValue(e.target.value)}
+							onChange={(e) => {
+								takeOver();
+								setValue(e.target.value);
+							}}
 							onKeyDown={onKeyDown}
 							aria-label="Type a command"
 							placeholder="type help"

@@ -18,7 +18,7 @@ const hits = ([x, y], body) => x < 0 || y < 0 || x >= COLS || y >= ROWS || body.
 const steer = ({ snake, heading: [dx, dy], food }) => {
 	const [x, y] = snake[0];
 	const far = ([a, b]) => Math.abs(x + a - food[0]) + Math.abs(y + b - food[1]);
-	return [[dx, dy], [dy, dx], [-dy, -dx]]
+	return (far([-dx, -dy]) < far([dx, dy]) ? [[dy, dx], [-dy, -dx], [dx, dy]] : [[dx, dy], [dy, dx], [-dy, -dx]])
 		.filter(([a, b]) => !hits([x + a, y + b], snake.slice(0, -1)))
 		.sort((a, b) => far(a) - far(b))[0];
 };
@@ -91,6 +91,7 @@ export default function Snake({ onEnd, demo, held }) {
 	}, [stopped, demo]);
 
 	const turn = (to) => {
+		if (demo) return;
 		const { turns, heading } = game.current;
 		const last = turns.at(-1) ?? heading;
 		// Never straight back on itself, and never more than two turns ahead.
@@ -104,6 +105,7 @@ export default function Snake({ onEnd, demo, held }) {
 				ref={canvas}
 				width={COLS * CELL}
 				height={ROWS * CELL}
+				style={demo ? { touchAction: "auto" } : undefined} // So that a swipe still scrolls the page.
 				tabIndex={0}
 				role="application"
 				aria-label="Snake. Steer with the arrow keys. Escape quits."
@@ -131,7 +133,7 @@ export default function Snake({ onEnd, demo, held }) {
 				}}
 			/>
 			<p>
-				<span>{demo ? "Playing itself. Select it to take over." : paused ? "Paused. Select the game to carry on." : "Arrow keys or swipe."}</span>
+				<span>{demo && held ? "Paused. Select it to play." : demo ? "Playing itself. Select it to take over." : paused ? "Paused. Select the game to carry on." : "Arrow keys or swipe."}</span>
 				<span>Score {score}</span>
 			</p>
 		</div>

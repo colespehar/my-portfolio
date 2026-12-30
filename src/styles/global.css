@@ -186,7 +186,7 @@ h1 > span { display: block; white-space: nowrap; }
 .terminal:has(input:focus-visible) { box-shadow: 0 0 0 1px var(--edge), 0 24px 60px rgb(0 0 0 / .35); }
 .terminal-buttons { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 20px 12px; border-top: 1px solid var(--line); }
 .terminal-buttons button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; transition: color .15s, background .15s; }
-@media (max-width: 1100px) { .terminal-buttons button { padding: 0 7px; } }
+@media (max-width: 1100px) { .terminal-buttons { padding-inline: 25px; } .terminal-buttons button { padding: 0 7px; } }
 .terminal-buttons .on { color: var(--green); }
 .terminal-buttons button:hover { background: var(--line); color: var(--text); }
 @media (scripting: none) { .terminal :is(form, .terminal-buttons) { display: none; } }
@@ -565,7 +565,6 @@ form .button { justify-self: start; }
   .site-header nav { gap: 12px; }
   .site-header nav a, .brand { font-size: 14px; }
   .site-header .wrap { padding-top: 8px; }
-  .terminal-buttons button { padding: 0 4px; }
   .actions { gap: 8px; }
   .actions .button { padding: 16px 10px; font-size: 15px; }
   .actions .link { font-size: 15px; }
