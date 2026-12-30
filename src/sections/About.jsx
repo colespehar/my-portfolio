@@ -27,14 +27,14 @@ export default function About() {
           <Row className="gy-4 gx-md-5">
             {/* Column 1 */}
             <Col md={6}>
-              <h4 className="h5 fw-semibold text-primary mb-2">
+              <h4 className="mb-2">
                 Languages & Frameworks
               </h4>
               <p className="text-body-secondary mb-4">
                 Python, JavaScript, React, TypeScript, Next.js, Node.js, C#, C, C++, Java, Flask
               </p>
 
-              <h4 className="h5 fw-semibold text-primary mb-2">
+              <h4 className="mb-2">
                 Cloud & Data Infrastructure
               </h4>
               <p className="text-body-secondary mb-4">
@@ -45,7 +45,7 @@ export default function About() {
 
             {/* Column 2 */}
             <Col md={6}>
-              <h4 className="h5 fw-semibold text-primary mb-2">
+              <h4 className="mb-2">
                 Development Tools
               </h4>
               <p className="text-body-secondary mb-4">
@@ -53,7 +53,7 @@ export default function About() {
                 Figma, Firebase, VS Code
               </p>
 
-              <h4 className="h5 fw-semibold text-primary mb-2">
+              <h4 className="mb-2">
                 Front End & UI Design
               </h4>
               <p className="text-body-secondary mb-4">

@@ -27,12 +27,9 @@ export default function ProjectCard({ project, onOpen }) {
   const onEnter = () => {
     setHovered(true);
     if (hasVideo && videoRef.current) {
-      try {
-        videoRef.current.currentTime = 0;
-        videoRef.current.play();
-      } catch {
-        // Ignore autoplay restriction errors
-      }
+      videoRef.current.currentTime = 0;
+      // play() rejects when autoplay is blocked or onLeave pauses it mid-load.
+      videoRef.current.play()?.catch(() => {});
     }
   };
 
@@ -127,14 +124,14 @@ export default function ProjectCard({ project, onOpen }) {
           </span>
         </Card.Title>
 
-        <div className="blurb-wrap clamped">
+        <div className="blurb-wrap clamped mt-auto">
           <p className="project-blurb mb-2">{project.blurb}</p>
           <span className="blurb-fade" aria-hidden="true" />
         </div>
 
         {/* Actions — hidden for work projects */}
         {!isWork && (
-          <div className="mt-auto d-flex flex-wrap gap-2 card-actions">
+          <div className="d-flex flex-wrap gap-2 card-actions">
             {/* Open externally, matching ProjectModal — following these in the
                 same tab navigates the visitor off the portfolio entirely. */}
             {isRealLink(project.links?.demo) && (
