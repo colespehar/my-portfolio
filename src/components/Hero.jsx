@@ -115,14 +115,15 @@ export default function Hero() {
               </span>
             </h1>
 
-            <p className="lead opacity-75 mb-4 mt-4">
-              Full-Stack Engineer based in Toronto, specializing in React,
-              Node.js, and AWS Cloud Architecture. I have a proven track record of
-              transforming complex datasets into actionable insights through
-              scalable web applications and real-time analytics. Beyond the IDE, I’m a
-              dedicated cyclist, golfer, and watch enthusiast who believes the
-              discipline of sport and the craft of watchmaking translate
-              directly into the precision of my code.
+            <p className="lead opacity-75 mb-3 mt-4">
+              I’m a full-stack software developer in Toronto. I work mostly in
+              React, Next.js, Node.js, Supabase and AWS, turning messy data into
+              apps people actually want to use.
+            </p>
+            <p className="lead opacity-75 mb-4">
+              Away from the keyboard, I’m usually cycling, golfing or busy with
+              watches: collecting, wearing, building and reading about them. I’m
+              always learning.
             </p>
 
             <div className="d-flex gap-2 mt-4">
