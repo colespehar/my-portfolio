@@ -154,6 +154,7 @@ h1 > span { display: block; white-space: nowrap; }
   cursor: pointer;
   transition: color .15s, border-color .15s;
 }
+@media (scripting: none) { .motion-toggle { display: none; } }
 .motion-toggle:hover { border-color: var(--brass); color: var(--brass-light); }
 .motion-toggle svg { width: 18px; fill: currentColor; }
 /* Paused: the scribble stays drawn, the rest stops where it is. */
@@ -334,8 +335,14 @@ figcaption { margin-top: 8px; color: var(--steel); font-size: 15px; }
 .detail h3 { font-size: 24px; }
 .detail p { max-width: 34em; margin-top: 12px; color: var(--steel); }
 /* Game screens: tiny pictures, one pixel for each block the firmware draws. */
-.screens { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 24px; margin-top: 36px; padding: 0; list-style: none; }
-.screens img { width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 6px; image-rendering: pixelated; }
+.moving { position: relative; }
+.moving > .motion-toggle { margin-top: 24px; }
+.plotter-demo { display: block; width: 100%; height: auto; margin-top: 20px; border-radius: 20px; background: #14181b; }
+.plotter-demo path { fill: none; stroke: #1b3f94; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.screens { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 24px; margin-top: 20px; padding: 0; list-style: none; }
+.screen { position: relative; overflow: hidden; border: 1px solid var(--edge); border-radius: 6px; }
+.screen :is(img, canvas) { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.screen canvas { position: absolute; inset: 0; height: 100%; }
 .screens span { display: block; margin-top: 8px; color: var(--steel); font-size: 15px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); text-align: left; }
@@ -486,6 +493,7 @@ form .button { justify-self: start; }
   .screens { grid-template-columns: repeat(3, 1fr); gap: 20px 16px; }
   .plate a { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 14px; }
   nav a[href="/#about"] { display: none; }
+  .plotter-demo { border-radius: 10px; }
 }
 @media (max-width: 350px) {
   nav { gap: 12px; }
@@ -494,7 +502,7 @@ form .button { justify-self: start; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .second-hand, .motion-toggle { display: none; }
+  .second-hand, .hero .motion-toggle { display: none; }
   .parcel, .struck path { animation: none; }
   .parcel { offset-distance: 75%; }
   * { transition: none !important; }

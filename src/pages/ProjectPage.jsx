@@ -1,4 +1,6 @@
 import React from "react";
+import PlotterDemo from "../components/PlotterDemo.jsx";
+import Screens from "../components/Screens.jsx";
 import Status from "../components/Status.jsx";
 
 /** Numbers on the picture match the list under it, so it works without JavaScript. */
@@ -33,7 +35,7 @@ function Section({ id, title, children }) {
 
 export default function ProjectPage({ project }) {
 	const { title, kind, status, text, stack, page } = project;
-	const { hero, standing, specs, screens, details, parts } = page;
+	const { hero, standing, specs, demo, screens, details, parts } = page;
 	return (
 		<article className="wrap project">
 			<a className="link" href="/#personal">All Projects</a>
@@ -47,17 +49,16 @@ export default function ProjectPage({ project }) {
 			<Section id="standing" title="Where It Stands">
 				<p className="lead">{standing}</p>
 			</Section>
+			{demo && (
+				<Section id="demo" title={demo.title}>
+					<p className="lead">{demo.text}</p>
+					<PlotterDemo />
+				</Section>
+			)}
 			{screens && (
 				<Section id="screens" title={screens.title}>
 					<p className="lead">{screens.text}</p>
-					<ul className="screens">
-						{screens.list.map(([src, name]) => (
-							<li key={name}>
-								<img src={src} alt="" width="64" height="128" loading="lazy" />
-								<span>{name}</span>
-							</li>
-						))}
-					</ul>
+					<Screens list={screens.list} />
 				</Section>
 			)}
 			<Section id="how" title="How It Works">

@@ -30,6 +30,21 @@ import clock from "../assets/projects/screen-clock.png";
 import pong from "../assets/projects/screen-pong.png";
 import shooter from "../assets/projects/screen-shooter.png";
 import pictures from "../assets/projects/screen-pictures.png";
+// Recordings of the same screens, 80 frames each.
+import blocksMoving from "../assets/projects/moving-blocks.png";
+import snakeMoving from "../assets/projects/moving-snake.png";
+import lifeMoving from "../assets/projects/moving-life.png";
+import bricksMoving from "../assets/projects/moving-bricks.png";
+import pongMoving from "../assets/projects/moving-pong.png";
+import crossMoving from "../assets/projects/moving-cross.png";
+import mazeMoving from "../assets/projects/moving-maze.png";
+import sandMoving from "../assets/projects/moving-sand.png";
+import lavaMoving from "../assets/projects/moving-lava.png";
+import torontoMoving from "../assets/projects/moving-toronto.png";
+import cyclesMoving from "../assets/projects/moving-cycles.png";
+import shooterMoving from "../assets/projects/moving-shooter.png";
+import tilesMoving from "../assets/projects/moving-tiles.png";
+import rainMoving from "../assets/projects/moving-rain.png";
 
 const row = (sm, md, alt) => ({
 	src: md,
@@ -90,25 +105,25 @@ export const ARCADE = {
 		],
 		screens: {
 			title: "What It Shows",
-			text: "Eighteen of the 22 modes. The wall frame’s own code drew these, running on a computer. Left alone, the games play themselves. The hockey and team cards show whatever text you send them, so the ones here are examples. Live scores aren’t connected yet.",
+			text: "Eighteen of the 22 modes. The wall frame’s own code drew these, running on a computer, with the games playing themselves. The hockey and team cards show whatever text you send them, so the ones here are examples. Live scores aren’t connected yet.",
 			list: [
-				[toronto, "Toronto Skyline"],
+				[toronto, "Toronto Skyline", torontoMoving],
 				[hockey, "Hockey Card"],
-				[bricks, "Brick Breaker"],
-				[tiles, "Number Tiles"],
-				[snake, "Snake"],
-				[blocks, "Falling Blocks"],
-				[cross, "Lane Crosser"],
-				[cycles, "Light Cycles"],
-				[life, "Game of Life"],
-				[maze, "Maze"],
-				[lava, "Lava"],
-				[rain, "Rain"],
-				[sand, "Hourglass"],
+				[bricks, "Brick Breaker", bricksMoving],
+				[tiles, "Number Tiles", tilesMoving],
+				[snake, "Snake", snakeMoving],
+				[blocks, "Falling Blocks", blocksMoving],
+				[cross, "Lane Crosser", crossMoving],
+				[cycles, "Light Cycles", cyclesMoving],
+				[life, "Game of Life", lifeMoving],
+				[maze, "Maze", mazeMoving],
+				[lava, "Lava", lavaMoving],
+				[rain, "Rain", rainMoving],
+				[sand, "Hourglass", sandMoving],
 				[team, "Team Card"],
 				[clock, "Clock"],
-				[pong, "Pong"],
-				[shooter, "Space Shooter"],
+				[pong, "Pong", pongMoving],
+				[shooter, "Space Shooter", shooterMoving],
 				[pictures, "Pictures"],
 			],
 		},
@@ -159,6 +174,10 @@ export const PLOTTER = {
 			]
 		),
 		standing: "Everything is modelled except how it fixes to the wall, and nothing is built yet. Next is measuring the real whiteboard, then printing two small samples to check that the clips and the controller case fit.",
+		demo: {
+			title: "Watch It Draw",
+			text: "An animation of the planned motion, made from the CAD model. The beam goes left and right, the pen goes up and down along it, and between them they move the marker across the board.",
+		},
 		specs: [
 			["Board", "48 × 36 inches"],
 			["Motors", "3 steppers and a small servo"],
