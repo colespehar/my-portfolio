@@ -24,6 +24,12 @@ import toronto from "../assets/projects/screen-toronto.png";
 import cycles from "../assets/projects/screen-cycles.png";
 import tiles from "../assets/projects/screen-tiles.png";
 import rain from "../assets/projects/screen-rain.png";
+import hockey from "../assets/projects/screen-hockey.png";
+import team from "../assets/projects/screen-team.png";
+import clock from "../assets/projects/screen-clock.png";
+import pong from "../assets/projects/screen-pong.png";
+import shooter from "../assets/projects/screen-shooter.png";
+import pictures from "../assets/projects/screen-pictures.png";
 
 const row = (sm, md, alt) => ({
 	src: md,
@@ -84,9 +90,10 @@ export const ARCADE = {
 		],
 		screens: {
 			title: "What It Shows",
-			text: "Twelve of the 22 modes. The wall frame’s own code drew these, running on a computer. Left alone, the games play themselves.",
+			text: "Eighteen of the 22 modes. The wall frame’s own code drew these, running on a computer. Left alone, the games play themselves. The hockey and team cards show whatever text you send them, so the ones here are examples. Live scores aren’t connected yet.",
 			list: [
 				[toronto, "Toronto Skyline"],
+				[hockey, "Hockey Card"],
 				[bricks, "Brick Breaker"],
 				[tiles, "Number Tiles"],
 				[snake, "Snake"],
@@ -98,6 +105,11 @@ export const ARCADE = {
 				[lava, "Lava"],
 				[rain, "Rain"],
 				[sand, "Hourglass"],
+				[team, "Team Card"],
+				[clock, "Clock"],
+				[pong, "Pong"],
+				[shooter, "Space Shooter"],
+				[pictures, "Pictures"],
 			],
 		},
 		details: [
