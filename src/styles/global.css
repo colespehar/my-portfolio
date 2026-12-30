@@ -288,7 +288,7 @@ body {
   backdrop-filter: blur(6px);
 }
 
-.project-card h5 {
+.project-card .card-title {
   color: #f2f2f2 !important;
   font-weight: 600;
 }
@@ -867,11 +867,12 @@ body {
     text-align: center;
   }
 
-  .project-card-tags {
+  .project-card-tags,
+  .project-card .card-actions {
     justify-content: center;
   }
 
-  .project-card h5 {
+  .project-card .card-title {
     font-size: 1.15rem;
   }
 
