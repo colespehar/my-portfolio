@@ -21,7 +21,7 @@
   --edge: #5f7f9b;
   --text: #f4f7f9;
   --muted: #a9bccd;
-  --accent: #a5d8ef;
+  --accent: #57c7ff;
   color-scheme: dark;
 }
 
@@ -64,7 +64,7 @@ h3 { font-size: clamp(25px, 2.5vw, 34px); font-weight: 600; line-height: 1.12; l
 
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 .stack { color: var(--muted); font-size: 15px; }
-.role { color: var(--accent); font-size: 15px; font-weight: 500; }
+.role { color: var(--accent); font-size: 16px; font-weight: 600; }
 
 .skip-link {
   position: absolute;
@@ -271,7 +271,8 @@ h1 > span { display: block; white-space: nowrap; }
 .card-text { padding: 28px 28px 32px; }
 .card-text > p { margin-top: 12px; }
 .card-text > .role { margin: 0 0 10px; }
-.card-text > .link { margin-top: 14px; }
+.card-text > .link { margin-top: 14px; color: var(--accent); }
+.card-text > .link:hover { color: var(--text); }
 
 .picture { position: relative; overflow: hidden; }
 .picture img { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
@@ -568,13 +569,14 @@ form .button { justify-self: start; }
   .project > section { margin-top: 64px; }
   .screens { grid-template-columns: repeat(3, 1fr); gap: 20px 16px; }
   .plate a { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 14px; }
-  nav a[href="/#about"] { display: none; }
   .plotter-demo { border-radius: 10px; }
 }
+@media (max-width: 520px) {
+  .site-header .wrap { padding-block: 8px 2px; }
+  .site-header nav { gap: 0; width: 100%; justify-content: space-between; } /* Under the name: five links do not fit beside it. */
+}
 @media (max-width: 350px) {
-  .site-header nav { gap: 12px; }
-  .site-header nav a, .brand { font-size: 14px; }
-  .site-header .wrap { padding-top: 8px; }
+  .site-header nav a { font-size: 14px; }
   .actions { gap: 8px; }
   .actions .button { padding: 16px 10px; font-size: 15px; }
   .actions .link { font-size: 15px; }

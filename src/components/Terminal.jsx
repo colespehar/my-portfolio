@@ -31,15 +31,15 @@ const COMMANDS = {
 	snake: null, // Handled in `run`, because it takes over the screen.
 	clear: null,
 };
-const BUTTONS = ["work", "stack", "experience", "interests", "snake", "contact"];
+const BUTTONS = ["work", "stack", "experience", "interests", "contact", "snake"];
 
 // What it types by itself, and how long each answer stays up, in milliseconds.
 const TOUR = [
 	["stack", 8000],
 	["experience", 8000],
 	["interests", 4000],
-	["snake", 13500], // The demo game, and time to read the score.
 	["contact", 4500],
+	["snake", 13500], // The demo game, and time to read the score.
 	["help", 4000],
 	["clear", 500],
 	["cole --can code", 1200],

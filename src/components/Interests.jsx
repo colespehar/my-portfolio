@@ -42,7 +42,7 @@ export default function Interests() {
 	}, []);
 
 	return (
-		<div className="interests">
+		<div className="interests" id="interests">
 			<div>
 				<h3>Away From the Keyboard</h3>
 				<p>I’m usually cycling, golfing or busy with watches: collecting, wearing, building and reading about them.</p>

@@ -21,6 +21,7 @@ export default function Header() {
 					<a href="/#work">Work</a>
 					<a href="/#personal">Projects</a>
 					<a href="/#about">About</a>
+					<a href="/#interests">Interests</a>
 					<a href="/#contact">Contact</a>
 				</nav>
 			</div>
