@@ -6,8 +6,8 @@ export default function Hero() {
 		<div className="wrap hero" id="hero">
 			<div>
 				{/* Screen readers get the corrected version. */}
-				<h1 aria-label="Cole can code.">
-					<span aria-hidden="true">Cole</span>
+				<h1 aria-label="cole can code.">
+					<span aria-hidden="true">cole</span>
 					<span aria-hidden="true">
 						can
 						<span className="struck">
