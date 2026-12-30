@@ -18,7 +18,8 @@ The contact form posts to [Formspree](https://formspree.io). The form ID lives
 in `.env.production`, which is committed, so every `npm run build` includes it.
 To use a different form, take the ID from its endpoint
 (`https://formspree.io/f/xyzabcd` → `xyzabcd`), change it there, then rebuild
-and upload `dist/` to the host (Porkbun static hosting). Vite inlines `VITE_*`
+and upload `dist/` to the host (Porkbun static hosting). The build stops
+with an error if the ID is missing. Vite inlines `VITE_*`
 at **build** time, so changing it always needs a new build and upload.
 
 `npm run dev` does not read that file. Without an ID the form opens the
@@ -67,6 +68,9 @@ The site must be served from the domain root (`base: "/"`).
 - The moving light on the dial is one layer turned with a `transform`. Animating
   the gradient itself redraws it every frame, which is slow.
 - Every animation stops under `prefers-reduced-motion`.
+- The pause button in the hero stops every looping animation, by putting `paused` on
+  `<html>`. Add any new looping animation to that rule in `global.css`.
+- Each film in `public/media/` has a captions file (`.en.vtt`). Update it if the film changes.
 - The fonts are cut down to basic Latin letters, and Archivo to the one width and
   weights used. Any other character falls back to a system font. Both are under
   the SIL Open Font License (see `src/assets/fonts`).

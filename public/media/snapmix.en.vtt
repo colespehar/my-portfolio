@@ -1,0 +1,211 @@
+WEBVTT
+
+00:07.780 --> 00:10.520
+Hello everyone, my name
+is Tamar Salam and I
+
+00:10.520 --> 00:13.000
+am one of the developers on Team Scan5.
+
+00:13.020 --> 00:16.940
+This is Snap &amp; Mix, a web
+application that allows you, the user,
+
+00:16.940 --> 00:20.020
+find the right mixed drink to
+make in a rather unique way.
+
+00:20.500 --> 00:23.780
+This application was built using
+React for the front end and Node.js
+
+00:23.780 --> 00:27.580
+in the back end, and we can begin
+by registering then logging in.
+
+00:29.020 --> 00:32.620
+This app was built to ensure
+a quality user experience,
+
+00:32.680 --> 00:36.500
+with responsive pages, sleek
+UI, and short load times.
+
+00:36.700 --> 00:40.320
+What you’re seeing is the desktop
+version, however we expect you,
+
+00:40.320 --> 00:43.340
+the user, to be on mobile for
+our most important feature.
+
+00:43.520 --> 00:46.840
+But the best part is, you can
+utilize this web app on both,
+
+00:46.860 --> 00:49.100
+and without downloading a single thing.
+
+00:49.320 --> 00:52.240
+The first page you will be
+met with is the browse page.
+
+00:52.280 --> 00:54.860
+Here we have listed
+pre-made cocktail recipes.
+
+00:55.160 --> 00:58.660
+You can search through via
+categories such as ordinary drink,
+
+00:58.820 --> 01:01.300
+most popular, latest, and favorites.
+
+01:01.720 --> 01:05.400
+You can simply click on a drink, and
+you will be presented with the recipe.
+
+01:05.640 --> 01:07.760
+You got the ingredients, measurements,
+
+01:07.780 --> 01:10.240
+and instructions all
+listed in front of you.
+
+01:10.760 --> 01:13.500
+You can also click the
+heart to save a recipe,
+
+01:13.660 --> 01:16.200
+and it will store it in
+your favorites down here.
+
+01:18.740 --> 01:21.940
+You can also search for a
+cocktail you might want as well.
+
+01:26.040 --> 01:28.200
+Next up is the community page.
+
+01:28.520 --> 01:32.120
+On this page you will see drinks
+made by the users of Snap &amp; Mix.
+
+01:32.560 --> 01:35.700
+You can view custom user
+recipes, as you can see here,
+
+01:35.700 --> 01:37.840
+but also you can submit your own.
+
+01:38.260 --> 01:40.380
+We can go ahead and click the plus button.
+
+01:40.700 --> 01:46.180
+From here we can type out our name,
+ingredients, instructions, and the
+
+01:53.760 --> 01:54.280
+recipe.
+
+01:54.280 --> 01:56.040
+After you finish and submit your drink,
+
+01:56.040 --> 01:59.160
+you will see it arrive in the
+community custom drinks section.
+
+01:59.620 --> 02:01.140
+Now everyone can view it.
+
+02:02.160 --> 02:04.860
+If you want to go ahead and
+remove your custom recipe,
+
+02:04.940 --> 02:07.860
+you can simply select it,
+then hit the remove button.
+
+02:08.940 --> 02:12.500
+Finally, let’s talk about the feature
+we are most excited to share.
+
+02:12.820 --> 02:16.040
+Moving to the scan page, here
+we can scan the ingredients you
+
+02:16.040 --> 02:19.780
+have or upload an image containing
+the ingredients you have.
+
+02:20.020 --> 02:21.560
+So what does that mean exactly?
+
+02:21.840 --> 02:23.960
+This demo video should
+provide some clarity.
+
+02:24.400 --> 02:27.240
+Here we have a bottle of
+vodka and a bottle of water.
+
+02:27.300 --> 02:30.240
+By utilizing and tweaking
+Google’s Cloud Vision AI,
+
+02:30.240 --> 02:33.460
+we created a feature which allows
+you to take a snapshot of your
+
+02:33.460 --> 02:37.220
+bottles slash ingredients, which
+will be pushed to our app.
+
+02:37.720 --> 02:40.420
+You can then review the contents
+you scanned and search our
+
+02:40.420 --> 02:44.420
+database for all cocktails or drink
+recipes that include your ingredients,
+
+02:44.780 --> 02:47.620
+as well as for each ingredient
+you get recipes back.
+
+02:48.360 --> 02:51.300
+In addition to scanning, you
+may upload a picture instead,
+
+02:51.580 --> 02:54.020
+but also when reviewing your
+list of ingredients you
+
+02:54.020 --> 02:57.440
+have the option of adding or
+removing more ingredients.
+
+02:58.820 --> 03:01.380
+And that is pretty much
+it for our project.
+
+03:01.700 --> 03:03.260
+Is it something you’d want to use?
+
+03:03.300 --> 03:04.240
+Well guess what?
+
+03:04.240 --> 03:05.400
+You can use it.
+
+03:05.400 --> 03:10.020
+The site is live at snapnmix.com
+so feel free to come on by.
+
+03:10.340 --> 03:13.120
+All of us at Team Scan5
+hope you enjoyed our demo
+
+03:13.120 --> 03:15.720
+and we hope you have fun
+with our application.

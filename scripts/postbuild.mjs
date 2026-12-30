@@ -21,6 +21,8 @@ const markup = await render();
 for (const id of ["hero", "work", "experience", "personal", "about", "contact"]) {
   if (!markup.includes(`id="${id}"`)) throw new Error(`postbuild: #${id} was not prerendered`);
 }
+// Without the form ID the contact form only opens the visitor's email app.
+if (!markup.includes("https://formspree.io/f/")) throw new Error("postbuild: VITE_FORMSPREE_ID is not set (see .env.production)");
 let html = fs.readFileSync(page, "utf8");
 html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${markup}</div>`, "the page");
 

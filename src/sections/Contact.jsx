@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { buildMailto, CONTACT_EMAIL as EMAIL } from "../utils/mailto.js";
 
 // Formspree form IDs are public by design (they ship in the page HTML), but
@@ -14,6 +14,14 @@ export default function Contact() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | handoff | error
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+
+  const formRef = useRef(null);
+
+  // onSubmit checks the fields itself. Without JavaScript the browser must, so
+  // `noValidate` cannot be in the prerendered HTML.
+  useEffect(() => {
+    formRef.current.noValidate = true;
+  }, []);
 
   // Typing again clears the outcome of the last attempt.
   const onChange = (e) => {
@@ -130,11 +138,11 @@ export default function Contact() {
             </div>
           </div>
           <form
+            ref={formRef}
             action={ENDPOINT ?? undefined}
             method={ENDPOINT ? "POST" : undefined}
             onSubmit={onSubmit}
             onChange={onChange}
-            noValidate
           >
             {/* Spam trap: bots fill this, humans never see it. */}
             <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />
