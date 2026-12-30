@@ -92,7 +92,7 @@ export default function SiteNavbar() {
     >
       <Container>
         <Navbar.Brand href="#hero" onClick={gotoTop} className="fw-bold">
-          cole<span className="text-primary">.dev</span>
+          colecantcode<span className="text-primary">.dev</span>
         </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="nav" />
