@@ -63,7 +63,7 @@ The site must be served from the domain root (`base: "/"`).
 ## Notes
 
 - The headline says "can’t" with the ’t scribbled out. Its `aria-label` gives screen
-  readers "Cole can code."
+  readers "cole can code."
 - The moving light on the dial is one layer turned with a `transform`. Animating
   the gradient itself redraws it every frame, which is slow.
 - Every animation stops under `prefers-reduced-motion`.
