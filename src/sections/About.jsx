@@ -1,4 +1,5 @@
 import React from "react";
+import Interests from "../components/Interests.jsx";
 import { SKILLS } from "../data/profile.js";
 
 export default function About() {
@@ -14,10 +15,6 @@ export default function About() {
 							rankings and performance into one place, a retirement calculator, and the AWS pipeline that checks
 							trade data before it reaches them.
 						</p>
-						<p>
-							Away from the keyboard, I’m usually cycling, golfing or busy with watches: collecting, wearing,
-							building and reading about them. I’m always learning.
-						</p>
 					</div>
 				</div>
 				<dl>
@@ -28,6 +25,7 @@ export default function About() {
 						</div>
 					))}
 				</dl>
+				<Interests />
 			</div>
 		</section>
 	);

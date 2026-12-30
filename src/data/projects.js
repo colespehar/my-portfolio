@@ -17,17 +17,6 @@ import minimapXs from "../assets/minimaptrack-400.webp";
 // is used where there is no screenshot to show.
 export const FEATURED = [
 	{
-		id: "inventory",
-		role: "Sole Developer, Grewal Guyatt",
-		title: "Inventory Management System",
-		text: [
-			"Shows who has what: every laptop, monitor, keyboard, mouse and app, with serial numbers.",
-			"It also manages subscriptions and what they cost, tracks recycled electronics and logs every change.",
-		],
-		stack: "Next.js, Supabase, moving to AWS",
-		drawing: "inventory",
-	},
-	{
 		id: "dashboard",
 		role: "Lead Developer, Wellington-Altus",
 		title: "Centralized Advisor Dashboard",
@@ -45,6 +34,17 @@ export const FEATURED = [
 			clip: dashboardClip,
 		},
 		film: { src: "/media/advisor-720p.mp4", captions: "/media/advisor.en.vtt", label: "Watch the One-Minute Film" },
+	},
+	{
+		id: "inventory",
+		role: "Sole Developer, Grewal Guyatt",
+		title: "Inventory Management System",
+		text: [
+			"Shows who has what: every laptop, monitor, keyboard, mouse and app, with serial numbers.",
+			"It also manages subscriptions and what they cost, tracks recycled electronics and logs every change.",
+		],
+		stack: "Next.js, Supabase, moving to AWS",
+		drawing: "inventory",
 	},
 ];
 
@@ -124,14 +124,13 @@ export const PERSONAL = [
 	},
 ];
 
-const { image: dashboardImage } = FEATURED.find((p) => p.id === "dashboard");
 const { image: cocktailImage } = PERSONAL.find((p) => p.id === "cocktail");
 const still = ({ src, srcSet, width, height, alt }) => ({ src, srcSet, width, height, alt });
 
 // The four links on the first screen, with the picture each one shows.
 export const SELECTED = [
-	{ id: "dashboard", title: "Centralized Advisor Dashboard", note: "Lead Developer, Wellington-Altus", href: "#work-dashboard", image: still(dashboardImage) },
 	{ id: "inventory", title: "Inventory Management System", note: "Sole Developer, Grewal Guyatt", href: "#work-inventory", drawing: "inventory" },
+	{ id: "etl", title: "AWS Glue ETL for Trade Data", note: "Lead Developer, Wellington-Altus", href: "#work-etl", drawing: "pipeline" },
 	{ id: "cocktail", title: "AI Cocktail Generator", note: "First place, Engineering Capstone Day", href: "#personal-cocktail", image: still(cocktailImage) },
 	{ id: "arcade", title: ARCADE.title, note: "In design, C++ and ESP32", href: `/projects/${ARCADE.id}/`, image: still(ARCADE.image) },
 ];
