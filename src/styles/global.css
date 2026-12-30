@@ -304,6 +304,30 @@ form .button { justify-self: start; }
 
 .site-footer { padding-bottom: 40px; color: var(--steel); font-size: 15px; }
 
+/* Hidden with visibility, so it cannot be tabbed to until it shows. */
+.back-to-top {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--brass);
+  border-radius: 50%;
+  background: #14181b;
+  box-shadow: 0 6px 18px #000a;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .25s, transform .25s, visibility .25s, background .2s;
+}
+.back-to-top.shown { visibility: visible; opacity: 1; transform: none; }
+.back-to-top svg { width: 22px; fill: none; stroke: var(--brass-light); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .2s; }
+.back-to-top:hover { background: var(--brass-light); }
+.back-to-top:hover svg { stroke: #101214; }
+
 /* ---------- Screen sizes ---------- */
 @media (min-width: 1500px) {
   .hero { grid-template-columns: minmax(0, 560px) 1fr; }
@@ -355,6 +379,7 @@ form .button { justify-self: start; }
   nav { gap: 18px; }
   nav a { font-size: 15px; }
   .brand { font-size: 16px; }
+  .back-to-top { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .fine-print { display: none; }
   .section-head { display: block; }

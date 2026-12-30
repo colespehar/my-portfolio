@@ -1,6 +1,7 @@
 import React from "react";
 import Header from "./components/Header.jsx";
 import Hero from "./components/Hero.jsx";
+import BackToTop from "./components/BackToTop.jsx";
 import Work from "./sections/Work.jsx";
 import Experience from "./sections/Experience.jsx";
 import Personal from "./sections/Personal.jsx";
@@ -23,6 +24,7 @@ export default function App() {
 			<footer className="site-footer">
 				<div className="wrap">Cole Spehar, Toronto</div>
 			</footer>
+			<BackToTop />
 		</>
 	);
 }
