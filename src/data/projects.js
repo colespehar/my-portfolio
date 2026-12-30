@@ -1,3 +1,4 @@
+import { ARCADE, PLOTTER } from "./hardware.js";
 import dashboard from "../assets/dashboard.webp";
 import dashboardSm from "../assets/dashboard-768.webp";
 import retirement from "../assets/retirement-chart.webp";
@@ -85,7 +86,11 @@ const thumb = (xs, sm, src, width, height, alt, position) => ({
 	position,
 });
 
+// A project with a `page` gets its own page at /projects/<id>/, and needs a
+// 1200 x 630 share picture at public/og/<id>.jpg.
 export const PERSONAL = [
+	ARCADE,
+	PLOTTER,
 	{
 		id: "cocktail",
 		title: "AI Cocktail Generator",

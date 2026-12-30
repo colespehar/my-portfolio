@@ -34,17 +34,30 @@ but never expose a real secret this way.
 
 ```
 src/
-  components/   Header, Hero, the watch dial, drawings, pictures, film dialog
+  components/   Layout, Header, Hero, the watch dial, drawings, pictures, film dialog
+  pages/        ProjectPage.jsx, the layout of a project's own page
   sections/     Work, Experience, Personal, About, Contact
-  data/         projects.js (all projects), profile.js (jobs and skills)
+  data/         projects.js (all projects), hardware.js (the hardware ones), profile.js (jobs and skills)
   hooks/        useScrollFrame.js
   styles/       global.css
   assets/       images (WebP) and fonts
 public/media/   project films
+public/og/      share pictures for the project pages
 ```
 
 To change a project, job or skill, edit the files in `src/data/`. A work project
 has either an `image` or a `drawing` (a component in `components/Drawings.jsx`).
+
+### Project pages
+
+A personal project with a `page` gets its own page at `/projects/<id>/`. Its
+content is in `src/data/hardware.js`. It needs a 1200 × 630 share picture at
+`public/og/<id>.jpg`; the build stops with an error without one. The build also
+adds the page to `sitemap.xml`. Projects with `status: "design"` are listed under
+"On the Drawing Board"; take the status away once the project is built.
+
+The hardware pictures are renders of the CAD models. The arcade screens are
+frames from the wall frame's own firmware, run on a computer.
 
 ## Build
 
@@ -52,7 +65,7 @@ has either an `image` or a `drawing` (a component in `components/Drawings.jsx`).
 
 1. `vite build` writes the site to `dist/`.
 2. A second Vite build compiles `src/entry-server.jsx` to `dist-ssr/`.
-3. `scripts/postbuild.mjs` renders the page into `dist/index.html`, inlines the
+3. `scripts/postbuild.mjs` renders each page into its own HTML file, inlines the
    CSS and deletes `dist-ssr/`.
 
 Visitors therefore see the page before any JavaScript arrives. So the first

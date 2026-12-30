@@ -17,13 +17,14 @@ export default function Header() {
 	return (
 		<header className="site-header">
 			<div className="wrap">
-				<a className="brand" href="#top">
+				<a className="brand" href="/#top">
 					colecantcode<span>.dev</span>
 				</a>
 				<nav aria-label="Main">
-					<a href="#work">Work</a>
-					<a href="#about">About</a>
-					<a href="#contact">Contact</a>
+					<a href="/#work">Work</a>
+					<a href="/#personal">Projects</a>
+					<a href="/#about">About</a>
+					<a href="/#contact">Contact</a>
 				</nav>
 			</div>
 			<div className="track" aria-hidden="true">

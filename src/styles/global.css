@@ -290,6 +290,58 @@ html:has(dialog[open]) { overflow: hidden; }
 .row .picture { aspect-ratio: 3 / 2; border-radius: 8px; }
 .row-links { display: flex; justify-content: end; gap: 20px; white-space: nowrap; }
 
+/* ---------- Project status ---------- */
+.group + .group { margin-top: 56px; }
+.group-name { margin-bottom: 14px; color: var(--brass-text); font-size: 18px; }
+.rows h4 { font-size: 20px; font-weight: 600; line-height: 1.12; letter-spacing: -.022em; }
+.rows h4 a { text-decoration: none; }
+.rows h4 a:hover { color: var(--brass-light); }
+.status { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; color: var(--steel); font-size: 15px; }
+.state { color: var(--ivory); }
+/* The marker from the dial: lit while in progress. */
+.state::before { content: ""; display: inline-block; width: 4px; height: 14px; margin-right: 9px; vertical-align: -1px; background: #6b727a; }
+.state-design { color: var(--brass-text); }
+.state-design::before { background: linear-gradient(90deg, #f0d9a4 50%, #8f7238 50%); }
+
+/* ---------- Project pages ---------- */
+.project.wrap { padding-top: 32px; padding-bottom: 96px; }
+.project > header { margin: 28px 0 48px; }
+.project > section { padding: 0; margin-top: 88px; }
+.h1-project { margin: 14px 0 22px; font-size: clamp(42px, 7vw, 96px); line-height: .95; text-wrap: balance; }
+.lead { max-width: 34em; font-size: 20px; line-height: 1.55; }
+.project header .stack { margin-top: 14px; }
+.project dl { margin-top: 0; }
+.plate { position: relative; }
+.plate img { height: auto; border-radius: 20px; }
+.plate a {
+  position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border: 2px solid var(--brass); border-radius: 50%; background: #0c0e10e6; font-weight: 600; text-decoration: none;
+}
+.plate a:hover { background: var(--brass-light); color: #101214; }
+.callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; margin-top: 28px; padding: 0; list-style: none; counter-reset: part; }
+.callouts li { counter-increment: part; padding-left: 34px; position: relative; scroll-margin-top: 60vh; color: var(--steel); }
+.callouts li::before { content: counter(part); position: absolute; left: 0; color: var(--brass-text); font-weight: 600; }
+.callouts li:target::before { color: var(--ivory); }
+.callouts b { display: block; color: var(--ivory); font-weight: 600; }
+figure img { height: auto; border-radius: 10px; }
+figcaption { margin-top: 8px; color: var(--steel); font-size: 15px; }
+/* Pictures beside the text that explains them, on alternating sides. */
+.details { display: grid; gap: 56px; }
+.detail { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: center; }
+.detail:nth-child(even) img { order: 1; }
+.detail:nth-child(even) { grid-template-columns: 5fr 7fr; }
+.detail img { height: auto; border-radius: 14px; }
+.detail h3 { font-size: 24px; }
+.detail p { max-width: 34em; margin-top: 12px; color: var(--steel); }
+/* Game screens: tiny pictures, one pixel for each block the firmware draws. */
+.screens { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 24px; margin-top: 36px; padding: 0; list-style: none; }
+.screens img { width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 6px; image-rendering: pixelated; }
+.screens span { display: block; margin-top: 8px; color: var(--steel); font-size: 15px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--brass-text); font-weight: 600; }
+:is(th, td):last-child { width: 170px; }
+
 /* ---------- About ---------- */
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
 .about p + p { margin-top: 18px; }
@@ -391,6 +443,8 @@ form .button { justify-self: start; }
   .job { grid-template-columns: 170px 1fr; gap: 6px 28px; }
   .did { grid-column: 2; }
   .row { grid-template-columns: 200px 1fr; gap: 6px 28px; }
+  .detail, .detail:nth-child(even) { grid-template-columns: 1fr; gap: 20px; }
+  .detail:nth-child(even) img { order: 0; }
   .row .picture { grid-row: 1 / 4; }
   .row > :not(.picture) { grid-column: 2; }
   .row-links { justify-content: start; }
@@ -427,6 +481,11 @@ form .button { justify-self: start; }
   .did { margin-top: 6px; }
   .row .picture { grid-row: auto; aspect-ratio: 16 / 9; margin-bottom: 6px; }
   dl { grid-template-columns: 1fr; gap: 20px; }
+  :is(th, td):last-child { width: 45%; }
+  .project > section { margin-top: 64px; }
+  .screens { grid-template-columns: repeat(3, 1fr); gap: 20px 16px; }
+  .plate a { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 14px; }
+  nav a[href="/#about"] { display: none; }
 }
 @media (max-width: 350px) {
   nav { gap: 12px; }

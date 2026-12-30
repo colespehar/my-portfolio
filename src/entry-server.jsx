@@ -1,11 +1,14 @@
 import React from "react";
 import { prerenderToNodeStream } from "react-dom/static";
 import App from "./App.jsx";
+import { PERSONAL } from "./data/projects.js";
 
-export async function render() {
+export const projects = PERSONAL.filter((p) => p.page);
+
+export async function render(path) {
   const { prelude } = await prerenderToNodeStream(
     <React.StrictMode>
-      <App />
+      <App path={path} />
     </React.StrictMode>,
     // Inline every section in place; the default size limit would move big
     // ones out of line and swap them in with a script.
