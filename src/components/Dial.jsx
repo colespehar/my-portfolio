@@ -1,18 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useScrollFrame } from "../hooks/useScrollFrame.js";
-import water from "../assets/watch/water.webp";
 import brushed from "../assets/watch/brushed.webp";
 
 // Every drawing here has the centre of the dial at 0,0. The bezel
 // is 386 units across, the whole watch 424 by 682.
 const HOURS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-const TEETH = 30;
+const TEETH = 72;
 
 const clock = new Intl.DateTimeFormat("en-CA", {
 	timeZone: "America/Toronto",
 	hour: "numeric",
 	minute: "numeric",
 	second: "numeric",
+	day: "numeric",
 	hourCycle: "h23",
 });
 const spoken = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
@@ -33,11 +33,11 @@ function toothed(tip, root) {
 	let d = "";
 	for (let i = 0; i < TEETH; i++) {
 		const at = i * step;
-		d += `${i ? "L" : "M"}${polar(tip, at - 4.5)}A${tip} ${tip} 0 0 1 ${polar(tip, at + 4.5)}L${polar(root, at + 5.1)}A${root} ${root} 0 0 1 ${polar(root, at + step - 5.1)}`;
+		d += `${i ? "L" : "M"}${polar(tip, at - 1.2)}A${tip} ${tip} 0 0 1 ${polar(tip, at + 1.2)}L${polar(root, at + 1.8)}A${root} ${root} 0 0 1 ${polar(root, at + step - 1.8)}`;
 	}
 	return `${d}z`;
 }
-const TOOTHED = toothed(192, 184.6);
+const TOOTHED = toothed(192, 188.4);
 
 /* ---------- Case and bracelet ---------- */
 
@@ -112,37 +112,34 @@ function Bracelet() {
 	);
 }
 
-const METAL =
-	"M-74 -314.5H74Q80 -309 82 -298L94 -210L121 -199.5L190 -57L196 -30V34L175 101L122 222L98 230L82.5 352Q81 362 76 363.5H-76Q-81 362 -82.5 352L-98 230L-124 221.5L-168 101L-180 0L-159 -109L-120 -199.5L-95 -209.5L-82 -298Q-80 -309 -74 -314.5z";
+// The sides of the case as curves, from the top lug to the bottom one.
+const LEFT = "M-95 -209.5Q-112 -209 -121 -198C-150 -160 -190 -92 -190 6C-190 104 -152 176 -123 218Q-114 229 -98 230.5";
+const RIGHT = "M95 -209.5Q112 -209 121 -198C143 -168 166 -128 181 -78Q186 -58 200 -50Q208 -45 208 -34H198V38H208Q208 50 200 55Q187 62 182 82C168 138 144 186 123 218Q114 229 98 230.5";
+const METAL = `${LEFT}L-82.5 352Q-81 362 -76 363.5H76Q81 362 82.5 352L98 230.5Q114 229 123 218C144 186 168 138 182 82Q187 62 200 55Q208 50 208 38V-34Q208 -45 200 -50Q186 -58 181 -78C166 -128 143 -168 121 -198Q112 -209 95 -209.5L82 -298Q80 -309 74 -314.5H-74Q-80 -309 -82 -298z`;
 
 function Case() {
 	return (
 		<>
 			{/* Crown, with its flutes catching the light in bands. */}
-			<path d="M190 -30H200V33H190z" fill="url(#w-crown)" />
-			<path d="M198 -27H216Q221.5 -26 222 -20V23Q221.5 29 216 30H198z" fill="url(#w-crown)" />
-			<path d="M217 -26.5Q221.5 -25 222 -20V23Q221.5 28 217 29.5z" fill="#0c1a30" fillOpacity=".4" />
-			<path d="M199 -19.5H221M199 -9H222M199 12H222M199 22.5H221" stroke="#13233c" strokeOpacity=".55" strokeWidth="1.1" />
-			<path d="M199 -18H221M199 -7.5H222M199 13.5H222" stroke="#fff" strokeOpacity=".55" strokeWidth=".9" />
-			<path d="M198.5 -27V30" stroke="#0c1a30" strokeOpacity=".7" strokeWidth="1.4" />
+			<path d="M190 -28H202V32H190z" fill="#0c1a30" />
+			<path d="M201 -26H217Q223 -25 223.5 -19V23Q223 29 217 30H201z" fill="url(#w-crown)" />
+			{[-21, -15, -9, -3, 3, 9, 15, 21, 26].map((y) => (
+				<path key={y} d={`M203 ${y}H223`} stroke="#13233c" strokeOpacity=".6" strokeWidth="1.3" />
+			))}
+			<path d="M202.5 -26V30" stroke="#fff" strokeOpacity=".5" strokeWidth="1" />
 
-			{/* The case is four lugs; the bezel hides the rest. */}
-			<path d="M-95 -209.5L-120 -199.5L-159 -109L-184 0L-168 101L-124 221.5L-98 230.5L-97 130L-150 0L-97 -130z" fill="url(#w-left)" />
-			<path d="M95 -209.5L121 -199.5L190 -57L196 -30V34L175 101L122 222L98 230.5L97 130L150 0L97 -130z" fill="url(#w-right)" />
-			{/* Mirror-polished bevels along the outside of the lugs. */}
-			<path d="M-120 -199.5L-159 -109L-184 -10L-172 -60L-152 -112L-116 -195z" fill="#fff" fillOpacity=".9" />
-			<path d="M-168 101L-124 221.5L-120.5 217L-158 108z" fill="#d5dbe4" fillOpacity=".85" />
-			<path d="M121 -199.5L190 -57L196 -30V0L186 -46L117 -194z" fill="#fbfcff" />
-			<path d="M121 -199.5L190 -57L196 -30" fill="none" stroke="#56657c" strokeWidth=".9" />
-			<path d="M196 34L175 101L122 222L118 217L168 104L188 40z" fill="url(#w-bevel)" />
-			{/* Lug tips. */}
-			<path d="M-95 -209.5L-120 -199.5L-117 -194L-95 -203z" fill="#eef1f5" />
-			<path d="M95 -209.5L121 -199.5L117 -194L96 -203z" fill="#f7f8fa" />
-			<path d="M-98 230.5L-124 221.5L-120 214L-98 222.5z" fill="#c3c3c9" />
-			<path d="M98 230.5L122 222L118 212L99 222z" fill="#d8d3d4" />
+			{/* The bezel hides the middle of the case. */}
+			<path d={`${LEFT}L-97 130L-150 0L-97 -130z`} fill="url(#w-left)" />
+			<path d={`${RIGHT}L97 130L150 0L97 -130z`} fill="url(#w-right)" />
+			{/* A polished bevel follows each curve. */}
+			<path d="M-121 -198C-150 -160 -190 -92 -190 6C-189 -84 -147 -150 -114 -196z" fill="#fff" fillOpacity=".9" />
+			<path d="M-190 6C-190 104 -152 176 -123 218L-116 214C-146 170 -186 100 -190 6z" fill="#d5dbe4" fillOpacity=".7" />
+			<path d="M121 -198C143 -168 166 -128 181 -78L175 -76C160 -124 137 -164 114 -195z" fill="#fbfcff" />
+			<path d="M182 82C168 138 144 186 123 218L116 214C138 180 161 134 175 80z" fill="url(#w-bevel)" />
+			<path d="M181 -78Q186 -58 200 -50Q208 -45 208 -34" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.4" />
+			<path d="M208 38Q208 50 200 55Q187 62 182 82" fill="none" stroke="#1b2a40" strokeOpacity=".6" strokeWidth="1.4" />
 			{/* Where the bracelet meets the case. */}
-			<path d="M-96 -207L-97.5 -150L-99 -165zM-98.5 228L-98 140L-105 165z" stroke="#0e1b30" strokeWidth="1.6" fill="#0e1b30" />
-			<path d="M96.5 -207L97.5 -140M98.5 228L98 140" stroke="#0e1b30" strokeWidth="1.8" />
+			<path d="M-96 -207L-97.5 -140M-98.5 228L-98 140M96.5 -207L97.5 -140M98.5 228L98 140" stroke="#0e1b30" strokeWidth="1.8" />
 		</>
 	);
 }
@@ -204,48 +201,28 @@ function Body() {
 
 /* ---------- Bezel ---------- */
 
-// Squared, open numerals, drawn as strokes in a box 20 wide and 16 high.
-const DIGIT = {
-	0: "M6 0H14Q20 0 20 6V10Q20 16 14 16H6Q0 16 0 10V6Q0 0 6 0z",
-	1: "M0 3.5L5 0V16",
-	2: "M0 0H12Q18 0 18 4.5Q18 8 13 8.5L5 9.5Q0 10.5 0 16H18.5",
-	3: "M0 0H12Q18 0 18 4Q18 7.8 12 7.8H5M12 7.8Q18.5 7.8 18.5 12Q18.5 16 12 16H0",
-	4: "M12 16V0L0 11.5H18",
-	5: "M17 0H2V6.5H12Q18.5 6.5 18.5 11.2Q18.5 16 12 16H0",
-};
-const NUMERALS = [
-	[10, "1", 5],
-	[20, "2", 18.5],
-	[30, "3", 18.5],
-	[40, "4", 18],
-	[50, "5", 18.5],
-];
+const NUMERALS = [10, 20, 30, 40, 50];
+
+// Single minutes are marked for the first fifteen only, where the printing leaves room.
+const MINUTES = [2, 3, 4, 6, 7, 8, 12, 13, 14];
 
 /** The steel edge and the printing: everything that turns. */
 function BezelPrint() {
-	const dots = [];
-	for (let m = 0; m < 60; m++) if (m % 5) dots.push(m);
 	return (
 		<svg viewBox="-193 -193 386 386" aria-hidden="true">
 			<path d={`${TOOTHED}M0 -181.5A181.5 181.5 0 1 0 0 181.5A181.5 181.5 0 1 0 0 -181.5z`} fillRule="evenodd" fill="#c9ccd1" stroke="#38465c" strokeOpacity=".8" strokeWidth=".9" />
 			<g fill="#f4f7fb">
-				{dots.map((m) => (
-					<rect key={m} x="-1.7" y="-150" width="3.4" height="3.4" transform={`rotate(${m * 6})`} />
+				{MINUTES.map((m) => (
+					<rect key={m} x="-1.2" y="-172" width="2.4" height="14" transform={`rotate(${m * 6})`} />
 				))}
 				{[5, 15, 25, 35, 45, 55].map((m) => (
-					<rect key={m} x="-2.7" y="-174.5" width="5.4" height="26.5" transform={`rotate(${m * 6})`} />
+					<rect key={m} x="-3" y="-173" width="6" height="21" rx="1" transform={`rotate(${m * 6})`} />
 				))}
-				<path d="M-18.5 -174.5H18.5Q21.5 -174.5 20 -171.5L6.5 -149.5Q5.5 -148 3.5 -148H-3.5Q-5.5 -148 -6.5 -149.5L-20 -171.5Q-21.5 -174.5 -18.5 -174.5z" />
-				<circle cy="-164" r="8.3" stroke="#123a69" strokeWidth="3" />
-			</g>
-			<g fill="none" stroke="#f4f7fb" strokeWidth="3.5" strokeLinejoin="round">
-				{NUMERALS.map(([m, digit, width]) => (
-					<g key={m} transform={`rotate(${m * 6}) translate(${-(width + 26) / 2} -170.5)`}>
-						<path d={DIGIT[digit]} />
-						<path d={DIGIT[0]} transform={`translate(${width + 6} 0)`} />
-						<path d={`M${(width + 26) / 2 - 4} 21.2h8v1.5l-4 3.8l-4 -3.8z`} fill="#f4f7fb" stroke="none" />
-					</g>
-				))}
+				<path d="M-17 -174H17L0 -147z" stroke="#f4f7fb" strokeWidth="2" strokeLinejoin="round" />
+				<circle cy="-165" r="5.4" fill="#cfe6f5" stroke="#123a69" strokeWidth="1.4" />
+				<g fontFamily='Archivo, "Arial Black", sans-serif' fontSize="25" fontWeight="800" textAnchor="middle">
+					{NUMERALS.map((m) => <text key={m} y="-153.5" transform={`rotate(${m * 6})`}>{m}</text>)}
+				</g>
 			</g>
 		</svg>
 	);
@@ -253,12 +230,13 @@ function BezelPrint() {
 
 /* ---------- Dial ---------- */
 
-function Block({ hour }) {
-	const big = hour % 3 === 0;
-	const [w, out, inn] = big ? [9, 119, 83] : [7.4, 115.5, 85];
+const PLOTS = [1, 2, 4, 5, 7, 8, 10, 11];
+const TRIANGLE = "M-15.5 -117H15.5L0 -84z";
+
+function Bar({ hour }) {
 	return (
 		<g transform={`rotate(${hour * 30})`}>
-			<Bevel w={w} out={out} inn={inn} turn={hour * 30} />
+			<Bevel w={6.6} out={117} inn={84} turn={hour * 30} />
 		</g>
 	);
 }
@@ -282,7 +260,8 @@ function Bevel({ w, out, inn, turn }) {
 	);
 }
 
-function Face() {
+/** The ring around the dial and its minute marks. */
+function Ring() {
 	return (
 		<svg viewBox="-145 -145 290 290" aria-hidden="true">
 			<defs>
@@ -298,15 +277,6 @@ function Face() {
 					<stop offset=".6" stopColor="#04101f" />
 					<stop offset="1" stopColor="#3c5f8b" />
 				</linearGradient>
-				<radialGradient id="w-depth">
-					<stop offset=".7" stopColor="#010714" stopOpacity="0" />
-					<stop offset="1" stopColor="#010714" stopOpacity=".72" />
-				</radialGradient>
-				<linearGradient id="w-applied" x1="0" y1="0" x2="1" y2="1">
-					<stop offset="0" stopColor="#fff" />
-					<stop offset="1" stopColor="#aab2be" />
-				</linearGradient>
-				<clipPath id="w-dial"><circle r="119.5" /></clipPath>
 			</defs>
 			<circle r="145" fill="#020a18" />
 			<circle r="142.3" fill="none" stroke="url(#w-crystal)" strokeWidth="1.5" />
@@ -319,35 +289,38 @@ function Face() {
 					<rect key={m} x="-3" y="-131" width="6" height="9.5" transform={`rotate(${m * 6})`} fill={m > 12 && m < 38 ? "#e9f0f9" : "#94a2b8"} />
 				)
 			)}
-			<g clipPath="url(#w-dial)">
-				<image href={water} x="-120" y="-120" width="240" height="240" />
-				<circle r="120" fill="url(#w-depth)" />
-			</g>
-			<circle r="119.5" fill="none" stroke="#000712" strokeWidth="1.2" />
+		</svg>
+	);
+}
 
-			{/* Shadows the blocks cast on the water. */}
-			<g transform="translate(2 3)" fill="#00040c" fillOpacity=".55">
-				{HOURS.map((h) => (
-					<rect key={h} x={h % 3 ? -7.4 : -9} y={h % 3 ? -115.5 : -119} width={h % 3 ? 14.8 : 18} height={h % 3 ? 30.5 : 36} transform={`rotate(${h * 30})`} />
-				))}
-				<path d="M-15 -116H15L21.5 -109L12.5 -82H-12.5L-21.5 -109z" />
+function Face() {
+	return (
+		<svg viewBox="-145 -145 290 290" aria-hidden="true">
+			<defs>
+				<linearGradient id="w-applied" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" stopColor="#fff" />
+					<stop offset="1" stopColor="#8f98a5" />
+				</linearGradient>
+			</defs>
+			{/* Shadows the markers cast on the dial. */}
+			<g transform="translate(1.6 2.6)" fill="#00040c" fillOpacity=".5">
+				{PLOTS.map((h) => <circle key={h} cy="-101" r="10.4" transform={`rotate(${h * 30})`} />)}
+				{[6, 9].map((h) => <rect key={h} x="-6.6" y="-117" width="13.2" height="33" transform={`rotate(${h * 30})`} />)}
+				<path d={TRIANGLE} />
+				<rect x="83" y="-11.5" width="33" height="23" rx="2" />
 			</g>
-			{HOURS.map((h) => <Block key={h} hour={h} />)}
-			{/* Twelve o’clock. */}
-			<path d="M-15 -116H15L21.5 -109L12.5 -82H-12.5L-21.5 -109z" fill="#a9adb3" />
-			<path d="M-15 -116H15L21.5 -109L17.5 -108L13 -113H-13L-17.5 -108L-21.5 -109z" fill="#f4f6f8" />
-			<path d="M-12.5 -82H12.5L10.5 -85.5H-10.5z" fill="#5d6169" />
-			<path d="M21.5 -109L12.5 -82L10.5 -85.5L17.5 -108z" fill="#777b83" />
-			<path d="M-13 -113H-1.7V-85.5H-10.5L-17.5 -108zM13 -113H1.7V-85.5H10.5L17.5 -108z" fill="#f3f5f4" stroke="#8d9198" strokeWidth=".6" />
-			<path d="M0 -116V-82" stroke="#6e727a" strokeWidth="1.3" />
-
-			{/* Power reserve. */}
-			<g fill="none" stroke="#c4cedb">
-				<path d="M-66.5 60.5A37 37 0 0 1 -63.5 36" strokeWidth="4.2" stroke="#a8b6c8" />
-				<path d="M-62 33A37 37 0 0 1 -31 17V22.5" strokeWidth="1.2" />
-				<path d="M-68.5 60.7L-31 54" strokeWidth="1.9" />
-				<circle cx="-31" cy="54" r="4.8" fill="#b9c5d4" stroke="none" />
-			</g>
+			{PLOTS.map((h) => (
+				<g key={h} transform={`rotate(${h * 30}) translate(0 -101) rotate(${h * -30})`}>
+					<circle r="10.4" fill="url(#w-applied)" />
+					<circle r="8" fill="#f1f5f3" stroke="#7d848e" strokeWidth=".6" />
+				</g>
+			))}
+			{[6, 9].map((h) => <Bar key={h} hour={h} />)}
+			<path d={TRIANGLE} fill="url(#w-applied)" stroke="url(#w-applied)" strokeWidth="2" strokeLinejoin="round" />
+			<path d="M-11.2 -114.4H11.2L0 -90.5z" fill="#f1f5f3" stroke="#7d848e" strokeWidth=".6" />
+			{/* The date takes the place of the marker at 3. */}
+			<rect x="83" y="-11.5" width="33" height="23" rx="2" fill="#f1f3f2" stroke="url(#w-applied)" strokeWidth="2.2" />
+			<text className="date" x="99.5" y="6.2" textAnchor="middle" fontFamily='"Instrument Sans", system-ui, sans-serif' fontSize="17" fontWeight="600" fill="#0b1930" />
 
 			<g textAnchor="middle" fontFamily='"Instrument Sans", system-ui, sans-serif'>
 				<g fontFamily='Archivo, "Arial Black", sans-serif' fontSize="19" fontWeight="800" letterSpacing="1.2">
@@ -356,17 +329,16 @@ function Face() {
 				</g>
 				<text y="-41" fontSize="10.5" fontWeight="500" fill="#dfe6ef">Toronto</text>
 				<g className="fine-print" fontSize="7.8" fill="#c6d3e4">
-					<text y="50">Full-Stack</text>
-					<text y="60">Software</text>
-					<text y="70">Developer</text>
+					<text y="48">Full-Stack</text>
+					<text y="59">Software Developer</text>
 				</g>
 			</g>
 		</svg>
 	);
 }
 
-const HOUR_HAND = "M-6 -79.5H6L12.5 -22L13.5 -8L12 14L7 25H-7L-12 14L-13.5 -8L-12.5 -22z";
-const MINUTE_HAND = "M0 -117L16.5 -81H5L8 -20L11 -6L10 20L5.5 27H-5.5L-10 20L-11 -6L-8 -20L-5 -81H-16.5z";
+const HOUR_HAND = "M0 -80L9 -66L6 -8V20H-6V-8L-9 -66z";
+const MINUTE_HAND = "M0 -117L6.5 -104L4.8 -8V24H-4.8V-8L-6.5 -104z";
 
 /** A working diver's watch showing Toronto time, with a gliding second hand and a bezel that turns. */
 export default function Dial({ paused }) {
@@ -384,6 +356,7 @@ export default function Dial({ paused }) {
 			const m = t.minute + t.second / 60;
 			turn(".hour-hand", ((t.hour % 12) + m / 60) * 30);
 			turn(".minute-hand", m * 6);
+			root.querySelector(".date").textContent = t.day;
 			root.setAttribute("aria-label", `A diver’s watch showing ${spoken.format(new Date())} in Toronto`);
 			return t.second * 1000 + (Date.now() % 1000);
 		};
@@ -446,6 +419,8 @@ export default function Dial({ paused }) {
 			<i className="dial-edge" />
 			<i className="dial-shine"><i ref={shine} /></i>
 			<div className="dial-face" ref={face} role="img" aria-label="A diver’s watch">
+				<Ring />
+				<i className="dial-sunburst" />
 				<Face />
 				<svg className="hands" viewBox="-145 -145 290 290" aria-hidden="true">
 					<defs>
@@ -460,14 +435,14 @@ export default function Dial({ paused }) {
 					</g>
 					<g className="hour-hand" transform="rotate(305)">
 						<path d={HOUR_HAND} fill="url(#w-hand)" stroke="#6d747f" strokeWidth=".6" />
-						<path d="M-3.7 -74H3.7L7 -24H-7z" fill="#f5f7f6" stroke="#777e88" strokeWidth=".9" />
+						<path d="M0 -75.5L6.4 -65L4.2 -20H-4.2L-6.4 -65z" fill="#f5f7f6" stroke="#777e88" strokeWidth=".9" />
 					</g>
 					<g transform="translate(2.5 4.5)" fill="#000610" fillOpacity=".45">
 						<path className="minute-hand" transform="rotate(60)" d={MINUTE_HAND} />
 					</g>
 					<g className="minute-hand" transform="rotate(60)">
 						<path d={MINUTE_HAND} fill="url(#w-hand)" stroke="#6d747f" strokeWidth=".6" />
-						<path d="M0 -109.5L11.5 -84H-11.5zM-2.6 -77H2.6L4.7 -25H-4.7z" fill="#f5f7f6" stroke="#777e88" strokeWidth=".9" />
+						<path d="M0 -112L4.2 -103L3 -20H-3L-4.2 -103z" fill="#f5f7f6" stroke="#777e88" strokeWidth=".9" />
 					</g>
 					<circle r="8.5" fill="#8b929d" />
 				</svg>
@@ -485,8 +460,8 @@ function SecondHand({ shadow }) {
 	return (
 		<svg className="second-hand" viewBox="-145 -145 290 290" aria-hidden="true">
 			<path d="M-.5 -125H.5L1.3 0H-1.3z" fill={steel} />
-			<path d="M-1.6 0H1.6V36H-1.6z" fill={steel} />
-			<circle cy="43" r="8" fill={lume} stroke={shadow ? steel : "#5f6b7c"} strokeWidth="2.2" />
+			<path d="M-1.3 0H1.3L2.6 34H-2.6z" fill={steel} />
+			<path d="M0 -92L3.8 -84L0 -76L-3.8 -84z" fill={lume} stroke={steel} strokeWidth="1.2" />
 			{!shadow && (
 				<>
 					<circle r="8" fill="#aeb5bf" stroke="#4d5867" strokeWidth="1.6" />

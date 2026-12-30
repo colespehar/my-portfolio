@@ -33,6 +33,16 @@
 }
 
 .dial-face { width: 68.4%; overflow: hidden; }
+/* Brushed outwards from the centre, so light fans across it. */
+.dial-sunburst {
+  position: absolute;
+  inset: 8.8%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #04122a00 55%, #020b1cb8),
+    conic-gradient(from 315deg, #2f78b4, #0f447a 38deg, #0a2f5a 80deg, #14508a 128deg, #1d639f 160deg, #0c376a 205deg, #0a2f5a 255deg, #14508a 310deg, #2f78b4);
+  box-shadow: 0 0 0 1px #000712;
+}
 .dial .second-hand { transform-origin: 50% 50%; will-change: transform; animation: second-glide 60s linear infinite; }
 @keyframes second-glide { to { transform: rotate(360deg); } }
 .second-shadow { position: absolute; inset: 0; opacity: .4; transform: translate(1.1%, 1.9%); }
