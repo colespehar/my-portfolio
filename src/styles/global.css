@@ -232,10 +232,14 @@ h1 > span { display: block; white-space: nowrap; }
 .card-text > .role { margin: 0 0 10px; }
 .card-text > .link { margin-top: 14px; }
 
-.picture { overflow: hidden; }
+.picture { position: relative; overflow: hidden; }
 .picture img { filter: grayscale(1) brightness(.8); transition: filter .5s, transform .9s cubic-bezier(.2, .7, .2, 1); }
 .card-dashboard .picture img { filter: grayscale(1) brightness(.72); object-position: 22% 50%; }
 .card-retirement .picture img { filter: grayscale(1) brightness(1.15); object-position: 0 50%; }
+/* A clip lies over its picture and fades in once it is really playing. */
+.picture video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.02); transition: opacity .35s; }
+.picture video.playing { opacity: 1; }
+.card-dashboard .picture video { object-position: 22% 50%; }
 :is(.card, .row):is(:hover, :focus-within, .in-colour) .picture img { filter: none; transform: scale(1.02); }
 
 .featured { display: grid; grid-template-columns: 4fr 8fr; min-height: 540px; }

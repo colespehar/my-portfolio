@@ -1,6 +1,8 @@
 import { ARCADE, PLOTTER } from "./hardware.js";
 import dashboard from "../assets/dashboard.webp";
 import dashboardSm from "../assets/dashboard-768.webp";
+import dashboardClip from "../assets/clips/dashboard.mp4";
+import cocktailClip from "../assets/clips/cocktail.mp4";
 import retirement from "../assets/retirement-chart.webp";
 import cocktail from "../assets/cocktail.webp";
 import cocktailXs from "../assets/cocktail-400.webp";
@@ -40,6 +42,7 @@ export const FEATURED = [
 			width: 1280,
 			height: 720,
 			alt: "The advisor dashboard, with charts for onboarding progress",
+			clip: dashboardClip,
 		},
 		film: { src: "/media/advisor-720p.mp4", captions: "/media/advisor.en.vtt", label: "Watch the One-Minute Film" },
 	},
@@ -96,7 +99,10 @@ export const PERSONAL = [
 		title: "AI Cocktail Generator",
 		stack: "React, Node.js, MongoDB",
 		text: "Scan the bottles you have and it finds drinks you can make. My team won first place with it at Engineering Capstone Day.",
-		image: thumb(cocktailXs, cocktailSm, cocktail, 1280, 720, "The cocktail app beside a phone", "12% 50%"),
+		image: {
+			...thumb(cocktailXs, cocktailSm, cocktail, 1280, 720, "The cocktail app beside a phone", "12% 50%"),
+			clip: cocktailClip,
+		},
 		film: { src: "/media/snapmix-720p.mp4", captions: "/media/snapmix.en.vtt", label: "Watch" },
 		code: "https://github.com/colespehar/snapnmix",
 	},
