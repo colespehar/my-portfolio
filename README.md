@@ -92,7 +92,8 @@ The site must be served from the domain root (`base: "/"`).
   `.terminal`, and `public/404.html` has its own copy.
 - The faint bikes, watches, golf clubs and balls behind the page are one repeating tile,
   `src/assets/hobby-pattern.svg`. Its `stroke-opacity` sets how strong they look.
-- The terminal's commands are in `Terminal.jsx`. The four projects it lists are `SELECTED`
+- The terminal's commands are in `Terminal.jsx`. `TOUR` there is what it types by itself. It stops
+  when a visitor uses it and starts again after 15 idle seconds. The four projects it lists are `SELECTED`
   in `src/data/projects.js`.
 - Each film in `public/media/` has a captions file (`.en.vtt`). Update it if the film changes.
 - The fonts are cut down to basic Latin letters, and Archivo to the one width and

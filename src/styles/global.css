@@ -145,6 +145,8 @@ h1 > span { display: block; white-space: nowrap; }
   --red: #ff5c57;
   --yellow: #f3f99d;
   --pink: #ff6ac1;
+  --orange: #ff9f43;
+  --purple: #c49bff;
   display: flex;
   overflow: hidden;
   flex-direction: column;
@@ -168,22 +170,34 @@ h1 > span { display: block; white-space: nowrap; }
 .terminal.terminal .yes { color: var(--yellow); }
 .terminal .known { color: var(--green); }
 .terminal .unknown { color: var(--red); }
-.terminal b { color: var(--pink); font-weight: 600; }
+.terminal b { color: var(--tone); font-weight: 600; }
+/* Each heading in a list gets its own colour. A paragraph list starts after the typed command. */
+.terminal :is(li:nth-child(6n + 1), p:nth-child(6n + 2)) { --tone: var(--pink); }
+.terminal :is(li:nth-child(6n + 2), p:nth-child(6n + 3)) { --tone: var(--accent); }
+.terminal :is(li:nth-child(6n + 3), p:nth-child(6n + 4)) { --tone: var(--yellow); }
+.terminal :is(li:nth-child(6n + 4), p:nth-child(6n + 5)) { --tone: var(--green); }
+.terminal :is(li:nth-child(6n + 5), p:nth-child(6n + 6)) { --tone: var(--orange); }
+.terminal :is(li:nth-child(6n + 6), p:nth-child(6n + 7)) { --tone: var(--purple); }
 .terminal ul { padding: 0; list-style: none; }
 .terminal li { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; }
 .terminal li span { flex: none; color: var(--muted); font-size: 14px; line-height: 26px; }
+.terminal li a { --accent: var(--tone); }
 .terminal a { color: var(--accent); text-decoration: underline 1px var(--edge); text-underline-offset: 5px; }
 .terminal a:hover { text-decoration-color: currentColor; }
 .terminal form { display: flex; gap: 0; white-space: pre; }
 .terminal input { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; caret-color: var(--text); caret-shape: block; }
 /* A resting block cursor until the prompt is used. */
 .terminal input:placeholder-shown:not(:focus) { padding-left: 18px; background: linear-gradient(var(--text), var(--text)) 0 50% / 9px 19px no-repeat; }
+/* The same cursor follows the text while the terminal types by itself. */
+.terminal input:not(:placeholder-shown, :focus) { background: linear-gradient(var(--text), var(--text)) calc(var(--typed) * 1ch + 2px) 50% / 9px 19px no-repeat; }
 .terminal input::placeholder { color: var(--muted); opacity: 1; }
 /* Transparent, so that high contrast mode can still show it. */
 .terminal input:focus { outline: 2px solid transparent; }
 .terminal:has(input:focus-visible) { box-shadow: 0 0 0 1px var(--edge), 0 24px 60px rgb(0 0 0 / .35); }
 .terminal-buttons { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 20px 12px; border-top: 1px solid var(--line); }
 .terminal-buttons button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; transition: color .15s, background .15s; }
+@media (max-width: 1100px) { .terminal-buttons { padding-inline: 25px; } .terminal-buttons button { padding: 0 7px; } }
+.terminal-buttons .on { color: var(--green); }
 .terminal-buttons button:hover { background: var(--line); color: var(--text); }
 @media (scripting: none) { .terminal :is(form, .terminal-buttons) { display: none; } }
 
@@ -525,6 +539,7 @@ form .button { justify-self: start; }
   .terminal-log { padding: 20px 20px 8px; }
   .terminal-buttons { padding: 6px 8px 8px; gap: 0; }
   .terminal-buttons button { padding: 0 8px; font-size: 13px; }
+  .terminal-buttons button:nth-child(3) { display: none; } /* Six do not fit on one row. */
   .snake { padding: 16px; }
   .site-header nav { gap: 18px; }
   .site-header nav a { font-size: 15px; }
