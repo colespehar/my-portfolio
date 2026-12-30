@@ -1,6 +1,33 @@
 /* The hero watch. The box holds the whole of it, bracelet included; the centre
    of the dial is 46.7% across and 46.33% down. */
-.dial { position: relative; aspect-ratio: 424 / 682; }
+.dial {
+  position: relative;
+  aspect-ratio: 424 / 682;
+  /* The watch's colours. The steel is drawn in Dial.jsx. */
+  --bezel-lit: #2a6192;
+  --bezel: #0a3c69;
+  --bezel-dark: #03284b;
+  --bezel-deep: #020f20;
+  --bezel-ink: #f4f7fb;
+  --dial-lit: #2f78b4;
+  --dial: #14508a;
+  --dial-dark: #0a2f5a;
+  --dial-rim: #020b1cb8;
+  --dial-ink: #dfe6ef;
+  --ring: #04122a;
+  --ring-lit: #23426f;
+}
+#w-ceramic stop { stop-color: var(--bezel-lit); }
+#w-ceramic stop:nth-child(2) { stop-color: var(--bezel); }
+#w-ceramic stop:nth-child(3) { stop-color: var(--bezel-dark); }
+#w-ceramic stop:nth-child(4) { stop-color: var(--bezel-deep); }
+#w-rehaut stop { stop-color: var(--ring); }
+#w-rehaut stop:nth-child(3) { stop-color: var(--ring-lit); }
+.bezel-ink { fill: var(--bezel-ink); stroke: none; }
+.bezel-ink path { stroke: var(--bezel-ink); }
+.bezel-ink .pip { fill: #cfe6f5; stroke: var(--bezel-dark); }
+.dial :is(.place, .fine-print) { fill: var(--dial-ink); }
+.dial .name-shadow { fill: #00060f; fill-opacity: .7; }
 .dial svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .dial :is(.dial-bezel, .dial-edge, .dial-shine, .dial-face) {
   position: absolute;
@@ -39,8 +66,8 @@
   inset: 8.8%;
   border-radius: 50%;
   background:
-    radial-gradient(closest-side, #04122a00 55%, #020b1cb8),
-    conic-gradient(from 315deg, #2f78b4, #0f447a 38deg, #0a2f5a 80deg, #14508a 128deg, #1d639f 160deg, #0c376a 205deg, #0a2f5a 255deg, #14508a 310deg, #2f78b4);
+    radial-gradient(closest-side, #0000 55%, var(--dial-rim)),
+    conic-gradient(from 315deg, var(--dial-lit), var(--dial) 45deg, var(--dial-dark) 80deg, var(--dial) 128deg, var(--dial-lit) 160deg, var(--dial) 195deg, var(--dial-dark) 255deg, var(--dial) 310deg, var(--dial-lit));
   box-shadow: 0 0 0 1px #000712;
 }
 .dial .second-hand { transform-origin: 50% 50%; will-change: transform; animation: second-glide 60s linear infinite; }

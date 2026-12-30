@@ -169,10 +169,10 @@ function Body() {
 					<stop offset="1" stopColor="#5b667a" />
 				</linearGradient>
 				<linearGradient id="w-ceramic" gradientUnits="userSpaceOnUse" x1="-120" y1="-140" x2="90" y2="150">
-					<stop offset="0" stopColor="#2a6192" />
-					<stop offset=".3" stopColor="#0a3c69" />
-					<stop offset=".62" stopColor="#03284b" />
-					<stop offset="1" stopColor="#020f20" />
+					<stop offset="0" />
+					<stop offset=".3" />
+					<stop offset=".62" />
+					<stop offset="1" />
 				</linearGradient>
 				<pattern id="w-brushed" patternUnits="userSpaceOnUse" width="160" height="160">
 					<image href={brushed} width="160" height="160" preserveAspectRatio="none" />
@@ -211,15 +211,15 @@ function BezelPrint() {
 	return (
 		<svg viewBox="-193 -193 386 386" aria-hidden="true">
 			<path d={`${TOOTHED}M0 -181.5A181.5 181.5 0 1 0 0 181.5A181.5 181.5 0 1 0 0 -181.5z`} fillRule="evenodd" fill="#c9ccd1" stroke="#38465c" strokeOpacity=".8" strokeWidth=".9" />
-			<g fill="#f4f7fb">
+			<g className="bezel-ink">
 				{MINUTES.map((m) => (
 					<rect key={m} x="-1.2" y="-172" width="2.4" height="14" transform={`rotate(${m * 6})`} />
 				))}
 				{[5, 15, 25, 35, 45, 55].map((m) => (
 					<rect key={m} x="-3" y="-173" width="6" height="21" rx="1" transform={`rotate(${m * 6})`} />
 				))}
-				<path d="M-17 -174H17L0 -147z" stroke="#f4f7fb" strokeWidth="2" strokeLinejoin="round" />
-				<circle cy="-165" r="5.4" fill="#cfe6f5" stroke="#123a69" strokeWidth="1.4" />
+				<path d="M-17 -174H17L0 -147z" strokeWidth="2" strokeLinejoin="round" />
+				<circle cy="-165" r="5.4" className="pip" strokeWidth="1.4" />
 				<g fontFamily='Archivo, "Arial Black", sans-serif' fontSize="25" fontWeight="800" textAnchor="middle">
 					{NUMERALS.map((m) => <text key={m} y="-153.5" transform={`rotate(${m * 6})`}>{m}</text>)}
 				</g>
@@ -266,10 +266,10 @@ function Ring() {
 		<svg viewBox="-145 -145 290 290" aria-hidden="true">
 			<defs>
 				<linearGradient id="w-rehaut" x1=".1" y1="0" x2=".75" y2="1">
-					<stop offset="0" stopColor="#01060f" />
-					<stop offset=".55" stopColor="#04122a" />
-					<stop offset=".85" stopColor="#23426f" />
-					<stop offset="1" stopColor="#0b1f3e" />
+					<stop offset="0" />
+					<stop offset=".55" />
+					<stop offset=".85" />
+					<stop offset="1" />
 				</linearGradient>
 				<linearGradient id="w-crystal" x1=".15" y1="0" x2=".85" y2="1">
 					<stop offset="0" stopColor="#9fc0e6" />
@@ -324,11 +324,11 @@ function Face() {
 
 			<g textAnchor="middle" fontFamily='"Instrument Sans", system-ui, sans-serif'>
 				<g fontFamily='Archivo, "Arial Black", sans-serif' fontSize="19" fontWeight="800" letterSpacing="1.2">
-					<text x="1.6" y="-53" fill="#00060f" fillOpacity=".7">COLE</text>
-					<text x=".6" y="-54" fill="url(#w-applied)">COLE</text>
+					<text className="name-shadow" x="1.6" y="-53">COLE</text>
+					<text className="name" x=".6" y="-54" fill="url(#w-applied)">COLE</text>
 				</g>
-				<text y="-41" fontSize="10.5" fontWeight="500" fill="#dfe6ef">Toronto</text>
-				<g className="fine-print" fontSize="7.8" fill="#c6d3e4">
+				<text className="place" y="-41" fontSize="10.5" fontWeight="500">Toronto</text>
+				<g className="fine-print" fontSize="7.8">
 					<text y="48">Full-Stack</text>
 					<text y="59">Software Developer</text>
 				</g>
