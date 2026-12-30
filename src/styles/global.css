@@ -221,7 +221,7 @@ h1 > span { display: block; white-space: nowrap; }
 /* The dot in the pipeline waits until it is on screen. */
 .offscreen .parcel { animation-play-state: paused; }
 
-/* The scribble over the ’t, drawn once. */
+/* The scribble over the ’t: drawn, held, wiped away, drawn again. Paused, it stays drawn. */
 .struck { position: relative; display: inline-block; }
 .struck svg { position: absolute; top: 4%; left: -3%; width: 122%; height: 104%; overflow: visible; }
 .struck path {
@@ -231,9 +231,14 @@ h1 > span { display: block; white-space: nowrap; }
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 3;
-  animation: scribble .9s .5s cubic-bezier(.5, 0, .3, 1) backwards;
+  animation: scribble 9s .5s infinite backwards;
 }
-@keyframes scribble { from { stroke-dashoffset: 3; } }
+@keyframes scribble {
+  0% { stroke-dashoffset: 3; animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  13%, 80% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.5, 0, .6, 1); }
+  88%, 100% { stroke-dashoffset: -3; }
+}
+.paused .struck path { animation: none; }
 
 /* ---------- Work ---------- */
 #projects { position: absolute; }

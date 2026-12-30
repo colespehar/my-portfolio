@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
+import MotionToggle from "./MotionToggle.jsx";
 import Terminal from "./Terminal.jsx";
 
 export default function Hero() {
+	const [paused, setPaused] = useState(false);
+
 	return (
-		<div className="wrap hero" id="hero">
+		<div className={paused ? "wrap hero paused" : "wrap hero"} id="hero">
 			<div>
 				{/* Screen readers get the corrected version. */}
 				<h1 aria-label="cole can code.">
@@ -26,6 +29,7 @@ export default function Hero() {
 				<div className="actions">
 					<a className="button" href="#work">See My Work</a>
 					<a className="link" href="#contact">Get in Touch</a>
+					<MotionToggle paused={paused} onChange={setPaused} label="the headline animation" />
 				</div>
 			</div>
 			<Terminal />
