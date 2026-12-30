@@ -39,14 +39,15 @@ export default function About() {
                 Languages & Frameworks
               </h4>
               <p className="text-body-secondary mb-4">
-                Python, JavaScript, React, TypeScript, Next.js, Node.js, C#, C, C++, Java, Flask
+                React, Next.js, TypeScript, JavaScript, Node.js, Python, C#, C, C++, Java, Flask
               </p>
 
               <h4 className="mb-2">
                 Cloud & Data Infrastructure
               </h4>
               <p className="text-body-secondary mb-4">
-                AWS Glue, Lambda, S3, CloudWatch, Athena, SQL (MySQL, Redshift),
+                Supabase, AWS Glue, Lambda, S3, CloudWatch, Athena,
+                SQL (MySQL, Redshift),
                 NoSQL (MongoDB, Firebase), ETL Pipelines, Data Visualization
               </p>
             </Col>
