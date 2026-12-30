@@ -335,6 +335,22 @@ figcaption { margin-top: 8px; color: var(--steel); font-size: 15px; }
 .detail h3 { font-size: 24px; }
 .detail p { max-width: 34em; margin-top: 12px; color: var(--steel); }
 /* Game screens: tiny pictures, one pixel for each block the firmware draws. */
+/* The moving version of a page's main picture lies over the still one. */
+.hero-motion { position: absolute; inset: 0; overflow: hidden; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.hero-motion.ready { opacity: 1; }
+.hero-motion :is(.stage, .over, .stage canvas) { position: absolute; top: 0; left: 0; }
+.hero-motion .stage { width: 1920px; height: 1200px; transform-origin: 0 0; }
+.hero-motion .stage canvas { transform-origin: 0 0; }
+.hero-motion .over { width: 100%; height: 100%; border-radius: 0; }
+.plate > .motion-toggle { position: absolute; right: 14px; bottom: 14px; background: #0c0e10e6; }
+/* A screen waits dark until it scrolls into view, then switches on. */
+.screen.off > * { opacity: 0; }
+.screen.on > * { animation: switch-on .55s cubic-bezier(.2, .7, .3, 1) backwards; }
+@keyframes switch-on {
+  0% { opacity: 1; transform: scale(.5, .006); filter: brightness(2); }
+  45% { transform: scale(1, .012); filter: brightness(2); }
+  100% { transform: none; filter: none; }
+}
 .moving { position: relative; }
 .moving > .motion-toggle { margin-top: 24px; }
 .plotter-demo { display: block; width: 100%; height: auto; margin-top: 20px; border-radius: 20px; background: #14181b; }
@@ -505,6 +521,7 @@ form .button { justify-self: start; }
   .second-hand, .hero .motion-toggle { display: none; }
   .parcel, .struck path { animation: none; }
   .parcel { offset-distance: 75%; }
+  .screen.on > * { animation: none; }
   * { transition: none !important; }
 }
 

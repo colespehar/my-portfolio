@@ -58,7 +58,7 @@ adds the page to `sitemap.xml`. Projects with `status: "design"` are listed unde
 
 The hardware pictures are renders of the CAD models. The arcade screens are
 frames from the wall frame's own firmware, run on a computer. A `moving-*.png` is a
-recording: 80 frames at 10 a second, 10 frames to a row.
+recording at 10 frames a second, 10 frames to a row; most have 80 frames.
 
 ## Build
 

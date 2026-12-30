@@ -30,7 +30,11 @@ import clock from "../assets/projects/screen-clock.png";
 import pong from "../assets/projects/screen-pong.png";
 import shooter from "../assets/projects/screen-shooter.png";
 import pictures from "../assets/projects/screen-pictures.png";
-// Recordings of the same screens, 80 frames each.
+// Recordings of the same screens.
+import hockeyMoving from "../assets/projects/moving-hockey.png";
+import teamMoving from "../assets/projects/moving-team.png";
+import clockMoving from "../assets/projects/moving-clock.png";
+import picturesMoving from "../assets/projects/moving-pictures.png";
 import blocksMoving from "../assets/projects/moving-blocks.png";
 import snakeMoving from "../assets/projects/moving-snake.png";
 import lifeMoving from "../assets/projects/moving-life.png";
@@ -85,6 +89,7 @@ export const ARCADE = {
 	page: {
 		description: "An LED arcade in a picture frame, designed in a wall size and a desk size, with 22 games, animations and clocks. By Cole Spehar.",
 		imageAlt: "A large oak frame showing a pixel Toronto skyline, beside a small one showing a brick-breaker game",
+		motion: "arcade",
 		hero: hero(
 			arcadeHeroMd,
 			arcadeHero,
@@ -108,7 +113,7 @@ export const ARCADE = {
 			text: "Eighteen of the 22 modes. The wall frame’s own code drew these, running on a computer, with the games playing themselves. The hockey and team cards show whatever text you send them, so the ones here are examples. Live scores aren’t connected yet.",
 			list: [
 				[toronto, "Toronto Skyline", torontoMoving],
-				[hockey, "Hockey Card"],
+				[hockey, "Hockey Card", hockeyMoving],
 				[bricks, "Brick Breaker", bricksMoving],
 				[tiles, "Number Tiles", tilesMoving],
 				[snake, "Snake", snakeMoving],
@@ -120,11 +125,11 @@ export const ARCADE = {
 				[lava, "Lava", lavaMoving],
 				[rain, "Rain", rainMoving],
 				[sand, "Hourglass", sandMoving],
-				[team, "Team Card"],
-				[clock, "Clock"],
+				[team, "Team Card", teamMoving],
+				[clock, "Clock", clockMoving],
 				[pong, "Pong", pongMoving],
 				[shooter, "Space Shooter", shooterMoving],
-				[pictures, "Pictures"],
+				[pictures, "Pictures", picturesMoving],
 			],
 		},
 		details: [
@@ -161,6 +166,7 @@ export const PLOTTER = {
 	page: {
 		description: "A machine designed to fit around a 48 × 36 inch whiteboard and draw on it with an ordinary marker. By Cole Spehar.",
 		imageAlt: "A whiteboard with a motorised beam across it, carrying a marker",
+		motion: "plotter",
 		hero: hero(
 			plotterHeroMd,
 			plotterHero,
