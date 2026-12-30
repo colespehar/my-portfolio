@@ -4,6 +4,7 @@ const COLS = 30;
 const ROWS = 16;
 const CELL = 16;
 const STEP = 115;
+const DEMO_STEPS = 80;
 const KEYS = {
 	ArrowUp: [0, -1], w: [0, -1],
 	ArrowDown: [0, 1], s: [0, 1],
@@ -11,13 +12,28 @@ const KEYS = {
 	ArrowRight: [1, 0], d: [1, 0],
 };
 
-/** Snake, steered with the arrow keys or by swiping. Calls `onEnd` with the score. */
-export default function Snake({ onEnd }) {
+const hits = ([x, y], body) => x < 0 || y < 0 || x >= COLS || y >= ROWS || body.some((at) => at[0] === x && at[1] === y);
+
+/** The safe move that ends nearest the food. */
+const steer = ({ snake, heading: [dx, dy], food }) => {
+	const [x, y] = snake[0];
+	const far = ([a, b]) => Math.abs(x + a - food[0]) + Math.abs(y + b - food[1]);
+	return [[dx, dy], [dy, dx], [-dy, -dx]]
+		.filter(([a, b]) => !hits([x + a, y + b], snake.slice(0, -1)))
+		.sort((a, b) => far(a) - far(b))[0];
+};
+
+/**
+ * Snake, steered with the arrow keys or by swiping. Calls `onEnd` with the score.
+ * With `demo` it plays itself for a while, until the visitor selects it. `held` freezes the demo.
+ */
+export default function Snake({ onEnd, demo, held }) {
 	const canvas = useRef(null);
 	const game = useRef(null);
 	const end = useRef(onEnd);
 	const [score, setScore] = useState(0);
-	const [paused, setPaused] = useState(false);
+	const [paused, setPaused] = useState(demo); // A demo has no focus, so it waits once it stops being one.
+	const stopped = demo ? held : paused;
 
 	useEffect(() => {
 		end.current = onEnd;
@@ -34,8 +50,8 @@ export default function Snake({ onEnd }) {
 		// Pausing runs this again, and must not start a new game.
 		if (!game.current) {
 			const start = [[8, 8], [7, 8], [6, 8]];
-			game.current = { snake: start, turns: [], heading: [1, 0], food: free(start) };
-			canvas.current.focus({ preventScroll: true });
+			game.current = { snake: start, turns: [], heading: [1, 0], food: free(start), steps: 0 };
+			if (!demo) canvas.current.focus({ preventScroll: true });
 		}
 
 		const draw = () => {
@@ -50,16 +66,16 @@ export default function Snake({ onEnd }) {
 			block(food, css.getPropertyValue("--red"));
 		};
 		draw();
-		if (paused) return;
+		if (stopped) return;
 
 		const timer = setInterval(() => {
 			const g = game.current;
-			g.heading = g.turns.shift() ?? g.heading;
+			g.steps += 1;
+			g.heading = (demo ? steer(g) : g.turns.shift()) ?? g.heading;
 			const head = [g.snake[0][0] + g.heading[0], g.snake[0][1] + g.heading[1]];
 			const ate = head[0] === g.food[0] && head[1] === g.food[1];
 			const body = ate ? g.snake : g.snake.slice(0, -1);
-			const hit = head[0] < 0 || head[1] < 0 || head[0] >= COLS || head[1] >= ROWS || body.some(([x, y]) => x === head[0] && y === head[1]);
-			if (hit) {
+			if (hits(head, body) || (demo && g.steps > DEMO_STEPS)) {
 				clearInterval(timer);
 				end.current(g.snake.length - 3);
 				return;
@@ -72,7 +88,7 @@ export default function Snake({ onEnd }) {
 			draw();
 		}, STEP);
 		return () => clearInterval(timer);
-	}, [paused]);
+	}, [stopped, demo]);
 
 	const turn = (to) => {
 		const { turns, heading } = game.current;
@@ -115,7 +131,7 @@ export default function Snake({ onEnd }) {
 				}}
 			/>
 			<p>
-				<span>{paused ? "Paused. Select the game to carry on." : "Arrow keys or swipe."}</span>
+				<span>{demo ? "Playing itself. Select it to take over." : paused ? "Paused. Select the game to carry on." : "Arrow keys or swipe."}</span>
 				<span>Score {score}</span>
 			</p>
 		</div>

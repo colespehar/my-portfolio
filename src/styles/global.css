@@ -178,12 +178,16 @@ h1 > span { display: block; white-space: nowrap; }
 .terminal input { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; caret-color: var(--text); caret-shape: block; }
 /* A resting block cursor until the prompt is used. */
 .terminal input:placeholder-shown:not(:focus) { padding-left: 18px; background: linear-gradient(var(--text), var(--text)) 0 50% / 9px 19px no-repeat; }
+/* The same cursor follows the text while the terminal types by itself. */
+.terminal input:not(:placeholder-shown, :focus) { background: linear-gradient(var(--text), var(--text)) calc(var(--typed) * 1ch + 2px) 50% / 9px 19px no-repeat; }
 .terminal input::placeholder { color: var(--muted); opacity: 1; }
 /* Transparent, so that high contrast mode can still show it. */
 .terminal input:focus { outline: 2px solid transparent; }
 .terminal:has(input:focus-visible) { box-shadow: 0 0 0 1px var(--edge), 0 24px 60px rgb(0 0 0 / .35); }
 .terminal-buttons { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 20px 12px; border-top: 1px solid var(--line); }
 .terminal-buttons button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; transition: color .15s, background .15s; }
+@media (max-width: 1100px) { .terminal-buttons button { padding: 0 7px; } }
+.terminal-buttons .on { color: var(--green); }
 .terminal-buttons button:hover { background: var(--line); color: var(--text); }
 @media (scripting: none) { .terminal :is(form, .terminal-buttons) { display: none; } }
 
@@ -525,6 +529,7 @@ form .button { justify-self: start; }
   .terminal-log { padding: 20px 20px 8px; }
   .terminal-buttons { padding: 6px 8px 8px; gap: 0; }
   .terminal-buttons button { padding: 0 8px; font-size: 13px; }
+  .terminal-buttons button:nth-child(3) { display: none; } /* Six do not fit on one row. */
   .snake { padding: 16px; }
   .site-header nav { gap: 18px; }
   .site-header nav a { font-size: 15px; }
@@ -560,6 +565,7 @@ form .button { justify-self: start; }
   .site-header nav { gap: 12px; }
   .site-header nav a, .brand { font-size: 14px; }
   .site-header .wrap { padding-top: 8px; }
+  .terminal-buttons button { padding: 0 4px; }
   .actions { gap: 8px; }
   .actions .button { padding: 16px 10px; font-size: 15px; }
   .actions .link { font-size: 15px; }

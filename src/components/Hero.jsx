@@ -29,10 +29,10 @@ export default function Hero() {
 				<div className="actions">
 					<a className="button" href="#work">See My Work</a>
 					<a className="link" href="#contact">Get in Touch</a>
-					<MotionToggle paused={paused} onChange={setPaused} label="the headline animation" />
+					<MotionToggle paused={paused} onChange={setPaused} label="the headline and terminal" />
 				</div>
 			</div>
-			<Terminal />
+			<Terminal paused={paused} />
 		</div>
 	);
 }

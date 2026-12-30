@@ -31,7 +31,22 @@ const COMMANDS = {
 	snake: null, // Handled in `run`, because it takes over the screen.
 	clear: null,
 };
-const BUTTONS = ["work", "stack", "interests", "snake", "contact"];
+const BUTTONS = ["work", "stack", "experience", "interests", "snake", "contact"];
+
+// What it types by itself, and how long each answer stays up, in milliseconds.
+const TOUR = [
+	["stack", 6000],
+	["experience", 6000],
+	["interests", 4000],
+	["snake", 13500], // The demo game, and time to read the score.
+	["contact", 4500],
+	["help", 4000],
+	["clear", 500],
+	["cole --can code", 1200],
+	["work", 6500],
+];
+const INTRO = 7000;
+const IDLE = 15000;
 
 const CAN_CODE = /^cole\b.*\bcode$/;
 const tint = (text) => {
@@ -39,8 +54,11 @@ const tint = (text) => {
 	return Object.hasOwn(COMMANDS, name) || CAN_CODE.test(name) ? "known" : "unknown";
 };
 
-/** A terminal that answers a few commands about Cole. The first two are already typed. */
-export default function Terminal() {
+/**
+ * A terminal that answers a few commands about Cole. It works through them by itself until the
+ * visitor uses it, and starts again once they have left it alone for a while.
+ */
+export default function Terminal({ paused }) {
 	const [lines, setLines] = useState([]);
 	const [cleared, setCleared] = useState(false);
 	const [game, setGame] = useState(0); // Counts up, so asking again starts a new one. 0 is no game.
@@ -49,6 +67,14 @@ export default function Terminal() {
 	const played = useRef(false);
 	const log = useRef(null);
 	const input = useRef(null);
+	const box = useRef(null);
+	const [touring, setTouring] = useState(false); // The server cannot tell who wants reduced motion.
+	const [seen, setSeen] = useState(false);
+	const step = useRef(0);
+	const hold = useRef(INTRO);
+	const hovered = useRef(false);
+	const used = useRef(0);
+	const active = touring && seen && !paused;
 
 	useEffect(() => {
 		// Show the start of a long answer, not its end.
@@ -76,13 +102,78 @@ export default function Terminal() {
 		else answer(typed, <p>{typed}: command not found. Type help to see what works.</p>);
 	};
 
+	const runner = useRef(run);
+	useEffect(() => {
+		runner.current = run;
+	});
+
+	const takeOver = () => {
+		used.current = Date.now();
+		setTouring(false);
+	};
+
+	useEffect(() => {
+		setTouring(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+		const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.3 });
+		observer.observe(box.current);
+		return () => observer.disconnect();
+	}, []);
+
+	useEffect(() => {
+		if (!active) return;
+		let timer = 0;
+		const wait = (ms) => new Promise((done) => {
+			timer = setTimeout(done, ms);
+		});
+		const tour = async () => {
+			for (;;) {
+				await wait(hold.current);
+				// Never swap an answer while someone is pointing at it.
+				while (hovered.current || document.hidden) await wait(400);
+				const [text, stay] = TOUR[step.current];
+				if (log.current) log.current.scrollTop = log.current.scrollHeight;
+				for (let i = 1; i <= text.length; i++) {
+					setValue(text.slice(0, i));
+					await wait(75);
+				}
+				await wait(300);
+				step.current = (step.current + 1) % TOUR.length;
+				hold.current = stay;
+				runner.current(text);
+			}
+		};
+		tour();
+		return () => {
+			clearTimeout(timer); // The tour then waits for ever, and is thrown away.
+			setValue("");
+		};
+	}, [active]);
+
+	// Pick the tour up again, but not over a half-typed command, a game or a focused link.
+	useEffect(() => {
+		if (touring || game || value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const timer = setInterval(() => {
+			if (hovered.current || Date.now() - used.current < IDLE || log.current?.contains(document.activeElement)) return;
+			hold.current = 0;
+			setTouring(true);
+		}, 1000);
+		return () => clearInterval(timer);
+	}, [touring, game, value]);
+
 	const gameOver = (score) => {
 		setGame(0);
+		if (touring) {
+			setCleared(true);
+			setLines([{ typed: "snake", output: <p>It scored {score}. Your turn: type snake, or press the button below.</p> }]);
+			return;
+		}
+		used.current = Date.now();
 		answer("snake", <p>Game over. You scored {score}.</p>);
 		played.current = true;
 	};
 
 	const pick = (name) => {
+		takeOver();
 		if (name !== "snake") setGame(0);
 		run(name);
 	};
@@ -96,13 +187,31 @@ export default function Terminal() {
 		setValue(recall.current ? lines.at(-recall.current).typed : "");
 	};
 
+	const shown = game ? "snake" : lines.length ? lines.at(-1).typed.toLowerCase() : cleared ? "" : "work";
+
 	return (
-		<div className={lines.length ? "terminal" : "terminal fresh"} role="group" aria-label="A terminal about Cole">
+		<div
+			ref={box}
+			className={lines.length ? "terminal" : "terminal fresh"}
+			role="group"
+			aria-label="A terminal about Cole"
+			onFocus={takeOver}
+			onKeyDown={() => {
+				used.current = Date.now();
+			}}
+			onPointerEnter={(e) => {
+				hovered.current = e.pointerType === "mouse";
+			}}
+			onPointerLeave={() => {
+				hovered.current = false;
+				used.current = Date.now();
+			}}
+		>
 			<div className="terminal-bar" aria-hidden="true"><i /><i /><i /><span>cole — zsh</span></div>
 			{game ? (
-				<Snake key={game} onEnd={gameOver} />
+				<Snake key={game} onEnd={gameOver} demo={touring} held={!active} />
 			) : (
-				<div className="terminal-log" ref={log} role="log">
+				<div className="terminal-log" ref={log} role="log" aria-live={touring ? "off" : "polite"}>
 					{!cleared && (
 						<>
 							<div className="entry intro-1">
@@ -131,6 +240,7 @@ export default function Terminal() {
 						<input
 							ref={input}
 							className={tint(value)}
+							style={{ "--typed": value.length }}
 							value={value}
 							onChange={(e) => setValue(e.target.value)}
 							onKeyDown={onKeyDown}
@@ -147,7 +257,7 @@ export default function Terminal() {
 				</div>
 			)}
 			<div className="terminal-buttons">
-				{BUTTONS.map((name) => <button key={name} type="button" onClick={() => pick(name)}>{name}</button>)}
+				{BUTTONS.map((name) => <button key={name} type="button" className={name === shown ? "on" : undefined} onClick={() => pick(name)}>{name}</button>)}
 			</div>
 		</div>
 	);
