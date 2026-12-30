@@ -14,20 +14,16 @@ npm run lint
 
 ## Contact form (Formspree)
 
-The contact form posts to [Formspree](https://formspree.io). It needs a form
-ID to work:
+The contact form posts to [Formspree](https://formspree.io). The form ID lives
+in `.env.production`, which is committed, so every `npm run build` includes it.
+To use a different form, take the ID from its endpoint
+(`https://formspree.io/f/xyzabcd` → `xyzabcd`), change it there, then rebuild
+and upload `dist/` to the host (Porkbun static hosting). Vite inlines `VITE_*`
+at **build** time, so changing it always needs a new build and upload.
 
-1. Create a form at <https://formspree.io> and point it at your inbox.
-2. Copy the ID out of the endpoint it gives you —
-   `https://formspree.io/f/xyzabcd` → `xyzabcd`.
-3. `cp .env.example .env` and set `VITE_FORMSPREE_ID=xyzabcd`.
-4. Set the same variable in your host's environment (Vercel → Project
-   Settings → Environment Variables). Vite inlines `VITE_*` at **build**
-   time, so the value must be present when the site is built, and changing
-   it requires a redeploy.
-
-If the variable is unset the form is replaced by a plain `mailto:` link, so
-messages are never silently dropped.
+`npm run dev` does not read that file. Without an ID the form opens the
+visitor's email app with the message filled in. To test Formspree locally,
+`cp .env.example .env` and set `VITE_FORMSPREE_ID`.
 
 Note that `VITE_*` variables are compiled into the client bundle and are
 public. A Formspree ID is fine there — it ships in the page HTML by design —
