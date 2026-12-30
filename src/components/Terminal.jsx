@@ -33,6 +33,12 @@ const COMMANDS = {
 };
 const BUTTONS = ["work", "stack", "interests", "snake", "contact"];
 
+const CAN_CODE = /^cole\b.*\bcode$/;
+const tint = (text) => {
+	const name = text.trim().toLowerCase();
+	return Object.hasOwn(COMMANDS, name) || CAN_CODE.test(name) ? "known" : "unknown";
+};
+
 /** A terminal that answers a few commands about Cole. The first two are already typed. */
 export default function Terminal() {
 	const [lines, setLines] = useState([]);
@@ -66,7 +72,7 @@ export default function Terminal() {
 			setCleared(true);
 		} else if (name === "snake") setGame((n) => n + 1);
 		else if (Object.hasOwn(COMMANDS, name)) answer(typed, React.createElement(COMMANDS[name]));
-		else if (/^cole\b.*\bcode$/.test(name)) answer(typed, <p className="yes">Yes.</p>);
+		else if (CAN_CODE.test(name)) answer(typed, <p className="yes">Yes.</p>);
 		else answer(typed, <p>{typed}: command not found. Type help to see what works.</p>);
 	};
 
@@ -90,6 +96,7 @@ export default function Terminal() {
 
 	return (
 		<div className={lines.length ? "terminal" : "terminal fresh"} role="group" aria-label="A terminal about Cole">
+			<div className="terminal-bar" aria-hidden="true"><i /><i /><i /><span>cole — zsh</span></div>
 			{game ? (
 				<Snake key={game} onEnd={gameOver} />
 			) : (
@@ -97,18 +104,18 @@ export default function Terminal() {
 					{!cleared && (
 						<>
 							<div className="entry intro-1">
-								<p className="typed"><span>cole --can code</span></p>
+								<p className="typed"><span className="known">cole --can code</span></p>
 								<p className="yes">Yes.</p>
 							</div>
 							<div className="entry intro-2">
-								<p className="typed"><span>work</span></p>
+								<p className="typed"><span className="known">work</span></p>
 								<Work />
 							</div>
 						</>
 					)}
 					{lines.map(({ typed, output }, i) => (
 						<div className="entry" key={i}>
-							<p className="typed">{typed}</p>
+							<p className="typed"><span className={tint(typed)}>{typed}</span></p>
 							{output}
 						</div>
 					))}
@@ -121,6 +128,7 @@ export default function Terminal() {
 					>
 						<input
 							ref={input}
+							className={tint(value)}
 							value={value}
 							onChange={(e) => setValue(e.target.value)}
 							onKeyDown={onKeyDown}

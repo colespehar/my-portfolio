@@ -46,8 +46,8 @@ export default function Snake({ onEnd }) {
 				ctx.fillStyle = colour;
 				ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
 			};
-			snake.forEach((at) => block(at, css.getPropertyValue("--text")));
-			block(food, css.getPropertyValue("--accent"));
+			snake.forEach((at) => block(at, css.getPropertyValue("--green")));
+			block(food, css.getPropertyValue("--red"));
 		};
 		draw();
 		if (paused) return;

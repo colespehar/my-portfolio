@@ -133,31 +133,54 @@ h1 > span { display: block; white-space: nowrap; }
 
 /* The terminal keeps its height whatever it says, so nothing below it moves. */
 .terminal {
+  /* The Snazzy theme for iTerm, on its darker background. The same in every site colour. */
+  --surface: #1e1f29;
+  --surface-2: #16171f;
+  --line: #34353e;
+  --edge: #686b78;
+  --text: #eff0eb;
+  --muted: #a9acba;
+  --accent: #57c7ff;
+  --green: #5af78e;
+  --red: #ff5c57;
+  --yellow: #f3f99d;
+  --pink: #ff6ac1;
   display: flex;
+  overflow: hidden;
   flex-direction: column;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(0 0 0 / .35);
   height: 576px;
   border-radius: 12px;
   background: var(--surface);
   font: 16px/1.6 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 }
-.terminal-log { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px 32px 12px; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.terminal-bar { position: relative; flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; background: #282a36; color: var(--muted); font-size: 13px; }
+.terminal-bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.terminal-bar i:nth-child(2) { background: #febc2e; }
+.terminal-bar i:nth-child(3) { background: #28c840; }
+.terminal-bar span { position: absolute; inset: 0; display: grid; place-items: center; }
+.terminal-log { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 28px 32px 12px; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .terminal.terminal p { max-width: none; margin: 0; color: var(--muted); font-size: inherit; line-height: inherit; }
 .terminal .entry { margin-bottom: 22px; }
 .terminal.terminal .entry p + p:not(.yes) { margin-top: 10px; }
 .terminal.terminal .typed { color: var(--text); }
-.terminal .typed::before { content: "$ "; color: var(--accent); }
-.terminal.terminal .yes { color: var(--accent); }
-.terminal b { color: var(--text); font-weight: 600; }
+.terminal .typed::before { content: "~ ❯ "; background: linear-gradient(90deg, var(--accent) 1.5ch, var(--pink) 0); background-clip: text; color: transparent; }
+.terminal.terminal .yes { color: var(--yellow); }
+.terminal .known { color: var(--green); }
+.terminal .unknown { color: var(--red); }
+.terminal b { color: var(--pink); font-weight: 600; }
 .terminal ul { padding: 0; list-style: none; }
 .terminal li { display: flex; justify-content: space-between; gap: 20px; padding: 7px 0; }
 .terminal li span { flex: none; color: var(--muted); font-size: 14px; line-height: 26px; }
-.terminal a { text-decoration: underline 1px var(--edge); text-underline-offset: 5px; }
-.terminal a:hover { color: var(--accent); }
+.terminal a { color: var(--accent); text-decoration: underline 1px var(--edge); text-underline-offset: 5px; }
+.terminal a:hover { text-decoration-color: currentColor; }
 .terminal form { display: flex; gap: 0; white-space: pre; }
-.terminal input { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font: inherit; caret-color: var(--accent); }
+.terminal input { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; caret-color: var(--text); caret-shape: block; }
+/* A resting block cursor until the prompt is used. */
+.terminal input:placeholder-shown:not(:focus) { padding-left: 18px; background: linear-gradient(var(--text), var(--text)) 0 50% / 9px 19px no-repeat; }
 .terminal input::placeholder { color: var(--muted); opacity: 1; }
 .terminal input:focus { outline: none; }
-.terminal:has(input:focus-visible) { box-shadow: 0 0 0 1px var(--edge); }
+.terminal:has(input:focus-visible) { box-shadow: 0 0 0 1px var(--edge), 0 24px 60px rgb(0 0 0 / .35); }
 .terminal-buttons { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 20px 12px; border-top: 1px solid var(--line); }
 .terminal-buttons button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; transition: color .15s, background .15s; }
 .terminal-buttons button:hover { background: var(--line); color: var(--text); }
@@ -435,7 +458,7 @@ form .button { justify-self: start; }
   .hero { padding-top: 32px; }
   .hero p { margin-top: 24px; }
   .actions { margin-top: 26px; }
-  .terminal { height: 470px; }
+  .terminal { height: 510px; }
 }
 @media (max-width: 1180px) {
   h1 { font-size: 9.4vw; }
@@ -476,7 +499,7 @@ form .button { justify-self: start; }
 @media (max-width: 640px) {
   .hero p { margin-top: 20px; font-size: 17px; }
   .actions { margin-top: 24px; }
-  .terminal { height: 500px; }
+  .terminal { height: 540px; }
   .terminal .entry { margin-bottom: 16px; }
   .terminal li { padding: 4px 0; }
   .terminal li span { line-height: 20px; }
