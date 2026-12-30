@@ -55,3 +55,5 @@ public/media/   project demo videos
 - Project images are WebP. `projects.js` entries with `media.type: "video"`
   must point `preview`/`modal` at an actual video file; the card falls back
   to the poster image otherwise.
+- Style project card titles through `.project-card .card-title`. React-Bootstrap
+  renders `Card.Title` as a `<div>`, so an `h5` selector never matches it.
