@@ -89,7 +89,7 @@ The site must be served from the domain root (`base: "/"`).
   Anything that moves for more than five seconds needs a pause button (`useAnimation`
   has the state for one, and stops offscreen).
 - Every colour is a variable at the top of `global.css`.
-- The faint bikes, watches and golf clubs behind the page are one repeating tile,
+- The faint bikes, watches, golf clubs and balls behind the page are one repeating tile,
   `src/assets/hobby-pattern.svg`. Its `stroke-opacity` sets how strong they look.
 - The terminal's commands are in `Terminal.jsx`. The four projects it lists are `SELECTED`
   in `src/data/projects.js`.
