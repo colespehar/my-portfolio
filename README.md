@@ -1,4 +1,4 @@
-# cole.dev
+# colecantcode.dev
 
 Personal portfolio — React 19 + Vite, styled with Bootstrap 5.
 
@@ -41,11 +41,29 @@ src/
 public/media/   project demo videos
 ```
 
+## Build
+
+`npm run build` runs three steps:
+
+1. `vite build` writes the site to `dist/`.
+2. A second Vite build compiles `src/entry-server.jsx` to `dist-ssr/`.
+3. `scripts/postbuild.mjs` renders the page into `dist/index.html`, strips CSS
+   the site does not use, inlines the rest, and deletes `dist-ssr/`.
+
+Visitors therefore see the page before any JavaScript arrives. Two rules follow:
+
+- The first render must not read `window`, `localStorage` or the date in a way
+  that differs from the prerendered HTML. Do that in an effect.
+- PurgeCSS keeps classes it finds in the built files. A class name assembled at
+  runtime needs an entry in the safelist in `scripts/postbuild.mjs`.
+
+The site must be served from the domain root (`base: "/"`).
+
 ## Notes
 
 - The three page sections are `React.lazy`-loaded behind an error boundary,
   so a failed chunk fetch degrades to a retry prompt rather than a blank page.
-- The Lottie player (~306KB) is deliberately kept out of the eager bundle via
+- The Lottie player (~200KB) is deliberately kept out of the eager bundle via
   a dynamic import in `Hero`. Do not add `lottie-react` to `manualChunks` in
   `vite.config.js` — that would pull it back onto the critical path.
 - Project images are WebP. `projects.js` entries with `media.type: "video"`

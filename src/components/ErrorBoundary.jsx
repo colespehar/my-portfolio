@@ -5,6 +5,8 @@ import React from "react";
  * unrelated to the code — most commonly when a redeploy replaces hashed
  * filenames while someone still has the old index.html open. Without a
  * boundary that failure unmounts the whole app and leaves a blank page.
+ *
+ * Pass `fallback` to replace the default "Reload page" prompt.
  */
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -23,6 +25,7 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.failed) {
+      if (this.props.fallback !== undefined) return this.props.fallback;
       return (
         <div className="container py-5 text-center">
           <p className="text-body-secondary mb-3">

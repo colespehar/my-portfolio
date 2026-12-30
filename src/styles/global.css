@@ -5,7 +5,13 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: hidden; /* fallback for browsers without `clip` */
+  overflow-x: clip; /* `hidden` would stop the navbar from sticking */
+}
+
+/* Section links land below the sticky navbar. */
+html {
+  scroll-padding-top: 56px;
 }
 
 *,
@@ -15,10 +21,13 @@ body {
 }
 
 :root {
+  --hero-img: url("/purplebgupdated.webp");
   /* Dark-only site: keep browser-rendered UI (scrollbars, form controls,
      date pickers) dark to match. */
   color-scheme: dark;
   --custom-accent: #a100f2;
+  /* The accent is too dark to read as text (2.8:1); this tint is 5.7:1. */
+  --custom-accent-text: #c77dff;
   --bs-primary: var(--custom-accent);
   --bs-primary-rgb: 161, 0, 242;
   --bs-link-color: var(--custom-accent);
@@ -32,7 +41,7 @@ body {
 .nav-link-purple:hover,
 .nav-link-purple:focus,
 .nav-link-purple.active {
-  color: var(--custom-accent) !important;
+  color: var(--custom-accent-text) !important;
 }
 
 /* Off-screen until focused, so keyboard users can jump past the nav. */
@@ -66,7 +75,7 @@ body {
     /* Served from public/ (not hashed) so index.html can preload it by a
        stable name — it is the LCP element and a CSS-discovered background
        otherwise waits for the full stylesheet to parse before it fetches. */
-    url("/purplebgupdated.webp");
+    var(--hero-img);
   background-size: cover;
   background-position: center;
   /* `fixed` forces a full repaint of the hero on every scroll frame. Limit it
@@ -108,7 +117,7 @@ body {
 
 #hero .name-glow {
   position: relative;
-  color: var(--custom-accent) !important;
+  color: var(--custom-accent-text) !important;
   text-shadow:
     1px 1px 1px rgba(0, 0, 0, 0.9),    /* subtle dark lift */
     0 0 6px rgba(161, 0, 242, 0.4),    /* soft inner glow */
@@ -150,27 +159,12 @@ body {
   }
 }
 
-#hero .text-primary {
-  color: var(--custom-accent) !important;
-}
-
 /* Hero buttons */
 #hero .btn {
   font-weight: 500;
   padding: 0.625rem 1.25rem;
   border-radius: 0.5rem;
   transition: all 0.2s ease-in-out;
-}
-
-#hero .btn-outline-light {
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  color: #fff;
-  background: transparent;
-}
-
-#hero .btn-outline-light:hover {
-  background-color: rgba(255, 255, 255, 0.15);
-  transform: translateY(-2px);
 }
 
 /* Hero stats / hobbies box */
@@ -231,7 +225,7 @@ body {
 }
 
 #about h3 {
-  color: var(--custom-accent);
+  color: var(--custom-accent-text);
   font-weight: 700;
 }
 
@@ -297,13 +291,6 @@ body {
 .project-card .badge {
   font-size: 0.75rem;
   font-weight: 500;
-}
-
-/* Cards without buttons keep that row's space, so blurbs line up across a row. */
-@media (min-width: 576px) {
-  .project-card .blurb-wrap:last-child {
-    margin-bottom: 31px;
-  }
 }
 
 .project-card .project-blurb {
@@ -416,27 +403,11 @@ body {
   transition: all 0.3s ease-in-out;
 }
 
-/* Contact form: remove purple focus from inner inputs */
+/* No purple glow on the inner inputs; keyboard focus gets the global outline. */
 #contact .form-control,
 #contact .form-control:focus {
-  border-color: rgba(255, 255, 255, 0.18) !important; /* neutral */
   box-shadow: none !important;                         /* no glow */
   outline: none;                                       /* safety */
-}
-
-/* The previous ring was rgba(255,255,255,0.06) with outline:none on top of it,
-   which is invisible against the dark contact box — keyboard users had no way
-   to tell which field they were in. The ring is a light tint because the
-   accent itself falls short of 3:1 contrast on these dark backgrounds. */
-#contact .form-control:focus {
-  border-color: rgba(255, 255, 255, 0.28) !important;
-}
-
-#contact .form-control:focus-visible {
-  border-color: #c77dff !important;
-  box-shadow: 0 0 0 3px #c77dff !important;
-  outline: 2px solid transparent; /* visible in forced-colors mode */
-  outline-offset: 2px;
 }
 
 /* Hover state — slightly more intense glow */
@@ -582,11 +553,15 @@ body {
   letter-spacing: 0.25px;
 }
 
-/* ==============================
-   Social Icons
-============================== */
+/* Social Icons */
+.socials { margin-left: -11px; }
 .socials a {
-  color: #a100f2;
+  color: var(--custom-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   filter: drop-shadow(0 0 6px rgba(161, 0, 242, 0.6));
   transition: filter 0.25s ease, color 0.25s ease;
 }
@@ -680,6 +655,13 @@ body {
   }
 }
 
+/* Keep this breakpoint in step with the preloads in index.html. */
+@media (max-width: 767px) {
+  :root {
+    --hero-img: url("/purplebg-mobile.webp");
+  }
+}
+
 /* ==============================
    HERO — MOBILE BASE (≤767px)
 ============================== */
@@ -738,10 +720,11 @@ body {
   }
 
   /* Center social icons under buttons for mobile only */
-  #hero .d-flex.gap-3.mt-4 {
+  #hero .socials {
+    margin-left: 0;
     justify-content: center !important;
     align-items: center !important;
-    margin-top: 2rem !important;
+    margin-top: 1.25rem !important;
   }
 }
 
@@ -916,11 +899,6 @@ body {
 
 /* Desktop (≥ 992px) — let Bootstrap handle it */
 @media (min-width: 992px) {
-  .navbar {
-    position: relative;
-    z-index: 1100;
-  }
-
   .navbar-collapse {
     position: static;
     max-height: none;
@@ -935,11 +913,6 @@ body {
 
 /* Mobile (< 992px) — overlay under the bar */
 @media (max-width: 991.98px) {
-  .navbar {
-    position: relative;
-    z-index: 1100;
-  }
-
   .navbar-collapse {
     position: absolute;
     top: 100%;
@@ -964,12 +937,12 @@ body {
   .navbar-collapse .nav-link {
     padding: 0.75rem 1rem;
     text-align: center;
-    color: #fff !important;
+    color: #fff;
     transition: color 0.2s ease;
   }
 
   .navbar-collapse .nav-link:hover {
-    color: var(--custom-accent) !important;
+    color: var(--custom-accent-text) !important;
   }
 }
 
@@ -988,4 +961,20 @@ body {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* ==============================
+   Readability & Keyboard Focus
+============================== */
+.text-primary { color: var(--custom-accent-text) !important; }
+:is(a, button, .btn, .nav-link, .form-control, .navbar-toggler, .btn-close):focus-visible {
+  outline: 3px solid #d7b3ff !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+#contact .form-control:not(.is-invalid), #project-search { border-color: rgba(255, 255, 255, 0.4) !important; }
+.project-card { cursor: pointer; }
+@media (max-width: 991.98px) {
+  #projects p, #contact p { text-align: center; }
+  #projects [role="group"] { justify-content: center; }
 }

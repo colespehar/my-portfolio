@@ -16,12 +16,13 @@ export default function Projects() {
   );
 
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return PROJECTS.filter(
       (p) =>
         (activeTag === ALL_TAG || p.tags.includes(activeTag)) &&
-        (search.trim() === "" ||
-          p.title.toLowerCase().includes(search.toLowerCase()) ||
-          p.blurb.toLowerCase().includes(search.toLowerCase()))
+        (q === "" ||
+          p.title.toLowerCase().includes(q) ||
+          p.blurb.toLowerCase().includes(q))
     );
   }, [activeTag, search]);
 
@@ -35,11 +36,11 @@ export default function Projects() {
   const hasResults = workProjects.length > 0 || personalProjects.length > 0;
 
   return (
-    <section id="projects" className="py-2">
+    <section id="projects" className="pt-5 pb-2">
       <Container>
         {/* Header + Filter */}
         <div
-          className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4"
+          className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-4"
           data-aos="fade-up"
         >
           <div>
@@ -66,7 +67,7 @@ export default function Projects() {
         </div>
 
         {/* Search bar */}
-        <Form className="mb-5" data-aos="fade-up" role="search">
+        <Form className="mb-5" data-aos="fade-up" role="search" onSubmit={(e) => e.preventDefault()}>
           {/* A placeholder is not an accessible name, and it disappears as soon
               as you start typing. */}
           <Form.Label htmlFor="project-search" className="visually-hidden">

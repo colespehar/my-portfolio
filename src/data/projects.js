@@ -1,18 +1,22 @@
 // IMPORT ALL ASSETS (Vite will now include them in dist/assets/)
 import advisorPic from "../assets/advisorpicture.webp";
-// import advisorVid from "../public/media/snapmix-720p.mp4";
+import advisorPicSm from "../assets/advisorpicture-768.webp";
 
 import awsImg from "../assets/aws.webp";
 
 import retireImg from "../assets/retire.webp";
+import retireImgSm from "../assets/retire-768.webp";
 
 import interviewImg from "../assets/interview-prep-img.webp";
+import interviewImgSm from "../assets/interview-prep-img-768.webp";
 
 import snapmixImg from "../assets/snapnmix.webp";
-// import snapmixVid from "../public/media/snapmix-720p.mp4";
+import snapmixImgSm from "../assets/snapnmix-768.webp";
 
 import minimapImg from "../assets/minimaptrack.webp";
+import minimapImgSm from "../assets/minimaptrack-768.webp";
 
+// `thumb` is a 768px copy for the cards; the modal shows the full-size image.
 export const PROJECTS = [
 	{
 		id: 1,
@@ -29,8 +33,9 @@ export const PROJECTS = [
 			"UI/UX",
 		],
 		blurb:
-			"A centralized advisor hub built with React, JavaScript, CSS, and Bootstrap to streamline access to onboarding trackers, advisor leaderboards, and hierarchy views. Includes interactive Chart.js performance visualizations, AOS.js animations, and a fully responsive design backed by SQL-driven dashboards.",
+			"A centralized advisor hub built with React, JavaScript, CSS, and Bootstrap to streamline access to onboarding trackers, advisor leaderboards, and hierarchy views. Includes interactive Chart.js performance visualizations and a fully responsive design backed by SQL-driven dashboards.",
 		img: advisorPic,
+		thumb: advisorPicSm,
 		media: {
 			type: "video",
 			// Short silent clip for the muted hover preview; the modal keeps the
@@ -56,7 +61,6 @@ export const PROJECTS = [
 			type: "image",
 			poster: awsImg,
 		},
-		// links: { demo: "#" },
 	},
 
 	{
@@ -68,11 +72,11 @@ export const PROJECTS = [
 		blurb:
 			"An interactive platform built with React, Bootstrap, and Chart.js to help advisors manage retirement portfolios. Features data-driven fund visualizations, permission-based access controls, and responsive layouts for desktop and mobile.",
 		img: retireImg,
+		thumb: retireImgSm,
 		media: {
 			type: "image",
 			poster: retireImg,
 		},
-		// links: { github: "https://github.com/", demo: "#" },
 	},
 
 	{
@@ -80,10 +84,11 @@ export const PROJECTS = [
 		title: "AI Interview Platform",
 		category: "personal",
 		categorygroup: "AI & Data",
-		tags: ["Next.js", "Firebase", "AI", "Google Gemini"],
+		tags: ["Next.js", "TypeScript", "Firebase", "Google Gemini", "AI"],
 		blurb:
 			"An AI-powered interview preparation platform simulating real job interviews using Vapi voice agents and Google Gemini. Built with Next.js, Firebase, and Tailwind CSS for responsive design and integrated with shadcn/ui for a polished UI experience.",
 		img: interviewImg,
+		thumb: interviewImgSm,
 		media: {
 			type: "image",
 			poster: interviewImg,
@@ -99,10 +104,11 @@ export const PROJECTS = [
 		title: "AI Cocktail Generator",
 		category: "personal",
 		categorygroup: "AI & Data",
-		tags: ["JavaScript", "MongoDB", "Google Cloud Vision", "AI"],
+		tags: ["React", "Node.js", "MongoDB", "Google Cloud Vision", "AI"],
 		blurb:
-			"A full-stack web app that generates custom cocktail recipes using AI-based image recognition and ingredient parsing. Built with JavaScript, MongoDB, and Google Cloud Vision API, and recognized with 1st place at Engineering Capstone Day for innovation and execution.",
+			"A full-stack web app that scans the ingredients you have and finds matching cocktail recipes. Built with React, Node.js, MongoDB, and the Google Cloud Vision API. Won 1st place at Engineering Capstone Day.",
 		img: snapmixImg,
+		thumb: snapmixImgSm,
 		media: {
 			type: "video",
 			// Short silent clip for the muted hover preview; the modal keeps the
@@ -126,6 +132,7 @@ export const PROJECTS = [
 		blurb:
 			"A real-time minimap tracking system for Call of Duty gameplay, built with Python and computer vision. Detects player movement, death events, and objectives for advanced analytics and team performance review.",
 		img: minimapImg,
+		thumb: minimapImgSm,
 		media: {
 			type: "image",
 			poster: minimapImg,

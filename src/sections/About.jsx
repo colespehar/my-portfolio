@@ -11,7 +11,7 @@ export default function About() {
           <p className="lead mb-4">
             I build software that bridges the gap between
             sophisticated data and intuitive design. As a
-            Full-Stack Developer with a background in
+            Full-Stack Engineer with a background in
             enterprise finance and freelance innovation, I’ve
             spent my career scaling platforms like PrepPal and
             architecting secure, cloud-native solutions. I thrive
@@ -38,8 +38,8 @@ export default function About() {
                 Cloud & Data Infrastructure
               </h4>
               <p className="text-body-secondary mb-4">
-                AWS Glue, Lambda, S3, CloudWatch, Athena, Redshift, SQL /
-                NoSQL / MySQL, ETL Pipelines, Data Visualization
+                AWS Glue, Lambda, S3, CloudWatch, Athena, SQL (MySQL, Redshift),
+                NoSQL (MongoDB, Firebase), ETL Pipelines, Data Visualization
               </p>
             </Col>
 
@@ -57,8 +57,8 @@ export default function About() {
                 Front End & UI Design
               </h4>
               <p className="text-body-secondary mb-4">
-                AODA, HTML, Bootstrap, Tailwind CSS, Adobe CC Suite, Responsive Design,
-                Accessibility Optimization, Performance Tuning
+                AODA / WCAG accessibility, HTML, Bootstrap, Tailwind CSS,
+                Adobe Creative Cloud, Responsive Design, Performance Tuning
               </p>
             </Col>
           </Row>

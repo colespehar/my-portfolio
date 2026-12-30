@@ -8,13 +8,30 @@ import { buildMailto, CONTACT_EMAIL as EMAIL } from "../utils/mailto.js";
 const FORM_ID = import.meta.env.VITE_FORMSPREE_ID;
 const ENDPOINT = FORM_ID ? `https://formspree.io/f/${FORM_ID}` : null;
 
+const SEND_TIMEOUT_MS = 15000;
+const FIELD_LABELS = { name: "Name", email: "Email", message: "Message" };
+
 export default function Contact() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | handoff | error
   const [errorMsg, setErrorMsg] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  // Typing again clears the outcome of the last attempt.
+  const onChange = (e) => {
+    e.target.setCustomValidity("");
+    if (status !== "sending") setStatus("idle");
+    setFieldErrors((errs) => (errs[e.target.name] ? { ...errs, [e.target.name]: undefined } : errs));
+  };
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (status === "sending") return;
     const form = e.currentTarget;
+
+    // `required` accepts a field holding only spaces.
+    for (const field of form.querySelectorAll("[required]")) {
+      field.setCustomValidity(field.value.trim() ? "" : "Please fill in this field.");
+    }
 
     // Let the browser surface its own validation UI first.
     if (!form.checkValidity()) {
@@ -43,12 +60,15 @@ export default function Contact() {
 
     setStatus("sending");
     setErrorMsg("");
+    setFieldErrors({});
 
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { Accept: "application/json" },
         body: new FormData(form),
+        // Missing in older browsers, which then just wait as before.
+        signal: AbortSignal.timeout?.(SEND_TIMEOUT_MS),
       });
 
       if (res.ok) {
@@ -59,10 +79,25 @@ export default function Contact() {
 
       // Formspree returns a JSON body describing what it rejected.
       const data = await res.json().catch(() => null);
-      const detail = data?.errors?.map((err) => err.message).join(", ");
-      setErrorMsg(detail || `Server responded ${res.status}.`);
+      const errors = data?.errors ?? [];
+      // "should be an email" only makes sense next to the field's name.
+      const describe = ({ field, message }) =>
+        FIELD_LABELS[field] ? `${FIELD_LABELS[field]} ${message}` : message;
+      const byField = {};
+      for (const err of errors) {
+        if (FIELD_LABELS[err.field]) byField[err.field] = `${describe(err)}.`;
+      }
+      setFieldErrors(byField);
+      const detail = errors.map(describe).join(", ");
+      setErrorMsg(detail ? `${detail}.` : `Server responded ${res.status}.`);
       setStatus("error");
-    } catch {
+      form.elements[Object.keys(byField)[0]]?.focus();
+    } catch (err) {
+      if (err?.name === "TimeoutError") {
+        setErrorMsg("The server took too long to answer. Please try again.");
+        setStatus("error");
+        return;
+      }
       // Network failure — the user's text is still in the form, so they can retry.
       setErrorMsg("Network error. Please check your connection and try again.");
       setStatus("error");
@@ -70,6 +105,17 @@ export default function Contact() {
   };
 
   const sending = status === "sending";
+
+  const errorProps = (field) =>
+    fieldErrors[field]
+      ? { isInvalid: true, "aria-invalid": true, "aria-describedby": `contact-${field}-error` }
+      : {};
+  const fieldError = (field) =>
+    fieldErrors[field] && (
+      <Form.Control.Feedback type="invalid" id={`contact-${field}-error`}>
+        {fieldErrors[field]}
+      </Form.Control.Feedback>
+    );
 
   return (
     <section id="contact" className="py-4 bg-body-tertiary">
@@ -85,6 +131,7 @@ export default function Contact() {
                 action={ENDPOINT ?? undefined}
                 method={ENDPOINT ? "POST" : undefined}
                 onSubmit={onSubmit}
+                onChange={onChange}
                 noValidate
               >
                 {/* Spam trap: bots fill this, humans never see it. */}
@@ -100,15 +147,18 @@ export default function Contact() {
                 <Row className="g-3">
                   <Col md={6}>
                     <Form.Label htmlFor="contact-name" className="visually-hidden">Your Name</Form.Label>
-                    <Form.Control id="contact-name" name="name" required placeholder="Your Name" autoComplete="name" disabled={sending} />
+                    <Form.Control id="contact-name" name="name" required placeholder="Your Name" autoComplete="name" readOnly={sending} {...errorProps("name")} />
+                    {fieldError("name")}
                   </Col>
                   <Col md={6}>
                     <Form.Label htmlFor="contact-email" className="visually-hidden">Email</Form.Label>
-                    <Form.Control id="contact-email" name="email" required type="email" placeholder="Email" autoComplete="email" disabled={sending} />
+                    <Form.Control id="contact-email" name="email" required type="email" placeholder="Email" autoComplete="email" readOnly={sending} {...errorProps("email")} />
+                    {fieldError("email")}
                   </Col>
                   <Col xs={12}>
                     <Form.Label htmlFor="contact-message" className="visually-hidden">Message</Form.Label>
-                    <Form.Control id="contact-message" name="message" as="textarea" rows={4} required placeholder="Message..." disabled={sending} />
+                    <Form.Control id="contact-message" name="message" as="textarea" rows={4} required placeholder="Message..." readOnly={sending} {...errorProps("message")} />
+                    {fieldError("message")}
                   </Col>
 
                   <Col xs={12}>
@@ -136,7 +186,9 @@ export default function Contact() {
                   </Col>
 
                   <Col xs={12} className="d-flex justify-content-end">
-                    <Button type="submit" variant="primary" disabled={sending}>
+                    {/* aria-disabled, not disabled: disabling the focused button
+                        would drop keyboard focus to the top of the page. */}
+                    <Button type="submit" variant="primary" aria-disabled={sending}>
                       {sending ? "Sending…" : "Send"}
                     </Button>
                   </Col>

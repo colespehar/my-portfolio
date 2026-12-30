@@ -1,6 +1,6 @@
 /**
- * A link is only real if it actually goes somewhere. Entries in projects.js
- * use "#" as a "no demo yet" placeholder, which renders as a button that
+ * A link is only real if it actually goes somewhere. A "#" placeholder
+ * in projects.js would otherwise render as a button that
  * jumps to the top of the page and does nothing else — worse than showing
  * no button at all.
  */

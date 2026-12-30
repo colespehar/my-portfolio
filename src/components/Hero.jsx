@@ -1,6 +1,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { FaGithub, FaLinkedin, FaEnvelope, FaPlay, FaPhone } from "react-icons/fa";
+import ErrorBoundary from "./ErrorBoundary.jsx";
 import { HOBBIES } from "./hobbies.js";
 
 const HobbyAnimations = React.lazy(() => import("./HobbyAnimations.jsx"));
@@ -15,7 +16,7 @@ function HobbyPlaceholder() {
   ));
 }
 
-// The Lottie player is ~83KB gzip. Rendering it on mount fires its dynamic
+// The Lottie player is ~55KB gzip. Rendering it on mount fires its dynamic
 // import immediately, so it competes with the LCP hero image for bandwidth.
 // Wait for the browser to go idle before mounting — the decorative animations
 // can arrive a beat late, the shift-free placeholder holds their place.
@@ -32,10 +33,15 @@ function useIdle() {
   return idle;
 }
 
-/* typing hook unchanged */
+// Starts at 0 even under reduced motion, because the first render has to match
+// the prerendered HTML; the effect then shows the whole headline at once.
 function useTypeCount(totalChars, speed = 80, startDelay = 0) {
   const [count, setCount] = useState(0);
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(totalChars);
+      return;
+    }
     let i = 0;
     let id;
     const start = setTimeout(() => {
@@ -74,11 +80,12 @@ export default function Hero() {
       <style>{`
         #hero .typing { display:inline-block; white-space:pre-wrap; }
         #hero .cursor {
-          display:inline-block; width:2px; height:1em;
-          background: var(--custom-accent);
-          margin-left: 3px; vertical-align: baseline;
+          position:absolute; width:2px; height:1em;
+          background: var(--custom-accent-text);
+          margin: .15em 0 0 3px;
           animation: hero-blink 1s steps(1) infinite;
         }
+        #hero .untyped { visibility: hidden; }
         @keyframes hero-blink { 50% { opacity: 0 } }
       `}</style>
 
@@ -90,10 +97,22 @@ export default function Hero() {
               content — invisible until the bundle loads. */}
           <Col md={7} className="mb-4 mb-md-0">
             <h1 className="display-5 fw-bold typing">
-              {showBefore}
-              <span className="name-glow">{showName}</span>
-              {showAfter}
-              <span className="cursor" aria-hidden="true" />
+              {/* The untyped remainder is laid out but hidden, so the headline
+                  keeps its final height and nothing below it moves. */}
+              <span className="visually-hidden">{before + name + after}</span>
+              <span aria-hidden="true">
+                {showBefore}
+                {typed < before.length && <span className="cursor" />}
+                <span className="untyped">{before.slice(showBefore.length)}</span>
+                <span className={showName ? "name-glow" : undefined}>
+                  {showName}
+                  {typed >= before.length && rem1 < name.length && <span className="cursor" />}
+                  <span className="untyped">{name.slice(showName.length)}</span>
+                </span>
+                {showAfter}
+                {rem1 >= name.length && <span className="cursor" />}
+                <span className="untyped">{after.slice(showAfter.length)}</span>
+              </span>
             </h1>
 
             <p className="lead opacity-75 mb-4 mt-4">
@@ -114,17 +133,17 @@ export default function Hero() {
                 Contact
               </Button>
             </div>
-            <div className="d-flex gap-3 mt-4 socials">
-              <a href="https://github.com/colespehar" target="_blank" rel="noreferrer">
+            <div className="d-flex gap-1 mt-3 socials">
+              <a aria-label="GitHub (opens in a new tab)" href="https://github.com/colespehar" target="_blank" rel="noreferrer">
                 <FaGithub size={22} />
               </a>
-              <a href="https://www.linkedin.com/in/colespehar/" target="_blank" rel="noreferrer">
+              <a aria-label="LinkedIn (opens in a new tab)" href="https://www.linkedin.com/in/colespehar/" target="_blank" rel="noreferrer">
                 <FaLinkedin size={22} />
               </a>
-              <a href="mailto:cole.spehar97@gmail.com">
+              <a aria-label="Email Cole" href="mailto:cole.spehar97@gmail.com">
                 <FaEnvelope size={22} />
               </a>
-              <a href="tel:+12262201109">
+              <a aria-label="Call Cole" href="tel:+12262201109">
                 <FaPhone size={22} />
               </a>
             </div>
@@ -137,9 +156,11 @@ export default function Hero() {
 
               <div className="d-flex justify-content-around align-items-center flex-wrap gap-4">
                 {showAnimations ? (
-                  <Suspense fallback={<HobbyPlaceholder />}>
-                    <HobbyAnimations />
-                  </Suspense>
+                  <ErrorBoundary fallback={<HobbyPlaceholder />}>
+                    <Suspense fallback={<HobbyPlaceholder />}>
+                      <HobbyAnimations />
+                    </Suspense>
+                  </ErrorBoundary>
                 ) : (
                   <HobbyPlaceholder />
                 )}

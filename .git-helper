@@ -6,6 +6,8 @@ git commit -m "Some change"
 git push origin main
 
 ## Then deploy
-npm run deploy-safe
+npm run build
+# then upload everything inside dist/ to Porkbun static hosting
 
+## Clean reinstall
 npx rimraf node_modules dist .vite && npm install && npm run dev

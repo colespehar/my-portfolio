@@ -8,7 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- LCP element is the hero background. Preloading it lets the fetch start
          with the HTML instead of waiting for the stylesheet to parse. -->
-    <link rel="preload" as="image" href="/purplebgupdated.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/purplebg-mobile.webp" media="(max-width: 767px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/purplebgupdated.webp" media="(min-width: 767.02px)" fetchpriority="high" />
     <!-- Tells the browser to render scrollbars, form controls and the like
          in dark, instead of light chrome around a dark page. -->
     <meta name="color-scheme" content="dark" />
@@ -52,6 +53,29 @@
       name="twitter:image:alt"
       content="Cole Spehar — Full-Stack Engineer, Toronto. React, Node.js, AWS Cloud Architecture."
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Cole Spehar",
+        "url": "https://colecantcode.dev/",
+        "jobTitle": "Full-Stack Engineer",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Toronto",
+          "addressRegion": "ON",
+          "addressCountry": "CA"
+        },
+        "sameAs": ["https://github.com/colespehar", "https://www.linkedin.com/in/colespehar/"]
+      }
+    </script>
+    <!-- The built page is prerendered; these parts otherwise wait for JS. -->
+    <noscript>
+      <style>
+        [data-aos] { opacity: 1 !important; transform: none !important; }
+        #hero .untyped { visibility: visible !important; }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
