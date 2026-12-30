@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Dial from "./Dial.jsx";
+import MotionToggle from "./MotionToggle.jsx";
 
 export default function Hero() {
 	const [paused, setPaused] = useState(false);
@@ -42,16 +43,7 @@ export default function Hero() {
 				<div className="actions">
 					<a className="button" href="#work">See for Yourself</a>
 					<a className="link" href="#contact">Get in Touch</a>
-					<button
-						type="button"
-						className="motion-toggle"
-						aria-label={paused ? "Play animations" : "Pause animations"}
-						onClick={() => setPaused(!paused)}
-					>
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d={paused ? "M8 5l11 7-11 7z" : "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"} />
-						</svg>
-					</button>
+					<MotionToggle paused={paused} onChange={setPaused} />
 				</div>
 			</div>
 			<Dial paused={paused} />

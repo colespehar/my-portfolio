@@ -57,7 +57,8 @@ adds the page to `sitemap.xml`. Projects with `status: "design"` are listed unde
 "On the Drawing Board"; take the status away once the project is built.
 
 The hardware pictures are renders of the CAD models. The arcade screens are
-frames from the wall frame's own firmware, run on a computer.
+frames from the wall frame's own firmware, run on a computer. A `moving-*.png` is a
+recording: 80 frames at 10 a second, 10 frames to a row.
 
 ## Build
 
@@ -82,7 +83,8 @@ The site must be served from the domain root (`base: "/"`).
   the gradient itself redraws it every frame, which is slow.
 - Every animation stops under `prefers-reduced-motion`.
 - The pause button in the hero stops every looping animation, by putting `paused` on
-  `<html>`. Add any new looping animation to that rule in `global.css`.
+  `<html>`. Add any new looping animation to that rule in `global.css`. Animations drawn
+  by JavaScript use `useAnimation`, which has its own pause state and stops offscreen.
 - Each film in `public/media/` has a captions file (`.en.vtt`). Update it if the film changes.
 - The fonts are cut down to basic Latin letters, and Archivo to the one width and
   weights used. Any other character falls back to a system font. Both are under
