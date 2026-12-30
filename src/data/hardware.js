@@ -1,3 +1,5 @@
+import arcadeHover from "../assets/clips/arcade-frame.mp4";
+import plotterHover from "../assets/clips/whiteboard-plotter.mp4";
 import arcadeHero from "../assets/projects/arcade-hero.webp";
 import arcadeHeroMd from "../assets/projects/arcade-hero-960.webp";
 import arcadeHeroSm from "../assets/projects/arcade-hero-480.webp";
@@ -85,7 +87,7 @@ export const ARCADE = {
 	title: "Living Arcade Frame",
 	stack: "C++, ESP32, LED matrix, CAD",
 	text: "A wood picture frame with an LED screen inside. It plays small arcade games, draws the Toronto skyline and tells the time.",
-	image: row(arcadeHeroSm, arcadeHeroMd, "Renders of the wall and desk arcade frames"),
+	image: { ...row(arcadeHeroSm, arcadeHeroMd, "Renders of the wall and desk arcade frames"), clip: arcadeHover },
 	page: {
 		description: "An LED arcade in a picture frame, designed in a wall size and a desk size, with 22 games, animations and clocks. By Cole Spehar.",
 		imageAlt: "A large oak frame showing a pixel Toronto skyline, beside a small one showing a brick-breaker game",
@@ -162,7 +164,7 @@ export const PLOTTER = {
 	title: "Whiteboard Plotter",
 	stack: "Python, CadQuery, 3D printing, stepper motors",
 	text: "A machine that fits around a whiteboard and draws on it with an ordinary marker.",
-	image: row(plotterHeroSm, plotterHeroMd, "Render of the plotter fitted around a whiteboard"),
+	image: { ...row(plotterHeroSm, plotterHeroMd, "Render of the plotter fitted around a whiteboard"), clip: plotterHover },
 	page: {
 		description: "A machine designed to fit around a 48 × 36 inch whiteboard and draw on it with an ordinary marker. By Cole Spehar.",
 		imageAlt: "A whiteboard with a motorised beam across it, carrying a marker",

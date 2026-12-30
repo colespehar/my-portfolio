@@ -60,6 +60,10 @@ The hardware pictures are renders of the CAD models. The arcade screens are
 frames from the wall frame's own firmware, run on a computer. A `moving-*.png` is a
 recording at 10 frames a second, 10 frames to a row; most have 80 frames.
 
+`src/assets/clips/` holds the short silent clips that play when a card is hovered.
+The dashboard and cocktail ones are cut from the films in `public/media/`; the
+other two are recordings of the main pictures on the project pages.
+
 ## Build
 
 `npm run build` runs three steps:
