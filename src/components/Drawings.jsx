@@ -18,13 +18,13 @@ function Inventory() {
 			aria-label="A drawing of one person linked to a laptop, monitor, keyboard, mouse and software"
 		>
 			{ITEMS.map(([name], i) => (
-				<path key={name} d={`M92 120C135 120 125 ${24 + i * 48} 170 ${24 + i * 48}`} fill="none" stroke="var(--edge)" />
+				<path key={name} d={`M92 120C135 120 125 ${24 + i * 48} 170 ${24 + i * 48}`} fill="none" stroke={ACCENT} />
 			))}
 			<circle cx="56" cy="120" r="36" fill="var(--surface-2)" stroke={ACCENT} strokeWidth="2" />
 			<path
 				d="M65 110a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM39 138c2-20 32-20 34 0"
 				fill="none"
-				stroke="var(--accent)"
+				stroke={ACCENT}
 				strokeWidth="2"
 				strokeLinecap="round"
 			/>
@@ -35,7 +35,7 @@ function Inventory() {
 						transform="translate(14 8)"
 						d={icon}
 						fill="none"
-						stroke={i ? "var(--muted)" : "var(--accent)"}
+						stroke={ACCENT}
 						strokeWidth="1.6"
 						strokeLinecap="round"
 						strokeLinejoin="round"
@@ -43,7 +43,7 @@ function Inventory() {
 					<text className="item" x="54" y="26" fill="var(--text)">{name}</text>
 					{/* Stands in for a serial number. */}
 					{DIGITS.map((d) => (
-						<rect key={d} x={200 + d * 15} y="17" width="10" height="6" rx="2" fill={i ? "var(--edge)" : ACCENT} />
+						<rect key={d} x={200 + d * 15} y="17" width="10" height="6" rx="2" fill={ACCENT} opacity={i ? 0.6 : 1} />
 					))}
 				</g>
 			))}
@@ -54,15 +54,15 @@ function Inventory() {
 function Portal() {
 	return (
 		<svg viewBox="0 0 480 170" role="img" aria-label="IT, HR and finance all lead to one support portal">
-			<path d="M116 25C230 25 220 85 312 85M116 85H312M116 145C230 145 220 85 312 85" fill="none" stroke="var(--edge)" />
+			<path d="M116 25C230 25 220 85 312 85M116 85H312M116 145C230 145 220 85 312 85" fill="none" stroke={ACCENT} />
 			{["IT", "HR", "Finance"].map((team, i) => (
 				<g key={team} transform={`translate(20 ${6 + i * 60})`}>
-					<rect width="96" height="38" rx="19" fill="var(--surface-2)" stroke="var(--muted)" />
-					<text x="48" y="26" textAnchor="middle" fill="var(--text)">{team}</text>
+					<rect x="-10" width="106" height="38" rx="19" fill="var(--surface-2)" stroke="var(--edge)" />
+					<text x="43" y="26" textAnchor="middle" fill="var(--text)">{team}</text>
 				</g>
 			))}
 			<rect x="312" y="52" width="148" height="66" rx="12" fill="var(--surface-2)" stroke={ACCENT} strokeWidth="2" />
-			<text x="386" y="92" textAnchor="middle" fill="var(--accent)" fontWeight="600">One Portal</text>
+			<text x="386" y="92" textAnchor="middle" fill={ACCENT} fontWeight="600">One Portal</text>
 		</svg>
 	);
 }
@@ -79,9 +79,9 @@ function Pipeline() {
 
 	return (
 		<svg ref={svg} viewBox="0 0 480 130" role="img" aria-label="Trade data is checked, then sent to the dashboards">
-			<path d="M60 70H420" stroke="var(--edge)" />
-			<circle cx="60" cy="70" r="13" fill="var(--surface-2)" stroke="var(--text)" strokeWidth="1.5" />
-			<circle cx="420" cy="70" r="13" fill="var(--surface-2)" stroke="var(--text)" strokeWidth="1.5" />
+			<path d="M60 70H420" stroke={ACCENT} />
+			<circle cx="60" cy="70" r="13" fill="var(--surface-2)" stroke={ACCENT} strokeWidth="1.5" />
+			<circle cx="420" cy="70" r="13" fill="var(--surface-2)" stroke={ACCENT} strokeWidth="1.5" />
 			<circle cx="240" cy="70" r="25" fill="var(--surface-2)" stroke={ACCENT} strokeWidth="2" />
 			<path d="M230 70l7 8 14-16" fill="none" stroke={ACCENT} strokeWidth="2.5" />
 			<circle className="parcel" r="4" fill={ACCENT} />
