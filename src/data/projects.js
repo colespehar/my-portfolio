@@ -9,7 +9,6 @@ import interviewXs from "../assets/interview-prep-img-400.webp";
 import interviewSm from "../assets/interview-prep-img-768.webp";
 import minimap from "../assets/minimaptrack.webp";
 import minimapXs from "../assets/minimaptrack-400.webp";
-import minimapSm from "../assets/minimaptrack-768.webp";
 
 // The two big cards. `drawing` names a component in components/Drawings.jsx and
 // is used where there is no screenshot to show.
@@ -78,7 +77,7 @@ export const WORK = [
 
 const thumb = (xs, sm, src, width, height, alt, position) => ({
 	src,
-	srcSet: `${xs} 400w, ${sm} 768w, ${src} ${width}w`,
+	srcSet: `${xs} 400w, ${sm ? `${sm} 768w, ` : ""}${src} ${width}w`,
 	sizes: "(max-width: 640px) 92vw, 237px",
 	width,
 	height,
@@ -110,6 +109,6 @@ export const PERSONAL = [
 		title: "AI Mini-Map Tracker",
 		stack: "Python, computer vision",
 		text: "Reads a Call of Duty minimap in real time to track movement, deaths and objectives.",
-		image: thumb(minimapXs, minimapSm, minimap, 1400, 1014, "The minimap tracker labelling players", "0 0"),
+		image: thumb(minimapXs, null, minimap, 634, 582, "The minimap tracker labelling players, deaths and the hill"),
 	},
 ];
