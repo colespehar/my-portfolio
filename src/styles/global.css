@@ -336,11 +336,14 @@ body {
 
 .btn-outline-primary {
   border-color: var(--custom-accent) !important;
-  color: var(--custom-accent) !important;
+  /* The accent itself is too dark to read as text on dark surfaces. */
+  color: #d7b3ff !important;
   transition: all 0.25s ease-in-out;
 }
 
-.btn-outline-primary:hover {
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-primary:active {
   background-color: var(--custom-accent) !important;
   color: #fff !important;
 }
@@ -604,7 +607,6 @@ body {
 #hero {
   padding-top: 6.5rem;
   padding-bottom: 5.5rem;
-  background-attachment: fixed;
 }
 
 #hero h1 {
