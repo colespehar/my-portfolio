@@ -13,7 +13,7 @@ import minimapSm from "../assets/minimaptrack-768.webp";
 export const FEATURED = [
 	{
 		id: "inventory",
-		role: "Sole developer, Grewal Guyatt",
+		role: "Sole Developer, Grewal Guyatt",
 		title: "Inventory Management System",
 		text: [
 			"Shows who has what: every laptop, monitor, keyboard, mouse and app, with serial numbers.",
@@ -24,7 +24,7 @@ export const FEATURED = [
 	},
 	{
 		id: "dashboard",
-		role: "Lead developer, Wellington-Altus",
+		role: "Lead Developer, Wellington-Altus",
 		title: "Centralized Advisor Dashboard",
 		text: [
 			"One home for the apps investment advisors and their associates use. It tracks client onboarding, ranks the top advisors and maps out the advisor hierarchy.",
@@ -38,14 +38,14 @@ export const FEATURED = [
 			height: 720,
 			alt: "The advisor dashboard, with charts for onboarding progress",
 		},
-		film: { src: "/media/advisor-720p.mp4", label: "Watch the one-minute film" },
+		film: { src: "/media/advisor-720p.mp4", label: "Watch the One-Minute Film" },
 	},
 ];
 
 export const WORK = [
 	{
 		id: "support",
-		role: "Sole developer, Grewal Guyatt",
+		role: "Sole Developer, Grewal Guyatt",
 		title: "Support Portal",
 		text: ["One place for staff to get help from IT, HR and finance."],
 		stack: "Next.js, Supabase, moving to AWS",
@@ -53,7 +53,7 @@ export const WORK = [
 	},
 	{
 		id: "etl",
-		role: "Lead developer, Wellington-Altus",
+		role: "Lead Developer, Wellington-Altus",
 		title: "AWS Glue ETL for Trade Data",
 		text: [
 			"An automated pipeline that takes in trade data from NBIN and checks it’s accurate before advisors see it.",
@@ -63,7 +63,7 @@ export const WORK = [
 	},
 	{
 		id: "retirement",
-		role: "Lead developer, Wellington-Altus",
+		role: "Lead Developer, Wellington-Altus",
 		title: "Retirement Calculator",
 		text: [
 			"Advisors enter a client’s savings, contributions, interest rate and time frame, and it calculates how their retirement funds could grow.",
@@ -105,7 +105,7 @@ export const PERSONAL = [
 	},
 	{
 		id: "minimap",
-		title: "AI Mini-map Tracker",
+		title: "AI Mini-Map Tracker",
 		stack: "Python, computer vision",
 		text: "Reads a Call of Duty minimap in real time to track movement, deaths and objectives.",
 		image: thumb(minimapSm, minimap, 1400, 785, "The minimap tracker labelling players", "0 0"),

@@ -117,8 +117,8 @@ export default function Dial() {
 					<text x="201" y="112" fontSize="20" fontWeight="600" letterSpacing="2.5">COLE</text>
 					<text x="200" y="129" fontSize="10" fill={BRASS} letterSpacing=".6">Toronto</text>
 					<g className="fine-print" fontSize="9" fill="#9BA1A8">
-						<text x="200" y="284">full-stack</text>
-						<text x="200" y="297">software developer</text>
+						<text x="200" y="284">Full-Stack</text>
+						<text x="200" y="297">Software Developer</text>
 					</g>
 				</g>
 				<rect x="333" y="188" width="31" height="24" rx="1.5" fill="#F2EEE6" stroke={BRASS} strokeWidth="1.6" />
