@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./styles/global.css";
+import "./styles/dial.css";
 
 const root = document.getElementById("root");
 const app = (

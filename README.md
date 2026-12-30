@@ -34,12 +34,12 @@ but never expose a real secret this way.
 
 ```
 src/
-  components/   Layout, Header, Hero, the watch dial, drawings, pictures, film dialog
+  components/   Layout, Header, Hero, the diver’s watch (Dial.jsx), the water behind it (Sea.jsx), drawings, pictures, film dialog
   pages/        ProjectPage.jsx, the layout of a project's own page
   sections/     Work, Experience, Personal, About, Contact
   data/         projects.js (all projects), hardware.js (the hardware ones), profile.js (jobs and skills)
   hooks/        useScrollFrame.js
-  styles/       global.css
+  styles/       global.css, and dial.css for the watch (its size is set in global.css)
   assets/       images (WebP) and fonts
 public/media/   project films
 public/og/      share pictures for the project pages
@@ -83,7 +83,7 @@ The site must be served from the domain root (`base: "/"`).
 
 - The headline says "can’t" with the ’t scribbled out. Its `aria-label` gives screen
   readers "cole can code."
-- The moving light on the dial is one layer turned with a `transform`. Animating
+- The moving light on the watch is one layer turned with a `transform`. Animating
   the gradient itself redraws it every frame, which is slow.
 - Every animation stops under `prefers-reduced-motion`.
 - The pause button in the hero stops every looping animation, by putting `paused` on
