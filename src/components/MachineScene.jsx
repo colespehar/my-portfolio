@@ -14,9 +14,10 @@ const SCENES = {
 /**
  * One of the machines at work, drawn over the still picture before it in a
  * `.plate`. The still stays if the drawing can't load. Numbers in the plate
- * ride along with the parts they mark.
+ * ride along with the parts they mark. `held` starts it paused. A `dated` still
+ * is only a placeholder, so today's drawing replaces it even then.
  */
-export default function MachineScene({ name, label }) {
+export default function MachineScene({ name, label, held = false, dated = false, onPause }) {
 	const root = useRef(null);
 	const state = useRef(null);
 	const [failed, setFailed] = useState(false);
@@ -29,7 +30,7 @@ export default function MachineScene({ name, label }) {
 				if (!CanvasRenderingContext2D.prototype.roundRect) return setFailed(true);
 				// Sharp on this screen, and no bigger, so phones have less to draw.
 				now.width = Math.min(1920, Math.max(720, Math.round(root.current.clientWidth * window.devicePixelRatio)));
-				SCENES[name]().then((make) => (now.scene = make(now.width))).catch(() => setFailed(true));
+				now.loading = SCENES[name]().then((make) => (now.scene = make(now.width))).catch(() => setFailed(true));
 			}
 			const now = state.current;
 			if (!now.scene) return;
@@ -55,7 +56,13 @@ export default function MachineScene({ name, label }) {
 		},
 		[name]
 	);
-	const [paused, setPaused] = useAnimation(root, draw);
+	const [paused, setPaused] = useAnimation(root, draw, held);
+
+	useEffect(() => {
+		if (!dated || !(held || window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+		draw(0);
+		state.current.loading?.then(() => root.current && draw(0));
+	}, [dated, held, draw]);
 
 	// While paused, a number whose part is out of the picture has no place to show. Draw every part
 	// when someone tabs to a number, as happens when it is playing.
@@ -80,7 +87,10 @@ export default function MachineScene({ name, label }) {
 			<div ref={root} className="hero-motion" aria-hidden="true">
 				<canvas />
 			</div>
-			{!failed && <MotionToggle paused={paused} onChange={setPaused} label={label} />}
+			{!failed && <MotionToggle paused={paused} onChange={(next) => {
+				setPaused(next);
+				onPause?.(next);
+			}} label={label} />}
 		</>
 	);
 }

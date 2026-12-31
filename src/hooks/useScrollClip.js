@@ -1,57 +1,61 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-const VISIBLE_FRACTION = 0.6;
+const VISIBLE = 0.6; // How much of the picture must be on screen.
 
-/** Play a muted card preview while it is in the active part of the viewport. */
+/**
+ * Plays a muted clip while its card is on screen. Nothing downloads before then.
+ * Starts paused for visitors who ask for less motion or less data; they can
+ * still press play.
+ */
 export function useScrollClip(ref, clip) {
+	const [paused, setPaused] = useState(true);
+
+	useEffect(() => {
+		setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!navigator.connection?.saveData);
+	}, []);
+
 	useEffect(() => {
 		const video = ref.current;
-		if (!video || !clip || !("IntersectionObserver" in window)) return;
-		const card = video.closest(".card, .row") ?? video.parentElement;
-		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-		const listeners = new AbortController();
+		if (!video || !clip || paused) return;
+		const card = video.closest(".card, .row");
 		let visible = false;
 
-		const shouldPlay = () =>
-			visible && !document.hidden && !reducedMotion.matches && !navigator.connection?.saveData
-			&& !card.querySelector("dialog[open]");
-
-		function pause() {
+		// The full film opens in a dialog inside the card.
+		const wanted = () => visible && !document.hidden && !card.querySelector("dialog[open]");
+		const stop = () => {
 			video.pause();
 			video.classList.remove("playing");
-		}
-		function sync() {
-			if (!shouldPlay()) {
-				pause();
-				return;
-			}
-			if (video.paused) {
-				video.muted = true;
-				video.play().catch(() => {});
-			}
-		}
+		};
+		const sync = () => {
+			if (!wanted()) return stop();
+			if (!video.paused) return;
+			video.muted = true;
+			// Scrolling away before it starts is fine. Anything else means the browser won't play it.
+			video.play().catch((e) => e.name !== "AbortError" && setPaused(true));
+		};
+		const shown = () => (wanted() ? video.classList.add("playing") : stop());
 
-		video.addEventListener("playing", () => {
-			if (shouldPlay()) video.classList.add("playing");
-			else pause();
-		}, { signal: listeners.signal });
-		document.addEventListener("visibilitychange", sync, { signal: listeners.signal });
-		reducedMotion.addEventListener("change", sync, { signal: listeners.signal });
-
-		const observer = new IntersectionObserver(([entry]) => {
-			visible = entry.isIntersecting && entry.intersectionRatio >= VISIBLE_FRACTION;
-			sync();
-		}, { rootMargin: "-10% 0px", threshold: VISIBLE_FRACTION });
-		observer.observe(video);
-
+		video.addEventListener("playing", shown);
+		document.addEventListener("visibilitychange", sync);
+		const seen = new IntersectionObserver(
+			([entry]) => {
+				visible = entry.intersectionRatio >= VISIBLE;
+				sync();
+			},
+			{ rootMargin: "-10% 0px", threshold: VISIBLE }
+		);
+		seen.observe(video);
 		const dialogs = new MutationObserver(sync);
 		dialogs.observe(card, { subtree: true, attributes: true, attributeFilter: ["open"] });
 
 		return () => {
-			observer.disconnect();
+			seen.disconnect();
 			dialogs.disconnect();
-			listeners.abort();
-			pause();
+			document.removeEventListener("visibilitychange", sync);
+			video.removeEventListener("playing", shown);
+			stop();
 		};
-	}, [ref, clip]);
+	}, [ref, clip, paused]);
+
+	return [paused, setPaused];
 }

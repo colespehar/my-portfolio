@@ -36,7 +36,8 @@ function Section({ id, title, children }) {
 
 function DrawingDemo({ drawings }) {
 	const [selected, setSelected] = useState(0);
-	const { motion, image, label } = drawings[selected];
+	const [held, setHeld] = useState(false); // Paused stays paused in the next drawing.
+	const { motion, image, label, dated } = drawings[selected];
 	return (
 		<>
 			<div className="drawing-demo-choices" role="group" aria-label="Whiteboard drawing">
@@ -48,7 +49,7 @@ function DrawingDemo({ drawings }) {
 			</div>
 			<div className="plate">
 				<img {...image} loading="lazy" decoding="async" />
-				<MachineScene key={motion} name={motion} label={label.toLowerCase() + " drawing"} />
+				<MachineScene key={motion} name={motion} label={`the ${label} drawing`} held={held} onPause={setHeld} dated={dated} />
 			</div>
 		</>
 	);

@@ -324,7 +324,7 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 				[penX - 18, penY - 90],
 				[801, 26],
 				[931, 126],
-				[DOCK[0], DOCK[1] + 65], // Low enough to clear the carriage on phones.
+				[DOCK[0], DOCK[1] + 90], // Below the cap, so it stays in view on phones.
 			].map(([x, y]) => scene.percent([a * x + d * y + x0, b * x + e * y + y0]));
 		},
 	};

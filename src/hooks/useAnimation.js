@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 /**
  * Calls `frame(seconds)` on every screen refresh while `ref` is on screen and
  * not paused. `seconds` counts only the time spent playing. Starts paused for
- * visitors who ask for reduced motion; they can still press play.
+ * visitors who ask for reduced motion, or when `held`; they can still press play.
  */
-export function useAnimation(ref, frame) {
+export function useAnimation(ref, frame, held = false) {
 	const [paused, setPaused] = useState(true);
 
 	useEffect(() => {
-		setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-	}, []);
+		setPaused(held || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+	}, [held]);
 
 	useEffect(() => {
 		if (paused) return;

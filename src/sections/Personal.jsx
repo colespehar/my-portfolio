@@ -13,7 +13,7 @@ function Row({ id, title, kind, status, stack, text, image, film, demo, code, pa
 	const url = page && `/projects/${id}/`;
 	return (
 		<article className="row" id={`personal-${id}`}>
-			<Picture {...image} />
+			<Picture title={title} {...image} />
 			<div>
 				<h4>{url ? <a href={url}>{title}</a> : title}</h4>
 				{status && <Status kind={kind} status={status} />}

@@ -55,6 +55,16 @@ export default function Screens({ list }) {
 		}, [])
 	);
 
+	// The calendar's still has no date on it, so without motion draw today's once.
+	useEffect(() => {
+		if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		import("../machines/screens.js").then((m) => {
+			const canvas = root.current?.querySelector("[data-screen=calendar]");
+			const context = canvas?.getContext("2d");
+			if (context) m.drawTile(context, "calendar", 0);
+		}, () => {});
+	}, []);
+
 	useEffect(() => {
 		if (failed) setPaused(true);
 	}, [failed, setPaused]);

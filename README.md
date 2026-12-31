@@ -64,8 +64,8 @@ The main pictures of the arcade and the plotter are drawn by the code in
 `plotter-front*` and `plotter-calendar*` are stills of its first frame, so retake
 them after changing it. The detail pictures are renders of the CAD models.
 `screens.js`, `toronto.js`, `games.js` and `information.js` there draw the arcade's
-screens, and `screen-*.png` are their stills. The calendar stills show the month
-they were taken in; the animations use today's date in Toronto.
+screens, and `screen-*.png` are their stills. The two calendar stills have no
+date on them, so they don't go stale; the pages draw today's over them.
 
 `src/assets/clips/` holds the short silent clips that play while a card is on screen.
 The dashboard and cocktail ones are cut from the films in `public/media/`; the

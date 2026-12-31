@@ -84,7 +84,7 @@ export const ARCADE = {
 		],
 		screens: {
 			title: "What It Shows",
-			text: "Six screen previews. The calendar uses the current date in Toronto. The hockey scoreboard and overhead flight display use sample data.",
+			text: "Designs for six of its screens, drawn for this page rather than captured from its software. The calendar uses today’s date in Toronto. The hockey scores and the flights are examples, and live data isn’t connected yet.",
 			list: [
 				screen("toronto-skyline", "Toronto Skyline"),
 				screen("montreal-canadiens", "Montréal Canadiens"),
@@ -138,21 +138,21 @@ export const PLOTTER = {
 				{ x: 9.7, y: 34, label: "Pen Carriage", text: "A third motor runs the marker carriage up and down the beam." },
 				{ x: 76.6, y: 19.8, label: "Printed Clips", text: "Eight of them hook over the edge of the board, so the rails line up with it." },
 				{ x: 85.9, y: 33.8, label: "Controller", text: "Runs the motors, in a printed case at the right-hand side." },
-				{ x: 10, y: 54.2, label: "Marker Dock", text: "The cap in the left bay is designed to seal the marker tip between drawings." },
+				{ x: 9.9, y: 57.4, label: "Marker Dock", text: "The cap in the left bay is designed to seal the marker tip between drawings." },
 			]
 		),
 		standing: "Everything is modelled except how it fixes to the wall, and nothing is built yet. Next is measuring the real whiteboard, then printing two small samples to check that the clips and the controller case fit.",
 		demo: {
 			title: "Watch It Draw",
-			text: "Choose a drawing to see the marker leave its dock, draw in blue ink, and return. The calendar uses the current Toronto month, checks off past dates, and circles today.",
+			text: "An animation of the planned motion. The marker leaves its dock, draws, and goes back. The calendar is this month’s, with past days checked off and today circled.",
 			drawings: [
 				{
-					label: "Toronto skyline", motion: "skyline",
-					image: hero(plotterFrontMd, plotterFront, "The plotter whiteboard showing the CN Tower, downtown Toronto and the waterfront in blue ink", undefined, 1080),
+					label: "Toronto Skyline", motion: "skyline",
+					image: hero(plotterFrontMd, plotterFront, "Drawing of the plotter from the front, with the CN Tower, downtown Toronto and the waterfront on its whiteboard", undefined, 1080),
 				},
 				{
-					label: "Monthly calendar", motion: "calendar",
-					image: hero(plotterCalendarMd, plotterCalendar, "The plotter whiteboard showing a month grid with past dates checked and today circled", undefined, 1080),
+					label: "Monthly Calendar", motion: "calendar", dated: true,
+					image: hero(plotterCalendarMd, plotterCalendar, "Drawing of the plotter from the front, with a month grid on its whiteboard", undefined, 1080),
 				},
 			],
 		},
