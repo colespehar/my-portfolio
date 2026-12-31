@@ -36,6 +36,7 @@ but never expose a real secret this way.
 src/
   components/   Layout, Header, Hero, drawings, pictures, film dialog
   pages/        ProjectPage.jsx, the layout of a project's own page
+  machines/     the arcade and the plotter, drawn live on a canvas
   sections/     Work, Experience, Personal, About, Contact
   data/         projects.js (all projects), hardware.js (the hardware ones), profile.js (jobs and skills)
   hooks/        useScrollFrame.js
@@ -56,8 +57,12 @@ content is in `src/data/hardware.js`. It needs a 1200 × 630 share picture at
 adds the page to `sitemap.xml`. Projects with `status: "design"` are listed under
 "On the Drawing Board"; take the status away once the project is built.
 
-The hardware pictures are renders of the CAD models. The arcade screens are
-frames from the wall frame's own firmware, run on a computer. A `moving-*.png` is a
+The main pictures of the arcade and the plotter are drawn by the code in
+`src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`
+and `plotter-front*` are stills of its first frame, so retake them after changing
+it. The detail pictures are renders of the CAD models. The arcade screens are
+frames from the wall frame's own firmware, run on a computer, except Toronto and
+the Canadiens, which `src/machines/live.js` draws. A `moving-*.png` is a
 recording at 10 frames a second, 10 frames to a row; most have 80 frames.
 
 `src/assets/clips/` holds the short silent clips that play when a card is hovered.
