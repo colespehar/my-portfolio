@@ -57,5 +57,10 @@ export function useScrollClip(ref, clip) {
 		};
 	}, [ref, clip, paused]);
 
-	return [paused, setPaused];
+	const change = (next) => {
+		// iPhones saving power only play a video from inside the tap.
+		if (!next) ref.current.play().catch(() => {});
+		setPaused(next);
+	};
+	return [paused, change];
 }
