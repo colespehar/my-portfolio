@@ -202,6 +202,7 @@ function drawScene(g, W, H, t, variant, clock) {
 		let y = I(Y * (0.13 + 0.47 * hash(i, 67))),
 			x = I(((W * hash(i, 23) + t * 0.22) % (W * 1.5)) - W * 0.25),
 			w = I(W * (0.09 + 0.24 * hash(i, 12)));
+		if (y > A - 11 && y < A - 2) continue; // Behind the clock, a cloud hides it.
 		let c = night ? "#423b763b" : day ? "#fffcefb0" : east ? "#ffc2a8ac" : "#ff997d99";
 		box(x, y, w, 1, c);
 		box(x + w * 0.27, y - 1, w * 0.42, big ? 2 : 1, c);
@@ -325,7 +326,7 @@ function drawClock(g, W, H, { sky }) {
 	const { tx, tip } = PLANS[W + "x" + H];
 	const time = ["22:00", "06:15", "12:30", "19:45"][sky - 1];
 	let clockX = clamp(tx - 9, 1, W - 20);
-	g.fillStyle = sky === 3 ? "#102d53" : "#fff5df";
+	g.fillStyle = "#fff5df";
 	for (const char of time) {
 		const rows = glyph(char);
 		for (let row = 0; row < 5; row++) {

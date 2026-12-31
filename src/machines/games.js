@@ -1,140 +1,122 @@
+import { randomFrom } from "./brush.js";
 import { clamp, mod } from "./pixels.js";
 
-// Seconds a step takes in each game.
-const STEPS = { snake: 0.095, "brick-breaker": 0.065, "light-cycles": 0.08 };
+// The games play themselves. Each is worked out once, from a seed, so it goes
+// the same way every time. Changing a seed or a rule changes the stills too.
+
+const RED = "#ff3147";
+const BLUE = "#479eff";
+const GOLD = "#ffbd4a";
+const WHITE = "#fff5df";
+const MINT = "#68ffd6";
+const VIOLET = "#d691ff";
+const BLACK = "#030609";
+const GRID = "#0f1d27";
+
+const LENGTH = 8; // Seconds before a game starts over.
 const DIRECTIONS = [
 	[1, 0],
 	[0, 1],
 	[-1, 0],
 	[0, -1],
 ];
-const COLORS = {
-	red: "#ff3147",
-	blue: "#479eff",
-	gold: "#ffbd4a",
-	white: "#fff5df",
-	mint: "#68ffd6",
+
+const same = ([x, y], [x2, y2]) => x === x2 && y === y2;
+
+/** The next square, coming back in on the other side at an edge. */
+const move = ([x, y], direction, width, height) => {
+	const [dx, dy] = DIRECTIONS[direction];
+	return [mod(x + dx, width), mod(y + dy, height)];
 };
-/** Plays a game by itself for eight seconds and keeps every step. The seed makes it the same each time. */
-function play(id, seed) {
-	function random() {
-		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-		return seed / 2 ** 32;
-	}
-	function initial() {
-		return {
-			snake: [
-				[6, 8],
-				[5, 8],
-				[4, 8],
-			],
-			food: [12, 22],
-			direction: 0,
-			bricks: Array(40).fill(true),
-			ball: [16, 19, 1, -1],
-			paddle: 16,
-			riders: [
-				[6, 12, 0],
-				[25, 21, 2],
-			],
-			trails: [],
-			occupied: new Set(),
-		};
-	}
-	let state = initial();
-	const move = ([x, y], direction, width, height) => {
-		const [dx, dy] = DIRECTIONS[direction];
-		return [mod(x + dx, width), mod(y + dy, height)];
-	};
-	function updateSnake() {
-		const head = state.snake[0],
-			occupied = new Set(state.snake.map(String));
-		const queue = [[head, -1]];
+
+/** Takes the shortest way to the food, on a field 16 x 32. */
+function playSnake(random, steps) {
+	let snake = Array.from({ length: 18 }, (_, i) => (i < 11 ? [12 - i, 9] : [2, i - 1]));
+	let food = [12, 22];
+	let growing = 0;
+	return Array.from({ length: steps }, () => {
+		const frame = { snake, food };
+		const seen = new Set(snake.map(String));
+		const queue = [[snake[0], -1]];
+		let direction = 0;
 		for (const [point, first] of queue) {
-			if (String(point) === String(state.food)) {
-				state.direction = first;
+			if (same(point, food)) {
+				direction = first;
 				break;
 			}
-			for (let direction = 0; direction < 4; direction++) {
-				const next = move(point, direction, 16, 32),
-					key = String(next);
-				if (occupied.has(key)) continue;
-				occupied.add(key);
-				state.direction = first < 0 ? direction : first;
-				queue.push([next, state.direction]);
+			for (let d = 0; d < 4; d++) {
+				const next = move(point, d, 16, 32);
+				if (seen.has(String(next))) continue;
+				seen.add(String(next));
+				direction = first < 0 ? d : first;
+				queue.push([next, direction]);
 			}
 		}
-		const next = move(head, state.direction, 16, 32);
-		if (state.snake.some((p) => String(p) === String(next))) {
-			state = initial();
-			return;
+		const head = move(snake[0], direction, 16, 32);
+		if (same(head, food)) {
+			growing += 4;
+			do food = [Math.floor(random() * 16), Math.floor(random() * 32)];
+			while (same(head, food) || snake.some((part) => same(part, food)));
 		}
-		state.snake.unshift(next);
-		if (String(next) !== String(state.food)) {
-			state.snake.pop();
-			return;
-		}
-		if (state.snake.length >= 512) {
-			state = initial();
-			return;
-		}
-		do {
-			state.food = [Math.floor(random() * 16), Math.floor(random() * 32)];
-		} while (state.snake.some((p) => String(p) === String(state.food)));
-	}
-	function updateBreaker() {
-		let [x, y, dx, dy] = state.ball;
-		const follow = (position, target) => clamp(position + clamp(target - position, -2, 2), 3, 28);
-		state.paddle = follow(state.paddle, x + random() * 4 - 2);
-		random(); // Keeps the rally the one it was designed with.
+		snake = [head, ...(growing ? snake : snake.slice(0, -1))];
+		growing = Math.max(0, growing - 1);
+		return frame;
+	});
+}
+
+const ROWS = [RED, BLUE, GOLD, MINT, VIOLET, RED, BLUE, GOLD, MINT, VIOLET];
+const PADDLE = 60;
+
+/** The paddle follows the ball, on a field 32 x 64. */
+function playBreaker(random, steps) {
+	const gone = [50, 57, 58, 61, 65, 66, 67, 69, 70, 72, 73, 74, 75, 77, 78, 79]; // Partway through a game.
+	let bricks = Array.from({ length: ROWS.length * 8 }, (_, n) => !gone.includes(n));
+	let [x, y, dx, dy] = [10, 48, 1, -1];
+	let paddle = 10;
+	return Array.from({ length: steps }, () => {
+		const frame = { bricks, paddle, ball: [x, y] };
+		const wanted = x + random() * 4 - 2;
+		paddle = clamp(paddle + clamp(wanted - paddle, -2, 2), 3, 28);
 		x += dx;
 		y += dy;
 		if (x <= 0 || x >= 31) dx *= -1;
 		if (y <= 0) dy = 1;
-		if (y === 28 && Math.abs(x - state.paddle) < 4) dy = -1;
-		if (y < 0 || y > 31) {
-			state.ball = [16, 18, random() < 0.5 ? -1 : 1, -1];
-			return;
-		}
-		const brick = Math.floor((y - 2) / 3) * 8 + Math.floor(x / 4);
-		if (state.bricks[brick]) {
-			state.bricks[brick] = false;
+		if (y === PADDLE - 1) dy = -1;
+		const brick = Math.floor((y - 3) / 3) * 8 + Math.floor(x / 4);
+		if (bricks[brick]) {
+			bricks = bricks.map((left, n) => left && n !== brick);
 			dy *= -1;
-			if (!state.bricks.some(Boolean)) state.bricks.fill(true);
 		}
-		state.ball = [x, y, dx, dy];
-	}
-	function updateCycles() {
-		for (const [side, rider] of state.riders.entries()) {
-			let direction = rider[2];
-			const step = (d) => move(rider, d, 32, 32);
-			const options = [direction, mod(direction + 1, 4), mod(direction - 1, 4)].filter(
-				(d) => !state.occupied.has(String(step(d))),
-			);
-			direction = (random() < 0.2 ? options[Math.floor(random() * options.length)] : options[0]) ?? direction;
-			const next = step(direction),
-				key = String(next);
-			if (state.occupied.has(key)) {
-				state = initial();
-				return;
-			}
-			state.occupied.add(key);
-			state.trails.push([...next, side]);
-			state.riders[side] = [...next, direction];
-		}
-	}
-	const update = { snake: updateSnake, "brick-breaker": updateBreaker, "light-cycles": updateCycles }[id];
-	const snapshots = [];
-	for (let step = 0; step <= Math.ceil(8 / STEPS[id]); step++) {
-		if (id === "snake") snapshots.push({ snake: state.snake.slice(), food: state.food });
-		else if (id === "brick-breaker")
-			snapshots.push({ bricks: state.bricks.slice(), paddle: state.paddle, ball: state.ball });
-		else snapshots.push({ trails: state.trails.slice() });
-		update();
-	}
-	return snapshots;
+		return frame;
+	});
 }
-const DEMOS = Object.fromEntries(Object.keys(STEPS).map((id, index) => [id, play(id, 2026 + index)]));
+
+/** Two riders who can't cross a trail, on a field 32 x 64. The game stops at a crash. */
+function playCycles(random, steps) {
+	const riders = [
+		{ at: [6, 14], direction: 0 },
+		{ at: [25, 49], direction: 2 },
+	];
+	const taken = new Set();
+	let trails = [];
+	let crashed = false;
+	const free = (at, d) => !taken.has(String(move(at, d, 32, 64)));
+	return Array.from({ length: steps }, () => {
+		const frame = { trails };
+		riders.forEach((rider, side) => {
+			if (crashed) return;
+			const ways = [0, 1, 3].map((turn) => mod(rider.direction + turn, 4)).filter((d) => free(rider.at, d));
+			crashed = !ways.length;
+			if (crashed) return;
+			rider.direction = random() < 0.12 ? ways[Math.floor(random() * ways.length)] : ways[0];
+			rider.at = move(rider.at, rider.direction, 32, 64);
+			taken.add(String(rider.at));
+			trails = [...trails, [...rider.at, side]];
+		});
+		return frame;
+	});
+}
+
 const SHAPES = [
 	[
 		[0, 0],
@@ -187,11 +169,16 @@ function playBlocks() {
 	source[17].splice(1, 5, 2, 2, 0, 1, 1);
 	source[18].splice(1, 5, 2, 2, 1, 1, 1);
 	source[19].splice(0, 6, 2, 2, 2, 1, 1, 1);
+	// Partway through a game, so there's a stack underneath with a gap in each row.
+	for (const row of ["2211102211", "1122011122", "1022211221", "2211122101", "1102211122"]) {
+		source.shift();
+		source.push([...row].map(Number));
+	}
 	let board = source,
 		shape = SHAPES.at(-1),
 		x = 3,
 		y = 0;
-	let seed = 2026;
+	const random = randomFrom(2026);
 	function rotate(piece) {
 		const turned = piece.map(([i, j]) => [-j, i]),
 			left = Math.min(...turned.map(([i]) => i));
@@ -200,8 +187,7 @@ function playBlocks() {
 	const fits = (piece, px, py) =>
 		piece.every(([i, j]) => px + i >= 0 && px + i < 10 && py + j < 20 && !board[py + j][px + i]);
 	function nextPiece() {
-		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-		let piece = SHAPES[Math.floor((seed / 2 ** 32) * SHAPES.length)],
+		let piece = SHAPES[Math.floor(random() * SHAPES.length)],
 			lowest = Infinity;
 		for (let rotation = 0; rotation < 4; rotation++, piece = rotate(piece)) {
 			for (let column = 0; column < 10; column++) {
@@ -243,61 +229,65 @@ function playBlocks() {
 	}
 	return frames;
 }
-const BLOCKS = playBlocks();
+
+// Seconds a step takes, and every step of the game.
+const game = (step, play, seed) => ({ step, frames: play(randomFrom(seed), Math.ceil(LENGTH / step)) });
+const GAMES = {
+	"falling-blocks": { step: 0.09, frames: playBlocks() },
+	snake: game(0.08, playSnake, 24),
+	"brick-breaker": game(0.025, playBreaker, 2027),
+	"light-cycles": game(0.05, playCycles, 2360),
+};
+
 /** Draws a game `t` seconds in, sized to the screen. */
 export function drawGame(g, id, t) {
-	if (id === "falling-blocks") return drawBlocks(g, t);
-	const { width, height } = g.canvas,
-		step = STEPS[id],
-		frames = DEMOS[id];
-	const state = frames[Math.floor(t / step) % frames.length];
-	const { red, blue, gold, white, mint } = COLORS;
-	function pixel(x, y, w, h, color) {
+	const { width, height } = g.canvas;
+	const { step, frames } = GAMES[id];
+	const frame = frames[Math.floor(t / step) % frames.length];
+	g.fillStyle = BLACK;
+	g.fillRect(0, 0, width, height);
+	if (id === "falling-blocks") return drawBlocks(g, frame);
+
+	const unit = width / (id === "snake" ? 16 : 32);
+	const cell = (x, y, color, w = 1, h = 1) => {
 		g.fillStyle = color;
-		g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-	}
-	pixel(0, 0, width, height, "#030609");
-	if (id === "snake") {
-		const unit = Math.min(width / 16, height / 32),
-			left = (width - 16 * unit) / 2;
-		const draw = (x, y, color) => pixel(left + x * unit, y * unit, unit, unit, color);
-		state.snake.forEach(([x, y], index) => draw(x, y, index ? mint : white));
-		draw(...state.food, red);
+		g.fillRect(Math.round(x * unit), Math.round(y * unit), w * unit, h * unit);
+	};
+	if (id === "brick-breaker") {
+		frame.bricks.forEach(
+			(left, n) => left && cell((n % 8) * 4, 3 + Math.floor(n / 8) * 3, ROWS[Math.floor(n / 8)], 3, 2),
+		);
+		cell(frame.paddle - 3, PADDLE, MINT, 7);
+		cell(...frame.ball, WHITE);
 		return;
 	}
-	const unit = Math.min(width, height) / 32,
-		left = (width - 32 * unit) / 2,
-		top = (height - 32 * unit) / 2;
-	const cell = (x, y, color, w = 1, h = 1) => pixel(left + x * unit, top + y * unit, w * unit, h * unit, color);
-	if (id === "brick-breaker") {
-		const palette = [red, blue, gold, mint, "#d691ff"];
-		state.bricks.forEach((shown, index) => {
-			if (shown) cell((index % 8) * 4, 2 + Math.floor(index / 8) * 3, palette[Math.floor(index / 8)], 3, 2);
-		});
-		cell(state.paddle - 3, 29, mint, 7);
-		cell(state.ball[0], state.ball[1], white);
+	g.fillStyle = GRID;
+	for (let x = width / 8; x < width; x += width / 8) g.fillRect(x, 0, 1, height);
+	for (let y = width / 8; y < height; y += width / 8) g.fillRect(0, y, width, 1);
+	if (id === "snake") {
+		frame.snake.forEach((at, n) => cell(...at, n ? MINT : WHITE));
+		cell(...frame.food, RED);
 	} else {
-		for (const [x, y, side] of state.trails) cell(x, y, side ? red : mint);
+		for (const [x, y, side] of frame.trails) cell(x, y, side ? GOLD : BLUE);
+		for (const [x, y] of frame.trails.slice(-2)) cell(x, y, WHITE);
 	}
 }
-function drawBlocks(g, t) {
+
+function drawBlocks(g, frame) {
 	const { width, height } = g.canvas,
 		size = Math.floor(Math.min(width / 10, height / 20));
 	const left = Math.floor((width - 10 * size) / 2),
 		top = Math.floor((height - 20 * size) / 2);
-	g.fillStyle = "#030609";
-	g.fillRect(0, 0, width, height);
 	g.fillStyle = "#23180f";
 	g.fillRect(left, top, size * 10, size * 20);
-	const f = BLOCKS[Math.floor(t / 0.09) % BLOCKS.length];
 	function block(x, y, color) {
 		g.fillStyle = color;
 		g.fillRect(left + x * size, top + y * size, size - 1, size - 1);
 	}
-	f.board.forEach((row, y) =>
+	frame.board.forEach((row, y) =>
 		row.forEach((cell, x) => {
-			if (cell) block(x, y, cell === 1 ? "#ffbd4a" : "#fff5df");
+			if (cell) block(x, y, cell === 1 ? GOLD : WHITE);
 		}),
 	);
-	for (const [x, y] of f.shape) block(x + f.x, y + f.y, "#ffbd4a");
+	for (const [x, y] of frame.shape) block(x + frame.x, y + frame.y, GOLD);
 }

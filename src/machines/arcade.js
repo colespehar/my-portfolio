@@ -362,7 +362,7 @@ export function makeArcade(width) {
 			}
 			const time = (seconds * SPEED) % TOTAL;
 			const { shot, into, before, after } = shotAt(time);
-			if (whole) return together((shot.from ?? 0) + into, shot.from === undefined ? NIGHT : shot.sky);
+			if (whole) return together((seconds * SPEED) % LOOP);
 
 			const now = () => play(shot, into);
 			const left = shot.length - into;
