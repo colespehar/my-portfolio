@@ -60,10 +60,8 @@ adds the page to `sitemap.xml`. Projects with `status: "design"` are listed unde
 The main pictures of the arcade and the plotter are drawn by the code in
 `src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`
 and `plotter-front*` are stills of its first frame, so retake them after changing
-it. The detail pictures are renders of the CAD models. The arcade screens are
-frames from the wall frame's own firmware, run on a computer, except Toronto and
-the Canadiens, which `src/machines/live.js` draws. A `moving-*.png` is a
-recording at 10 frames a second, 10 frames to a row; most have 80 frames.
+it. The detail pictures are renders of the CAD models. `screens.js`, `toronto.js`
+and `games.js` there draw the arcade's screens, and `screen-*.png` are their stills.
 
 `src/assets/clips/` holds the short silent clips that play when a card is hovered.
 The dashboard and cocktail ones are cut from the films in `public/media/`; the

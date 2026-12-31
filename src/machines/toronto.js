@@ -1,4 +1,5 @@
-import { clamp, glyph } from "./pixels.js";
+import { makeCanvas } from "./brush.js";
+import { clamp, glyph, smooth } from "./pixels.js";
 
 // Where everything sits, for each screen size.
 const PLANS = {
@@ -111,7 +112,7 @@ export const SCENES = [
 	{ label: "Habs night", sky: 1, event: "Habs night" },
 ];
 /** The city from the lake. `t` is in seconds. */
-export function drawToronto(g, W, H, t, variant) {
+function drawScene(g, W, H, t, variant, clock) {
 	const { sky: a, weather: we = "", event: ev = "" } = variant;
 	const M = Math,
 		I = Math.floor,
@@ -201,6 +202,7 @@ export function drawToronto(g, W, H, t, variant) {
 		let y = I(Y * (0.13 + 0.47 * hash(i, 67))),
 			x = I(((W * hash(i, 23) + t * 0.22) % (W * 1.5)) - W * 0.25),
 			w = I(W * (0.09 + 0.24 * hash(i, 12)));
+		if (y > A - 11 && y < A - 2) continue; // Behind the clock, a cloud hides it.
 		let c = night ? "#423b763b" : day ? "#fffcefb0" : east ? "#ffc2a8ac" : "#ff997d99";
 		box(x, y, w, 1, c);
 		box(x + w * 0.27, y - 1, w * 0.42, big ? 2 : 1, c);
@@ -318,15 +320,44 @@ export function drawToronto(g, W, H, t, variant) {
 				snow ? white : "#91b5fd",
 			);
 	if ((ev === "Canada Day" && night) || ev === "New Year") fireworks();
-	const time = ["22:00", "06:15", "12:30", "19:45"][a - 1];
-	let clockX = clamp(X - 9, 1, W - 20);
+	if (clock) drawClock(g, W, H, variant);
+}
+function drawClock(g, W, H, { sky }) {
+	const { tx, tip } = PLANS[W + "x" + H];
+	const time = ["22:00", "06:15", "12:30", "19:45"][sky - 1];
+	let clockX = clamp(tx - 9, 1, W - 20);
+	g.fillStyle = "#fff5df";
 	for (const char of time) {
 		const rows = glyph(char);
 		for (let row = 0; row < 5; row++) {
 			for (let col = 0; col < 3; col++) {
-				if (Number(rows[row]) & (4 >> col)) dot(clockX + col, A - 8 + row, day ? "#102d53" : white);
+				if (Number(rows[row]) & (4 >> col)) g.fillRect(clockX + col, tip - 8 + row, 1, 1);
 			}
 		}
 		clockX += 4;
 	}
+}
+
+/** The scene `time` seconds into a slideshow, and the next while they cross-fade. */
+export function sceneAt(time, scenes, each, fade, loop = true) {
+	const n = Math.floor(time / each);
+	const next = loop || n + 1 < scenes.length ? scenes[(n + 1) % scenes.length] : null;
+	return { scene: scenes[n % scenes.length], next, amount: next ? smooth(((time % each) - each + fade) / fade) : 0 };
+}
+
+const overlays = new Map();
+/** Draws what `sceneAt` gives, with one clock however far the fade is. */
+export function drawToronto(g, t, { scene, next, amount }) {
+	const { width, height } = g.canvas;
+	drawScene(g, width, height, t, scene, !amount);
+	if (!amount) return;
+	if (!overlays.has(width)) {
+		overlays.set(width, makeCanvas(width, height).getContext("2d", { willReadFrequently: true }));
+	}
+	const over = overlays.get(width);
+	drawScene(over, width, height, t, next, false);
+	g.globalAlpha = amount;
+	g.drawImage(over.canvas, 0, 0);
+	g.globalAlpha = 1;
+	drawClock(g, width, height, amount > 0.5 ? next : scene);
 }

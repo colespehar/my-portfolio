@@ -361,6 +361,7 @@ html:has(dialog[open]) { overflow: hidden; }
   position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px;
   border: 2px solid var(--accent); border-radius: 50%; background: var(--bg); font-weight: 600; text-decoration: none;
 }
+.plate a.away:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .plate a:hover { background: var(--accent); color: var(--bg); }
 .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; margin-top: 28px; padding: 0; list-style: none; counter-reset: part; }
 .callouts li { counter-increment: part; padding-left: 34px; position: relative; scroll-margin-top: 60vh; color: var(--muted); }
@@ -377,7 +378,7 @@ figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; }
 .detail img { height: auto; border-radius: 14px; }
 .detail h3 { font-size: 24px; }
 .detail p { max-width: 34em; margin-top: 12px; color: var(--muted); }
-/* Game screens: tiny pictures, one pixel for each block the firmware draws. */
+/* Game screens: tiny pictures, one pixel for each light. */
 /* The moving version of a page's main picture lies over the still one. */
 .hero-motion { position: absolute; inset: 0; overflow: hidden; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity .6s; }
 .hero-motion.ready { opacity: 1; }

@@ -1,5 +1,5 @@
 import { brush, fit, TAU, view } from "./brush.js";
-import { clamp } from "./pixels.js";
+import { clamp, mix, smooth } from "./pixels.js";
 
 const SPEED = 1.25;
 const DOCK = [76, 280]; // Where the pen rests.
@@ -7,12 +7,6 @@ const PAUSE = 0.35;
 const SHOWN = 2.8; // How long the finished drawing stays, with its fade.
 // Each loop opens on the finished drawing, to match the still picture under it.
 const OPENING = 1.8;
-
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => {
-	t = clamp(t);
-	return t * t * (3 - 2 * t);
-};
 
 /** Points every couple of units along an SVG path. */
 function stroke(d, ox = 0, oy = 0, scale = 1) {
@@ -308,7 +302,6 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 
 	return {
 		height: framing.height,
-		ready: () => true,
 		draw(context, seconds) {
 			if (c !== context) {
 				c = context;

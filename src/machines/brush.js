@@ -5,7 +5,7 @@ const makeCanvas = (width, height) => Object.assign(document.createElement("canv
 export { makeCanvas };
 
 /** Random numbers that come out the same on every visit. */
-function randomFrom(seed) {
+export function randomFrom(seed) {
 	return () => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		return seed / 4294967296;
