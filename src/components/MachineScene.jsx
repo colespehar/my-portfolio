@@ -1,0 +1,62 @@
+import React, { useCallback, useRef } from "react";
+import MotionToggle from "./MotionToggle.jsx";
+import { useAnimation } from "../hooks/useAnimation.js";
+
+const FRAME = 1 / 31; // Seconds. A touch under two screen refreshes.
+
+const SCENES = {
+	arcade: () => import("../machines/arcade.js").then((m) => m.makeArcade),
+	writing: () => import("../machines/plotter.js").then((m) => m.makeWriting),
+	skyline: () => import("../machines/plotter.js").then((m) => m.makeSkyline),
+};
+
+/**
+ * One of the machines at work, drawn over the still picture before it in a
+ * `.plate`. The still stays if the drawing can't load. Numbers in the plate
+ * ride along with the parts they mark.
+ */
+export default function MachineScene({ name, label }) {
+	const root = useRef(null);
+	const state = useRef(null);
+
+	const [paused, setPaused] = useAnimation(
+		root,
+		useCallback(
+			(seconds) => {
+				if (!state.current) {
+					const now = (state.current = {});
+					// Browsers from before 2023 can lack this; they keep the still.
+					if (!CanvasRenderingContext2D.prototype.roundRect) return;
+					// Sharp on this screen, and no bigger, so phones have less to draw.
+					now.width = Math.min(1920, Math.max(720, Math.round(root.current.clientWidth * window.devicePixelRatio)));
+					SCENES[name]().then((make) => (now.scene = make(now.width)), () => {});
+				}
+				const now = state.current;
+				if (!now.scene?.ready()) return;
+				if (!now.context) {
+					const canvas = root.current.firstElementChild;
+					[canvas.width, canvas.height] = [now.width, now.scene.height];
+					now.context = canvas.getContext("2d", { alpha: false });
+					now.start = seconds;
+				} else if (seconds - now.last < FRAME) return;
+				now.last = seconds;
+				const spots = now.scene.draw(now.context, seconds - now.start);
+				root.current.parentElement.querySelectorAll("a").forEach((mark, i) => {
+					mark.style.left = `${spots[i][0]}%`;
+					mark.style.top = `${spots[i][1]}%`;
+				});
+				root.current.classList.add("ready");
+			},
+			[name]
+		)
+	);
+
+	return (
+		<>
+			<div ref={root} className="hero-motion" aria-hidden="true">
+				<canvas />
+			</div>
+			<MotionToggle paused={paused} onChange={setPaused} label={label} />
+		</>
+	);
+}

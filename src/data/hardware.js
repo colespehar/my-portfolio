@@ -10,6 +10,8 @@ import arcadeBackSm from "../assets/projects/arcade-back-720.webp";
 import plotterHero from "../assets/projects/plotter-hero.webp";
 import plotterHeroMd from "../assets/projects/plotter-hero-960.webp";
 import plotterHeroSm from "../assets/projects/plotter-hero-480.webp";
+import plotterFront from "../assets/projects/plotter-front.webp";
+import plotterFrontMd from "../assets/projects/plotter-front-960.webp";
 import plotterPen from "../assets/projects/plotter-pen.webp";
 import plotterPenSm from "../assets/projects/plotter-pen-720.webp";
 import plotterClip from "../assets/projects/plotter-clip.webp";
@@ -17,7 +19,7 @@ import plotterClipSm from "../assets/projects/plotter-clip-720.webp";
 import blocks from "../assets/projects/screen-blocks.png";
 import snake from "../assets/projects/screen-snake.png";
 import life from "../assets/projects/screen-life.png";
-import bricks from "../assets/projects/screen-bricks.png";
+import canadiens from "../assets/projects/screen-canadiens.png";
 import cross from "../assets/projects/screen-cross.png";
 import maze from "../assets/projects/screen-maze.png";
 import sand from "../assets/projects/screen-sand.png";
@@ -32,7 +34,7 @@ import clock from "../assets/projects/screen-clock.png";
 import pong from "../assets/projects/screen-pong.png";
 import shooter from "../assets/projects/screen-shooter.png";
 import pictures from "../assets/projects/screen-pictures.png";
-// Recordings of the same screens.
+// Recordings of the same screens. Toronto and the Canadiens are drawn live.
 import hockeyMoving from "../assets/projects/moving-hockey.png";
 import teamMoving from "../assets/projects/moving-team.png";
 import clockMoving from "../assets/projects/moving-clock.png";
@@ -40,13 +42,11 @@ import picturesMoving from "../assets/projects/moving-pictures.png";
 import blocksMoving from "../assets/projects/moving-blocks.png";
 import snakeMoving from "../assets/projects/moving-snake.png";
 import lifeMoving from "../assets/projects/moving-life.png";
-import bricksMoving from "../assets/projects/moving-bricks.png";
 import pongMoving from "../assets/projects/moving-pong.png";
 import crossMoving from "../assets/projects/moving-cross.png";
 import mazeMoving from "../assets/projects/moving-maze.png";
 import sandMoving from "../assets/projects/moving-sand.png";
 import lavaMoving from "../assets/projects/moving-lava.png";
-import torontoMoving from "../assets/projects/moving-toronto.png";
 import cyclesMoving from "../assets/projects/moving-cycles.png";
 import shooterMoving from "../assets/projects/moving-shooter.png";
 import tilesMoving from "../assets/projects/moving-tiles.png";
@@ -60,12 +60,12 @@ const row = (sm, md, alt) => ({
 	height: 600,
 	alt,
 });
-const hero = (md, lg, alt, callouts) => ({
+const hero = (md, lg, alt, callouts, height = 1200) => ({
 	src: lg,
 	srcSet: `${md} 960w, ${lg} 1920w`,
 	sizes: "(max-width: 1240px) 94vw, 1184px",
 	width: 1920,
-	height: 1200,
+	height,
 	alt,
 	callouts,
 });
@@ -78,8 +78,8 @@ const detail = (sm, lg, alt) => ({
 	alt,
 });
 
-// Neither machine is built yet. The pictures are renders of the CAD models, and
-// the text says "designed to" or "will" for anything that has not been tested.
+// Neither machine is built yet. The main pictures are drawings of the designs
+// (src/machines), the details are renders of the CAD models, and the text says "designed to" or "will" for anything that has not been tested.
 export const ARCADE = {
 	id: "arcade-frame",
 	kind: "Hardware",
@@ -87,20 +87,20 @@ export const ARCADE = {
 	title: "Living Arcade Frame",
 	stack: "C++, ESP32, LED matrix, CAD",
 	text: "A wood picture frame with an LED screen inside. It plays small arcade games, draws the Toronto skyline and tells the time.",
-	image: { ...row(arcadeHeroSm, arcadeHeroMd, "Renders of the wall and desk arcade frames"), clip: arcadeHover },
+	image: { ...row(arcadeHeroSm, arcadeHeroMd, "Drawing of the wall and desk arcade frames"), clip: arcadeHover },
 	page: {
 		description: "An LED arcade in a picture frame, designed in a wall size and a desk size, with 22 games, animations and clocks. By Cole Spehar.",
-		imageAlt: "A large oak frame showing a pixel Toronto skyline, beside a small one showing a brick-breaker game",
+		imageAlt: "A large oak frame showing a pixel Toronto skyline, beside a small one showing a Canadiens score",
 		motion: "arcade",
 		hero: hero(
 			arcadeHeroMd,
 			arcadeHero,
-			"Render of a large oak frame showing a pixel Toronto skyline, beside a small frame showing a brick-breaker game",
+			"Drawing of a large oak frame showing a pixel Toronto skyline, beside a small frame showing a Montréal Canadiens score",
 			[
-				{ x: 33.5, y: 29.8, label: "Wall Screen", text: "Four LED panels stacked into one screen, 64 × 128 lights." },
-				{ x: 53.4, y: 82.4, label: "Knob and Button", text: "Turn the knob to change games or move. Press the button to play or pause." },
-				{ x: 25.2, y: 69.4, label: "Oak Frame", text: "Solid oak on the front and all four sides." },
-				{ x: 67.1, y: 42.3, label: "Desk Version", text: "One panel, 32 × 64 lights, in a 3D-printed case with a wood-look finish." },
+				{ x: 31.6, y: 49.9, label: "Wall Screen", text: "Four LED panels stacked into one screen, 64 × 128 lights." },
+				{ x: 48.3, y: 68.4, label: "Knob and Button", text: "Turn the knob to change games or move. Press the button to play or pause." },
+				{ x: 27.6, y: 68.2, label: "Oak Frame", text: "Solid oak on the front and all four sides." },
+				{ x: 64, y: 46.5, label: "Desk Version", text: "One panel, 32 × 64 lights, in a 3D-printed case with a wood-look finish." },
 			]
 		),
 		standing: "The design is at revision L.8 and nothing is built yet. The wall frame’s software runs and passes its tests on a computer, but hasn’t run on the real electronics. Next is measuring real parts and printing a small test piece to check the fit.",
@@ -112,11 +112,11 @@ export const ARCADE = {
 		],
 		screens: {
 			title: "What It Shows",
-			text: "Eighteen of the 22 modes. The wall frame’s own code drew these, running on a computer, with the games playing themselves. The hockey and team cards show whatever text you send them, so the ones here are examples. Live scores aren’t connected yet.",
+			text: "Sixteen of these were recorded from the wall frame’s own code, running on a computer, with the games playing themselves. The Toronto skyline and Montréal Canadiens screens are newer designs, drawn for this page. The hockey and team cards show whatever text you send them, so those and the Canadiens score are examples. Live scores aren’t connected yet.",
 			list: [
-				[toronto, "Toronto Skyline", torontoMoving],
+				[toronto, "Toronto Skyline", undefined, "toronto"],
 				[hockey, "Hockey Card", hockeyMoving],
-				[bricks, "Brick Breaker", bricksMoving],
+				[canadiens, "Montréal Canadiens", undefined, "canadiens"],
 				[tiles, "Number Tiles", tilesMoving],
 				[snake, "Snake", snakeMoving],
 				[blocks, "Falling Blocks", blocksMoving],
@@ -164,27 +164,28 @@ export const PLOTTER = {
 	title: "Whiteboard Plotter",
 	stack: "Python, CadQuery, 3D printing, stepper motors",
 	text: "A machine that fits around a whiteboard and draws on it with an ordinary marker.",
-	image: { ...row(plotterHeroSm, plotterHeroMd, "Render of the plotter fitted around a whiteboard"), clip: plotterHover },
+	image: { ...row(plotterHeroSm, plotterHeroMd, "Drawing of the plotter, which has written “cole can code.” on its whiteboard"), clip: plotterHover },
 	page: {
 		description: "A machine designed to fit around a 48 × 36 inch whiteboard and draw on it with an ordinary marker. By Cole Spehar.",
-		imageAlt: "A whiteboard with a motorised beam across it, carrying a marker",
-		motion: "plotter",
+		imageAlt: "A whiteboard reading “cole can code.”, with a motorised beam across it carrying a marker",
+		motion: "writing",
 		hero: hero(
 			plotterHeroMd,
 			plotterHero,
-			"Render of a whiteboard with metal rails above and below it, and a tall beam between them that carries a marker",
+			"Drawing of a whiteboard reading “cole can code.”, with metal rails above and below it and a tall beam between them that carries a marker",
 			[
-				{ x: 49.4, y: 27.1, label: "Moving Beam", text: "Two motors slide it left and right, one at the top and one at the bottom." },
-				{ x: 52.4, y: 51, label: "Pen Carriage", text: "A third motor runs it up and down the beam." },
-				{ x: 71.8, y: 13.6, label: "Printed Clips", text: "Eight of them hook over the edge of the board, so the rails line up with it." },
-				{ x: 19, y: 51, label: "Pen Dock", text: "Caps the marker between drawings so it doesn’t dry out." },
-				{ x: 83.8, y: 25, label: "Controller", text: "Runs the motors, in a printed case beyond the rails." },
+				{ x: 14.9, y: 80, label: "Moving Beam", text: "Two motors slide it left and right, one at the top and one at the bottom." },
+				{ x: 16.9, y: 45.4, label: "Pen Carriage", text: "A third motor runs it up and down the beam. Between drawings it parks in a dock that caps the marker, so it doesn’t dry out." },
+				{ x: 76.6, y: 19.8, label: "Printed Clips", text: "Eight of them hook over the edge of the board, so the rails line up with it." },
+				{ x: 85.9, y: 33.8, label: "Controller", text: "Runs the motors, in a printed case beyond the rails." },
 			]
 		),
 		standing: "Everything is modelled except how it fixes to the wall, and nothing is built yet. Next is measuring the real whiteboard, then printing two small samples to check that the clips and the controller case fit.",
 		demo: {
 			title: "Watch It Draw",
-			text: "An animation of the planned motion, made from the CAD model. The beam goes left and right, the pen goes up and down along it, and between them they move the marker across the board.",
+			text: "An animation of the planned motion. The beam goes left and right, the pen goes up and down along it, and between them they move the marker across the board.",
+			motion: "skyline",
+			image: hero(plotterFrontMd, plotterFront, "Drawing of the plotter from the front, with the Toronto skyline finished on its whiteboard", undefined, 1080),
 		},
 		specs: [
 			["Board", "48 × 36 inches"],
