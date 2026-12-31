@@ -12,6 +12,8 @@ npm run preview  # serve the built output
 npm run lint
 ```
 
+For a clean reinstall: `npx rimraf node_modules dist .vite && npm install`.
+
 ## Contact form (Formspree)
 
 The contact form posts to [Formspree](https://formspree.io). The form ID lives
@@ -80,6 +82,9 @@ Visitors therefore see the page before any JavaScript arrives. So the first
 render must not read `window` or the clock in a way that differs from the
 prerendered HTML. Do that in an effect.
 
+The build rewrites new syntax for older browsers but not new functions, such as
+`Object.hasOwn`. Avoid those in anything the home page runs.
+
 The site must be served from the domain root (`base: "/"`).
 
 ## Notes
@@ -96,7 +101,8 @@ The site must be served from the domain root (`base: "/"`).
 - The faint bikes, watches, golf clubs and balls behind the page are one repeating tile,
   `src/assets/hobby-pattern.svg`. Its `stroke-opacity` sets how strong they look.
 - The terminal's commands are in `Terminal.jsx`. `TOUR` there is what it types by itself. It stops
-  when a visitor uses it and starts again after 15 idle seconds. The four projects it lists are `SELECTED`
+  when a visitor uses it and starts again after 15 idle seconds, unless
+  the visitor ran a command. The four projects it lists are `SELECTED`
   in `src/data/projects.js`.
 - Each film in `public/media/` has a captions file (`.en.vtt`). Update it if the film changes.
 - The fonts are cut down to basic Latin letters, and Archivo to the one width and

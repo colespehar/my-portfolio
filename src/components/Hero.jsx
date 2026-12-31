@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import ErrorBoundary from "./ErrorBoundary.jsx";
 import MotionToggle from "./MotionToggle.jsx";
 import Terminal from "./Terminal.jsx";
 
@@ -32,7 +33,10 @@ export default function Hero() {
 					<MotionToggle paused={paused} onChange={setPaused} label="the headline and terminal" />
 				</div>
 			</div>
-			<Terminal paused={paused} />
+			{/* If it fails, its space stays empty and the rest of the page still works. */}
+			<ErrorBoundary fallback={<div />}>
+				<Terminal paused={paused} />
+			</ErrorBoundary>
 		</div>
 	);
 }

@@ -11,7 +11,7 @@ const SEND_TIMEOUT_MS = 15000;
 const FIELD_LABELS = { name: "Name", email: "Email", message: "Message" };
 
 export default function Contact() {
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | handoff | error
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | handoff | timeout | error
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -55,7 +55,7 @@ export default function Contact() {
       const { href, tooLong } = buildMailto(values);
       if (tooLong) {
         setErrorMsg(
-          "That message is a bit long to hand off to an email client. Please shorten it, or email me directly."
+          "It’s too long to pass to your email app. Please shorten it."
         );
         setStatus("error");
         return;
@@ -101,8 +101,7 @@ export default function Contact() {
       form.elements[Object.keys(byField)[0]]?.focus();
     } catch (err) {
       if (err?.name === "TimeoutError") {
-        setErrorMsg("The server took too long to answer. Please try again.");
-        setStatus("error");
+        setStatus("timeout");
         return;
       }
       // Network failure — the user's text is still in the form, so they can retry.
@@ -180,6 +179,13 @@ export default function Contact() {
                 <p className="notice">
                   Your email app should have opened with the message ready to send.
                   If nothing happened, <a href={`mailto:${EMAIL}`}>email me directly</a>.
+                </p>
+              )}
+              {/* It may have arrived, so don't say it failed. */}
+              {status === "timeout" && (
+                <p className="notice notice-error">
+                  The server took too long to answer, so your message may or may not have arrived.
+                  To be sure, <a href={`mailto:${EMAIL}`}>email me directly</a>.
                 </p>
               )}
               {status === "error" && (
