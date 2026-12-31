@@ -1,3 +1,4 @@
+import { TAU } from "./brush.js";
 import {
 	title,
 	blue,
@@ -22,7 +23,6 @@ import {
 	muted,
 	outline,
 	rose,
-	TAU,
 	text,
 	tile,
 	trace,
@@ -381,14 +381,23 @@ function life(t) {
 }
 const lavaColors = ["#130f25", "#1d1432", "#331d45", "#59284f", "#8b3756", "#c54e58", "#f07860", "#ffae73", "#ffd38c"];
 function lava(t) {
-	for (let y = 0; y < 128; y++)
+	for (let y = 0; y < 128; y++) {
+		// Neighbours of one colour are drawn together.
+		let from = 0;
+		let colour;
 		for (let x = 0; x < 64; x++) {
 			const a = Math.sin(x * 0.126 + Math.sin(y * 0.055 + t) * 1.85 + t * 0.57);
 			const b = Math.cos(y * 0.108 + Math.cos(x * 0.105 + t * 0.38) * 2.1 - t * 0.65);
 			const d = Math.sin((x + y) * 0.08 - t * 0.38);
 			const v = (a * 0.85 + b + d * 0.36 + 2.21) / 4.42;
-			box(x, y, 1, 1, lavaColors[Math.min(8, Math.max(0, floor(v * 9)))]);
+			const next = lavaColors[Math.min(8, Math.max(0, floor(v * 9)))];
+			if (next === colour) continue;
+			if (x) box(from, y, x - from, 1, colour);
+			from = x;
+			colour = next;
 		}
+		box(from, y, 64 - from, 1, colour);
+	}
 }
 function rain(t) {
 	gradient(0, 128, ["#0d1730", "#214461", "#1a4456", "#131e2e"]);
@@ -621,7 +630,7 @@ export function drawSmall(context, id, t) {
 	if (heading) {
 		box(0, 0, 32, 7, ink);
 		text(heading.name, floor((33 - 4 * heading.name.length) / 2), 1, 1, heading.accent);
-		box(0, 56, 32, 8, ink);
+		box(0, 53, 32, 11, ink);
 	}
 	if (id === "toronto-skyline") {
 		const key = skyAt(t);

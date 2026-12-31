@@ -56,7 +56,7 @@ export const ARCADE = {
 	status: "design",
 	title: "Living Arcade Frame",
 	stack: "C++, ESP32, LED matrix, CAD",
-	text: "A wood picture frame with an LED screen inside. It plays small arcade games, draws the Toronto skyline and tells the time.",
+	text: "A wood picture frame with an LED screen inside. It’s designed to play small arcade games, draw the Toronto skyline and tell the time.",
 	image: { ...row(arcadeHeroSm, arcadeHeroMd, "Drawing of the wall and desk arcade frames"), clip: arcadeHover },
 	page: {
 		description: "An LED arcade in a picture frame, designed in a wall size and a desk size, with 22 games, animations and clocks. By Cole Spehar.",
@@ -70,7 +70,7 @@ export const ARCADE = {
 				{ x: 30.5, y: 54.2, label: "Wall Screen", text: "Four LED panels stacked into one screen, 64 × 128 lights." },
 				{ x: 50.9, y: 72.8, label: "Knob and Button", text: "Turn the knob to change games or move. Press the button to play or pause." },
 				{ x: 26.2, y: 72.8, label: "Oak Frame", text: "Solid oak on the front and all four sides." },
-				{ x: 65.1, y: 36.4, label: "Desk Version", text: "One panel, 32 × 64 lights, in a 3D-printed case with a wood-look finish." },
+				{ x: 65.1, y: 31.8, label: "Desk Version", text: "One panel, 32 × 64 lights, in a 3D-printed case with a wood-look finish." },
 			]
 		),
 		standing: "The design is at revision L.8 and nothing is built yet. The wall frame’s software runs and passes its tests on a computer, but hasn’t run on the real electronics. Next is measuring real parts and printing a small test piece to check the fit.",
@@ -82,7 +82,7 @@ export const ARCADE = {
 		],
 		screens: {
 			title: "What It Shows",
-			text: "Nineteen of its screens, drawn for this page. The scores, times and names on them are examples, and live scores aren’t connected yet.",
+			text: "Designs for nineteen of its screens, drawn for this page rather than captured from its software. The scores, times and names on them are examples, and live scores aren’t connected yet.",
 			list: [
 				screen("toronto-skyline", "Toronto Skyline"),
 				screen("montreal-canadiens", "Montréal Canadiens"),

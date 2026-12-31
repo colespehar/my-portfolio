@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import MotionToggle from "./MotionToggle.jsx";
 import { useAnimation } from "../hooks/useAnimation.js";
 
@@ -36,6 +36,7 @@ export default function Screens({ list }) {
 		};
 	}, []);
 
+	const [failed, setFailed] = useState(false);
 	const [paused, setPaused] = useAnimation(
 		root,
 		useCallback((seconds) => {
@@ -44,17 +45,23 @@ export default function Screens({ list }) {
 			shown.current = n;
 			if (!draw.current) {
 				draw.current = () => {};
-				import("../machines/screens.js").then((m) => (draw.current = m.drawTile), () => {});
+				import("../machines/screens.js").then((m) => (draw.current = m.drawTile), () => setFailed(true));
 			}
 			for (const canvas of root.current.querySelectorAll("canvas")) {
-				draw.current(canvas.getContext("2d", { willReadFrequently: true }), canvas.dataset.screen, n / PER_SECOND);
+				const context = canvas.getContext("2d", { willReadFrequently: true });
+				if (!context) return setFailed(true);
+				draw.current(context, canvas.dataset.screen, n / PER_SECOND);
 			}
 		}, [])
 	);
 
+	useEffect(() => {
+		if (failed) setPaused(true);
+	}, [failed, setPaused]);
+
 	return (
 		<div ref={root} className="moving">
-			<MotionToggle paused={paused} onChange={setPaused} label="the arcade screens" />
+			{!failed && <MotionToggle paused={paused} onChange={setPaused} label="the arcade screens" />}
 			<ul className="screens">
 				{list.map(({ id, name, still }) => (
 					<li key={id}>

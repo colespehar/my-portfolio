@@ -42,8 +42,10 @@ export default function MachineScene({ name, label }) {
 					now.start = seconds;
 				} else if (seconds - now.last < FRAME) return;
 				now.last = seconds;
-				const spots = now.scene.draw(now.context, seconds - now.start);
-				root.current.parentElement.querySelectorAll("a").forEach((mark, i) => {
+				const plate = root.current.parentElement;
+				// Someone tabbing through the numbers needs every part in view.
+				const spots = now.scene.draw(now.context, seconds - now.start, !!plate.querySelector("a:focus-visible"));
+				plate.querySelectorAll("a").forEach((mark, i) => {
 					// Parts out of the picture have no spot.
 					mark.classList.toggle("away", !spots[i]);
 					if (!spots[i]) return;

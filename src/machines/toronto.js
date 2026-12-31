@@ -1,4 +1,5 @@
-import { box, disk, floor, gold, gradient, hash, ice, mod, rose, blue, TAU, text } from "./pixels.js";
+import { TAU } from "./brush.js";
+import { box, disk, floor, gold, gradient, hash, ice, mod, rose, blue, text } from "./pixels.js";
 
 const PALETTES = {
 	night: [["#080e25", "#18244b", "#463c64"], "#191f38", "#2a3658", "#0d1c32", "#344a67", "#f5c986", "#aeb9ed"],

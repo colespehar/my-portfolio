@@ -6,7 +6,6 @@ export const smooth = (t) => {
 
 // Drawing on a grid of lights, 64 across and 128 down.
 const W = 64;
-export const TAU = Math.PI * 2;
 export const ink = "#0b1421",
 	ice = "#eaf2ed",
 	muted = "#8ba6b0",

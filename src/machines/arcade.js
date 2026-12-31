@@ -278,7 +278,7 @@ export function makeArcade(width) {
 		floorShadow(1220 + 29 * pan, 759, 200);
 		cabinet(wall, screens[0], playing(time + 0.7, WALL));
 		cabinet(desk, screens[1], playing(time + 0.34, DESK));
-		return [spot(wall, 76, 370), spot(wall, wall.w + 40, 535), spot(wall, 12, 525), spot(desk, 112, 11)].map(
+		return [spot(wall, 76, 370), spot(wall, wall.w + 40, 535), spot(wall, 12, 525), spot(desk, 112, -28)].map(
 			scene.percent,
 		);
 	}
@@ -290,12 +290,13 @@ export function makeArcade(width) {
 		const desk = { x: 838 - 6 * push, y: 767 - h, w, h, shear: 0.032, depth: 17, desk: true };
 		floorShadow(993, 787, 250);
 		cabinet(desk, screens[1], { game: "montreal-canadiens", frame: 70, fade: 0 });
-		return [null, null, null, scene.percent(spot(desk, w / 2, 14))];
+		return [null, null, null, scene.percent(spot(desk, w / 2, -28))];
 	}
 
 	return {
 		height: framing.height,
-		draw(context, seconds) {
+		/** `whole` holds the view of both frames through the close-up. */
+		draw(context, seconds, whole) {
 			if (c !== context) {
 				c = context;
 				({ linear, rect, round, path, line, oval, shadow, glow } = brush(c, framing.scale));
@@ -304,7 +305,8 @@ export function makeArcade(width) {
 			const time = (seconds * SPEED) % (LOOP + CLOSE_UP.length);
 			const since = time - CLOSE_UP.start;
 			if (since < 0) return together(time);
-			return since < CLOSE_UP.length ? closeUp(since / CLOSE_UP.length) : together(time - CLOSE_UP.length);
+			if (since >= CLOSE_UP.length) return together(time - CLOSE_UP.length);
+			return whole ? together(CLOSE_UP.start) : closeUp(since / CLOSE_UP.length);
 		},
 	};
 }
