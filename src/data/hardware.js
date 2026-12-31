@@ -60,6 +60,7 @@ const row = (sm, md, alt) => ({
 	height: 600,
 	alt,
 });
+// `callouts` go in the order the scene in src/machines returns their spots.
 const hero = (md, lg, alt, callouts, height = 1200) => ({
 	src: lg,
 	srcSet: `${md} 960w, ${lg} 1920w`,
@@ -79,7 +80,8 @@ const detail = (sm, lg, alt) => ({
 });
 
 // Neither machine is built yet. The main pictures are drawings of the designs
-// (src/machines), the details are renders of the CAD models, and the text says "designed to" or "will" for anything that has not been tested.
+// (src/machines) and the details are renders of the CAD models. The
+// text says "designed to" or "will" for anything that has not been tested.
 export const ARCADE = {
 	id: "arcade-frame",
 	kind: "Hardware",
@@ -98,7 +100,7 @@ export const ARCADE = {
 			"Drawing of a large oak frame showing a pixel Toronto skyline, beside a small frame showing a Montréal Canadiens score",
 			[
 				{ x: 31.6, y: 49.9, label: "Wall Screen", text: "Four LED panels stacked into one screen, 64 × 128 lights." },
-				{ x: 48.3, y: 68.4, label: "Knob and Button", text: "Turn the knob to change games or move. Press the button to play or pause." },
+				{ x: 50.9, y: 68.3, label: "Knob and Button", text: "Turn the knob to change games or move. Press the button to play or pause." },
 				{ x: 27.6, y: 68.2, label: "Oak Frame", text: "Solid oak on the front and all four sides." },
 				{ x: 64, y: 46.5, label: "Desk Version", text: "One panel, 32 × 64 lights, in a 3D-printed case with a wood-look finish." },
 			]
@@ -172,12 +174,12 @@ export const PLOTTER = {
 		hero: hero(
 			plotterHeroMd,
 			plotterHero,
-			"Drawing of a whiteboard reading “cole can code.”, with metal rails above and below it and a tall beam between them that carries a marker",
+			"Drawing of a whiteboard reading “cole can code.”, with a frame of metal rails around it and a tall beam across it that carries a marker",
 			[
 				{ x: 14.9, y: 80, label: "Moving Beam", text: "Two motors slide it left and right, one at the top and one at the bottom." },
-				{ x: 16.9, y: 45.4, label: "Pen Carriage", text: "A third motor runs it up and down the beam. Between drawings it parks in a dock that caps the marker, so it doesn’t dry out." },
+				{ x: 17.5, y: 34.8, label: "Pen Carriage", text: "A third motor runs it up and down the beam. Between drawings it parks in a dock that caps the marker, so it doesn’t dry out." },
 				{ x: 76.6, y: 19.8, label: "Printed Clips", text: "Eight of them hook over the edge of the board, so the rails line up with it." },
-				{ x: 85.9, y: 33.8, label: "Controller", text: "Runs the motors, in a printed case beyond the rails." },
+				{ x: 85.9, y: 33.8, label: "Controller", text: "Runs the motors, in a printed case at the right-hand side." },
 			]
 		),
 		standing: "Everything is modelled except how it fixes to the wall, and nothing is built yet. Next is measuring the real whiteboard, then printing two small samples to check that the clips and the controller case fit.",

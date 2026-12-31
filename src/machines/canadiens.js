@@ -2,7 +2,7 @@ import { glyph } from "./pixels.js";
 
 const TAU = 2 * Math.PI;
 
-/** A replay of a Canadiens win, drawn 32 x 64 and doubled. */
+/** A replay of a Canadiens game, drawn 32 x 64 and doubled. */
 export function drawCanadiens(pxc, frame) {
 	const rink = "#234252",
 		blue = "#479eff",

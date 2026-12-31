@@ -325,10 +325,10 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 
 			const [a, b, d, e, x0, y0] = placed;
 			const [penX, penY] = state.at;
-			// The beam, the pen carriage, a clip and the controller.
+			// The beam, just above the pen carriage, a clip and the controller.
 			return [
 				[penX - 16, 540],
-				[penX - 18, penY - 8],
+				[penX - 18, penY - 90],
 				[801, 26],
 				[931, 126],
 			].map(([x, y]) => scene.percent([a * x + d * y + x0, b * x + e * y + y0]));

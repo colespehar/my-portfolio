@@ -277,7 +277,7 @@ export function makeArcade(width) {
 
 			cabinet(wall, screens[0], playing(time + 1, WALL));
 			cabinet(desk, screens[1], playing(time + 4.2, DESK));
-			return [spot(wall, 70, 330), spot(wall, wall.w + 6, 490), spot(wall, 12, 480), spot(desk, 86, 9)].map(
+			return [spot(wall, 70, 330), spot(wall, wall.w + 40, 490), spot(wall, 12, 480), spot(desk, 86, 9)].map(
 				scene.percent,
 			);
 		},

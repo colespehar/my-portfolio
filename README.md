@@ -36,6 +36,7 @@ but never expose a real secret this way.
 src/
   components/   Layout, Header, Hero, drawings, pictures, film dialog
   pages/        ProjectPage.jsx, the layout of a project's own page
+  machines/     the arcade and the plotter, drawn live on a canvas
   sections/     Work, Experience, Personal, About, Contact
   data/         projects.js (all projects), hardware.js (the hardware ones), profile.js (jobs and skills)
   hooks/        useScrollFrame.js
