@@ -126,8 +126,8 @@ export const PERSONAL = [
 
 // The four projects the terminal on the first screen lists.
 export const SELECTED = [
+	{ id: "dashboard", title: "Centralized Advisor Dashboard", note: "Lead Developer, Wellington-Altus", href: "#work-dashboard" },
 	{ id: "inventory", title: "Inventory Management System", note: "Sole Developer, Grewal Guyatt", href: "#work-inventory" },
 	{ id: "etl", title: "AWS Glue ETL for Trade Data", note: "Lead Developer, Wellington-Altus", href: "#work-etl" },
 	{ id: "cocktail", title: "AI Cocktail Generator", note: "First place, Engineering Capstone Day", href: "#personal-cocktail" },
-	{ id: "arcade", title: ARCADE.title, note: "In design, C++ and ESP32", href: `/projects/${ARCADE.id}/` },
 ];

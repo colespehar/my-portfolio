@@ -24,7 +24,7 @@ export default function Hero() {
 					<span aria-hidden="true">code.</span>
 				</h1>
 				<p>
-					I’m a Full-Stack Software Developer in Toronto. I build tools that make complicated data easy to use,
+					I’m <strong>Cole Spehar</strong>, a Full-Stack Software Developer in Toronto. I build tools that make complicated data easy to use,
 					mostly in React, Next.js, Node.js, Supabase and AWS.
 				</p>
 				<div className="actions">
