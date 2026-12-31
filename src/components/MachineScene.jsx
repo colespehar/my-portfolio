@@ -8,6 +8,7 @@ const SCENES = {
 	arcade: () => import("../machines/arcade.js").then((m) => m.makeArcade),
 	writing: () => import("../machines/plotter.js").then((m) => m.makeWriting),
 	skyline: () => import("../machines/plotter.js").then((m) => m.makeSkyline),
+	calendar: () => import("../machines/plotter.js").then((m) => m.makeCalendar),
 };
 
 /**

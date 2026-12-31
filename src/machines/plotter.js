@@ -1,8 +1,10 @@
 import { brush, fit, TAU, view } from "./brush.js";
 import { clamp, mix, smooth } from "./pixels.js";
+import { calendarPlot } from "./calendar-plot.js";
+import { SKYLINE } from "./skyline-plot.js";
 
 const SPEED = 1.25;
-const DOCK = [76, 280]; // Where the pen rests.
+const DOCK = [-25, 280]; // Marker cap, in the service bay left of the board.
 const PAUSE = 0.35;
 const SHOWN = 2.8; // How long the finished drawing stays, with its fade.
 // Each loop opens on the finished drawing, to match the still picture under it.
@@ -89,19 +91,6 @@ function travel(plan, t) {
 		alpha: 1 - smooth((t - plan.duration + 0.86) / 0.8),
 	};
 }
-// The Toronto skyline, one stroke after another.
-const SKYLINE = [
-	"M118 397 H146 V341 H171 V322 H197 V352 H217 V290 H251 V271 H273 V290 H293 V338 H320 V309 H349 V397 H377 L389 228 L377 221 V205 L391 198 L401 160 L407 111 L412 160 L422 198 L436 205 V221 L424 228 L437 397 H469 V351 H495 V308 H523 V275 H563 V301 H591 V355 H619 V322 H648 V337 H673 V377 H699 V397 H722",
-	"M379 211 Q406 201 434 211",
-	"M390 226 H423",
-	"M545 285 V337 H563",
-	"M235 302 V330 H269",
-	"M122 419 H715",
-	"M172 446 H388",
-	"M434 446 H668",
-	"M630 192 A38 38 0 0 1 630 268 A38 38 0 0 1 630 192",
-];
-
 function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkWidth, place, background }) {
 	framing = fit(framing, width);
 	const plan = layoutMoves(strokes, duration);
@@ -166,6 +155,16 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 		round(x, y, w, h, 4, linear(x, y, x + w * 0.55, y + h, fill), active ? "#a97544" : "#5a6467");
 		line(x + 4, y + 2, x + w - 4, y + 2, active ? "#f4cf9b" : "#818c8d");
 	}
+	function markerDock() {
+		const [x, y] = DOCK;
+		block(x - 19, y - 12, 38, 43, true);
+		round(x - 9, y - 9, 18, 18, 5, "#6b493e", "#f0b679");
+		round(x - 5, y - 8, 10, 15, 3, "#222830", "#9e7670");
+		line(x - 5, y + 5, x + 5, y + 5, "#a95d46", 1.4);
+		screw(x - 10, y + 21, 2.2);
+		screw(x + 10, y + 21, 2.2);
+	}
+
 	/** The board, its rails, and the beam and pen over what is drawn so far. */
 	function hardware(state) {
 		const {
@@ -216,7 +215,7 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 		c.lineJoin = "round";
 		drawn.forEach((points) => path(points, null, ink, inkWidth));
 		c.restore();
-		const left = 0,
+		const left = -92,
 			right = 925,
 			top = 0,
 			bottom = 537;
@@ -228,11 +227,11 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 			screw(xx + 9, 23, 2.1);
 			screw(xx + 9, 526, 2.1);
 		}
-		rail(-3, top, 934, 18);
-		rail(-3, bottom, 934, 18);
+		rail(left - 3, top, right - left + 9, 18);
+		rail(left - 3, bottom, right - left + 9, 18);
 		for (const yy of [top + 3, bottom + 17]) {
-			line(31, yy, 894, yy, "#252c31", 2);
-			line(31, yy + 1.3, 894, yy + 1.3, "#707476", 0.7);
+			line(left + 31, yy, 894, yy, "#252c31", 2);
+			line(left + 31, yy + 1.3, 894, yy + 1.3, "#707476", 0.7);
 		}
 		for (const xx of [left - 14, right - 13])
 			for (const yy of [top - 8, bottom - 8]) {
@@ -245,6 +244,7 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 		round(908, 103, 44, 43, 3, "#473a32", "#bb844c");
 		for (let i = 0; i < 8; i++) round(912 + i * 4.8, 109, 2, 23, 1, "#8a7760");
 		oval(947, 141, 2.2, 2.2, "#e1d89e");
+		markerDock();
 		c.save();
 		shadow("rgba(35,34,29,.38)", 15, 10, 6);
 		round(beam - 6, 13, 16, 527, 2, "#47545b");
@@ -318,12 +318,13 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 
 			const [a, b, d, e, x0, y0] = placed;
 			const [penX, penY] = state.at;
-			// The beam, just above the pen carriage, a clip and the controller.
+			// Moving beam, carriage, clip, controller, and marker dock.
 			return [
 				[penX - 16, 540],
 				[penX - 18, penY - 90],
 				[801, 26],
 				[931, 126],
+				[DOCK[0], DOCK[1] + 65], // Low enough to clear the carriage on phones.
 			].map(([x, y]) => scene.percent([a * x + d * y + x0, b * x + e * y + y0]));
 		},
 	};
@@ -357,11 +358,10 @@ export const makeWriting = (width) =>
 		},
 	});
 
-/** From the front, drawing the Toronto skyline. */
-export const makeSkyline = (width) =>
-	makePlotter(width, {
-		strokes: SKYLINE.map((d) => stroke(d)),
-		duration: 13,
+function frontPlotter(width, strokes, duration) {
+	return makePlotter(width, {
+		strokes,
+		duration,
 		framing: { height: 1080, scale: 1.7, centre: [1050, 442] },
 		boardShadow: "rgba(0,0,0,.52)",
 		ink: "#193f76",
@@ -385,3 +385,7 @@ export const makeSkyline = (width) =>
 			speckle(...all, 0.24);
 		},
 	});
+}
+
+export const makeSkyline = (width) => frontPlotter(width, SKYLINE.map((d) => stroke(d)), 13);
+export const makeCalendar = (width, date) => frontPlotter(width, calendarPlot(date).map((args) => stroke(...args)), 19);

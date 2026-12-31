@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import MachineScene from "../components/MachineScene.jsx";
 import Screens from "../components/Screens.jsx";
 import Status from "../components/Status.jsx";
@@ -34,6 +34,26 @@ function Section({ id, title, children }) {
 	);
 }
 
+function DrawingDemo({ drawings }) {
+	const [selected, setSelected] = useState(0);
+	const { motion, image, label } = drawings[selected];
+	return (
+		<>
+			<div className="drawing-demo-choices" role="group" aria-label="Whiteboard drawing">
+				{drawings.map(({ motion, label }, index) => (
+					<button key={motion} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
+						{label}
+					</button>
+				))}
+			</div>
+			<div className="plate">
+				<img {...image} loading="lazy" decoding="async" />
+				<MachineScene key={motion} name={motion} label={label.toLowerCase() + " drawing"} />
+			</div>
+		</>
+	);
+}
+
 export default function ProjectPage({ project }) {
 	const { title, kind, status, text, stack, page } = project;
 	const { hero, standing, specs, demo, screens, details, parts } = page;
@@ -53,10 +73,7 @@ export default function ProjectPage({ project }) {
 			{demo && (
 				<Section id="demo" title={demo.title}>
 					<p className="lead">{demo.text}</p>
-					<div className="plate">
-						<img {...demo.image} loading="lazy" decoding="async" />
-						<MachineScene name={demo.motion} label="the plotter" />
-					</div>
+					<DrawingDemo drawings={demo.drawings} />
 				</Section>
 			)}
 			{screens && (

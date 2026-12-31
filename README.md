@@ -60,12 +60,14 @@ adds the page to `sitemap.xml`. Projects with `status: "design"` are listed unde
 "On the Drawing Board"; take the status away once the project is built.
 
 The main pictures of the arcade and the plotter are drawn by the code in
-`src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`
-and `plotter-front*` are stills of its first frame, so retake them after changing
-it. The detail pictures are renders of the CAD models. `screens.js`, `toronto.js`
-and `games.js` there draw the arcade's screens, and `screen-*.png` are their stills.
+`src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`,
+`plotter-front*` and `plotter-calendar*` are stills of its first frame, so retake
+them after changing it. The detail pictures are renders of the CAD models.
+`screens.js`, `toronto.js`, `games.js` and `information.js` there draw the arcade's
+screens, and `screen-*.png` are their stills. The calendar stills show the month
+they were taken in; the animations use today's date in Toronto.
 
-`src/assets/clips/` holds the short silent clips that play when a card is hovered.
+`src/assets/clips/` holds the short silent clips that play while a card is on screen.
 The dashboard and cocktail ones are cut from the films in `public/media/`; the
 other two are recordings of the main pictures on the project pages.
 

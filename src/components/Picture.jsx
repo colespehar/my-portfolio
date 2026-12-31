@@ -1,11 +1,11 @@
 import React, { useRef } from "react";
-import { useHoverClip } from "../hooks/useHoverClip.js";
+import { useScrollClip } from "../hooks/useScrollClip.js";
 
-/** A project picture. A `clip` is a short silent video that plays over it on hover. */
+/** A project picture. A `clip` is a short silent video that plays over it when visible. */
 export default function Picture({ position, clip, ...img }) {
 	const video = useRef(null);
 	const style = position && { objectPosition: position };
-	useHoverClip(video);
+	useScrollClip(video, clip);
 
 	return (
 		<div className="picture">
