@@ -17,10 +17,11 @@ const SCENES = {
  * ride along with the parts they mark. `held` starts it paused. A `dated` still
  * is only a placeholder, so today's drawing replaces it even then.
  */
-export default function MachineScene({ name, label, held = false, dated = false, onPause }) {
+export default function MachineScene({ name, label, held: heldNow = false, dated = false, onPause }) {
 	const root = useRef(null);
 	const state = useRef(null);
 	const [failed, setFailed] = useState(false);
+	const [held] = useState(heldNow); // Only how it starts. Its own button takes over from there.
 
 	const draw = useCallback(
 		(seconds) => {
