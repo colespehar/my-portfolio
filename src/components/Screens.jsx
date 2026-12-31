@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import MotionToggle from "./MotionToggle.jsx";
 import { useAnimation } from "../hooks/useAnimation.js";
 
-const PER_SECOND = 10;
+const PER_SECOND = 30;
 
 /** The arcade's screens, each a still until the code that draws it has loaded. */
 export default function Screens({ list }) {

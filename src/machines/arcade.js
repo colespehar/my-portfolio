@@ -1,14 +1,35 @@
 import { brush, fit, makeCanvas, makeWood, TAU, view } from "./brush.js";
-import { smooth } from "./pixels.js";
-import { drawScreen, drawSmall } from "./screens.js";
+import { clamp, smooth } from "./pixels.js";
+import { drawScreen } from "./screens.js";
+import { sceneAt, SCENES } from "./toronto.js";
 
-const LOOP = 40; // Seconds before both frames are back where they started.
+const LOOP = 40; // Seconds for both frames to go through all their games.
 const SPEED = 1.25;
-const FRAMES_EACH = 80;
-const FADE = 0.25;
+const FADE = 0.25; // A game giving way to the next.
+const CUT = 0.4; // A close-up giving way to another shot.
+const RESTART = 0.8; // The end giving way to the beginning.
 
-// Early on, the picture cuts to the desk frame's final score, up close.
-const CLOSE_UP = { start: 3.3, length: 3 };
+const NIGHT = { scene: SCENES[0], amount: 0 };
+
+// What the picture shows, in order. A wide shot starts `from` a point in LOOP.
+const SHOTS = [
+	{ length: 2, from: 0, sky: NIGHT },
+	{ length: 4, show: "toronto" },
+	{ length: 3, show: "montreal" },
+	{ length: 2, from: 8.2 },
+	{ length: 3, from: 10.2, show: "blocks" },
+	{ length: 4, from: 13.2 },
+	{ length: 7.5, from: 21.5 },
+	{ length: 7.5, from: 30.5 },
+];
+const TOTAL = SHOTS.reduce((sum, { length }) => sum + length, 0);
+
+/** The shot on at `time`, how far in it is, and the shots around it. */
+function shotAt(time) {
+	let n = 0;
+	while (time >= SHOTS[n].length) time -= SHOTS[n++].length;
+	return { shot: SHOTS[n], into: time, before: SHOTS[n - 1], after: SHOTS[n + 1] };
+}
 
 // Each frame's turn-taking.
 const WALL = ["toronto-skyline", "falling-blocks", "brick-breaker", "light-cycles"];
@@ -21,23 +42,19 @@ function playing(time, games) {
 	const slot = LOOP / games.length;
 	const within = time % slot;
 	const game = games[Math.floor((time % LOOP) / slot)];
-	return {
-		game,
-		// The hockey game is over before the close-up of its final score.
-		frame: Math.floor(
-			game === "montreal-canadiens" ? Math.min(FRAMES_EACH - 1, within * 20) : (FRAMES_EACH * within) / slot,
-		),
-		fade: 0.82 * Math.max(0, 1 - Math.min(within, slot - within) / FADE),
-	};
+	let at = (8 * within) / slot;
+	if (game === "falling-blocks") at = within;
+	// The hockey game is over well before its turn is.
+	if (game === "montreal-canadiens") at = Math.min(7.9, within * 2);
+	return { game, at, fade: 0.82 * Math.max(0, 1 - Math.min(within, slot - within) / FADE) };
 }
 
 /** An LED panel, redrawn only when its picture changes. */
 function makeScreen(desk) {
 	const pixels = desk ? makeCanvas(32, 64) : makeCanvas(64, 128);
 	const lit = makeCanvas(384, 768);
-	const p = pixels.getContext("2d");
+	const p = pixels.getContext("2d", { willReadFrequently: true });
 	const l = lit.getContext("2d");
-	const draw = desk ? drawSmall : drawScreen;
 	l.imageSmoothingEnabled = false;
 
 	// Dark lines between the lights. The desk has half as many, twice the size.
@@ -53,10 +70,14 @@ function makeScreen(desk) {
 	let last;
 	return {
 		pixels,
-		show({ game, frame }) {
-			if (last === game + frame) return lit;
-			last = game + frame;
-			draw(p, game, frame / 10);
+		show({ game, at, sky }) {
+			// The skyline is slow to draw and hardly moves.
+			const rate = game === "toronto-skyline" ? 10 : 30;
+			const frame = Math.floor(at * rate);
+			const key = [game, frame, sky?.scene.label, sky?.amount].join();
+			if (key === last) return lit;
+			last = key;
+			drawScreen(p, game, frame / rate, sky);
 			l.globalAlpha = 1;
 			l.drawImage(pixels, 0, 0, 384, 768);
 			l.globalAlpha = 0.7;
@@ -67,7 +88,7 @@ function makeScreen(desk) {
 	};
 }
 
-function background(c, { linear, rect, glow, path, line, speckle }) {
+function background(shelf, c, { linear, rect, glow, path, line, speckle }) {
 	const all = [-400, -300, 2400, 1500];
 	rect(
 		...all,
@@ -78,20 +99,22 @@ function background(c, { linear, rect, glow, path, line, speckle }) {
 		]),
 	);
 	glow(1210, 281, 680, "rgba(100,155,178,.28)");
-	// Where the wall meets the shelf.
-	path(
-		[
-			[-400, 802],
-			[2000, 658],
-			[2000, 1200],
-			[-400, 1200],
-		],
-		linear(0, 699, 120, 900, [
-			[0, "#1c2b34"],
-			[1, "#0a1119"],
-		]),
-	);
-	line(-400, 802, 2000, 658, "#293940", 1);
+	if (shelf) {
+		// Where the wall meets the shelf.
+		path(
+			[
+				[-400, 802],
+				[2000, 658],
+				[2000, 1200],
+				[-400, 1200],
+			],
+			linear(0, 699, 120, 900, [
+				[0, "#1c2b34"],
+				[1, "#0a1119"],
+			]),
+		);
+		line(-400, 802, 2000, 658, "#293940", 1);
+	}
 	speckle(...all, 0.24);
 	glow(975, 330, 460, "rgba(27,144,194,.11)");
 }
@@ -106,7 +129,9 @@ export function makeArcade(width) {
 	const framing = fit(FRAMING, width);
 	const screens = [makeScreen(false), makeScreen(true)];
 	const wood = makeWood();
-	const scene = view(framing, background);
+	const scene = view(framing, (...to) => background(true, ...to));
+	const bareWall = view(framing, (...to) => background(false, ...to));
+	const outgoing = makeCanvas(width, framing.height);
 	let c, linear, rect, round, path, line, oval, shadow, glow;
 
 	function cabinet({ x, y, w, h, shear, depth, desk = false }, screen, { fade, ...shown }) {
@@ -184,7 +209,8 @@ export function makeArcade(width) {
 		c.globalAlpha = 1 - fade;
 		c.imageSmoothingEnabled = true;
 		c.drawImage(lights, sx, sy, sw, sh);
-		c.globalAlpha = (1 - fade) * 0.12;
+		c.globalAlpha =
+			(1 - fade) * (shown.game === "toronto-skyline" || shown.game === "montreal-canadiens" ? 0.12 : 0.035);
 		c.globalCompositeOperation = "screen";
 		c.drawImage(screen.pixels, sx, sy, sw, sh); // Enlarged, so it blurs into a soft glow.
 		c.restore();
@@ -229,8 +255,27 @@ export function makeArcade(width) {
 		c.restore();
 	}
 
+	function wallShadow({ x, y, w, h, shear }) {
+		c.save();
+		c.transform(1, shear, 0.035, 1, x, y);
+		shadow("rgba(1,7,12,.69)", 26, 9, 12);
+		round(0, 0, w, h, 6, "#a36d45");
+		c.restore();
+	}
+
+	/** Where the screen, the knob and the oak are, whatever size the frame is drawn. */
+	const wallSpots = (wall) => {
+		const k = wall.h / 601;
+		return [
+			[76 * k, 370 * k],
+			[wall.w + 40, 535 * k],
+			[12 * k, 525 * k],
+		].map((at) => scene.percent(spot(wall, ...at)));
+	};
+
 	/** Both frames, and the spots its numbers mark. */
-	function together(time) {
+	function together(time, sky) {
+		scene.begin(c);
 		const turn = (time / LOOP) * TAU;
 		const pan = Math.sin(turn);
 		const sway = (1 - Math.cos(turn)) / 2;
@@ -252,43 +297,82 @@ export function makeArcade(width) {
 			desk: true,
 		};
 
-		c.save();
-		c.transform(1, wall.shear, 0.035, 1, wall.x, wall.y);
-		shadow("rgba(1,7,12,.69)", 26, 9, 12);
-		round(0, 0, wall.w, wall.h, 6, "#a36d45");
-		c.restore();
+		wallShadow(wall);
 		floorShadow(1220 + 29 * pan, 759, 200);
-		cabinet(wall, screens[0], playing(time + 0.7, WALL));
+		cabinet(wall, screens[0], { ...playing(time + 0.7, WALL), sky });
 		cabinet(desk, screens[1], playing(time + 0.34, DESK));
-		return [spot(wall, 76, 370), spot(wall, wall.w + 40, 535), spot(wall, 12, 525), spot(desk, 112, -28)].map(
-			scene.percent,
-		);
+		return [...wallSpots(wall), scene.percent(spot(desk, 112, -28))];
 	}
 
 	/** Only the desk frame, so only its number has a spot. */
-	function closeUp(part) {
+	function deskAlone(part) {
+		scene.begin(c);
 		const push = smooth(part);
 		const [w, h] = [320 + 10 * push, 650 + 19 * push];
 		const desk = { x: 838 - 6 * push, y: 767 - h, w, h, shear: 0.032, depth: 17, desk: true };
 		floorShadow(993, 787, 250);
-		cabinet(desk, screens[1], { game: "montreal-canadiens", frame: 70, fade: 0 });
+		cabinet(desk, screens[1], { game: "montreal-canadiens", at: 7, fade: 0 });
 		return [null, null, null, scene.percent(spot(desk, w / 2, -28))];
+	}
+
+	function wallAlone(part, shown, color) {
+		bareWall.begin(c);
+		const push = smooth(part);
+		const [w, h] = [372 + 12 * push, 753 + 12 * push];
+		const wall = { x: 817 - 6 * push, y: 57 - 6 * push, w, h, shear: -0.026, depth: 13 };
+		glow(1003, 380, 535, color);
+		wallShadow(wall);
+		cabinet(wall, screens[0], { ...shown, fade: 0 });
+		return [...wallSpots(wall), null];
+	}
+
+	/** Draws a shot `into` seconds in, and gives the spots its numbers mark. */
+	function play({ length, from, show, sky: held }, into) {
+		const part = clamp(into / length);
+		if (show === "montreal") return deskAlone(part);
+		if (show === "toronto") {
+			const at = clamp(into, 0, length - 0.001);
+			const sky = sceneAt(at, SCENES.slice(0, 4), length / 4, 0.42, false);
+			return wallAlone(part, { game: "toronto-skyline", at, sky }, "rgba(27,144,194,.15)");
+		}
+		if (show === "blocks") return wallAlone(part, playing(from + into + 0.7, WALL), "rgba(160,107,54,.15)");
+		return together(from + into, held);
+	}
+
+	/** Lays one shot over another. The numbers follow whichever is clearer. */
+	function fade(over, under, amount) {
+		const above = over();
+		outgoing.getContext("2d").drawImage(c.canvas, 0, 0);
+		const below = under();
+		c.save();
+		c.setTransform(1, 0, 0, 1, 0, 0);
+		c.globalAlpha = amount;
+		c.drawImage(outgoing, 0, 0);
+		c.restore();
+		return amount > 0.5 ? above : below;
 	}
 
 	return {
 		height: framing.height,
-		/** `whole` holds the view of both frames through the close-up. */
+		/** `whole` keeps both frames in view, in place of the close-ups. */
 		draw(context, seconds, whole) {
 			if (c !== context) {
 				c = context;
 				({ linear, rect, round, path, line, oval, shadow, glow } = brush(c, framing.scale));
 			}
-			scene.begin(c);
-			const time = (seconds * SPEED) % (LOOP + CLOSE_UP.length);
-			const since = time - CLOSE_UP.start;
-			if (since < 0) return together(time);
-			if (since >= CLOSE_UP.length) return together(time - CLOSE_UP.length);
-			return whole ? together(CLOSE_UP.start) : closeUp(since / CLOSE_UP.length);
+			const time = (seconds * SPEED) % TOTAL;
+			const { shot, into, before, after } = shotAt(time);
+			if (whole) return together((shot.from ?? 0) + into, shot.from === undefined ? NIGHT : shot.sky);
+
+			const now = () => play(shot, into);
+			const left = shot.length - into;
+			// Halfway through a fade, one shot ends and the next begins.
+			if (before && (before.show || shot.show) && into < CUT / 2)
+				return fade(() => play(before, before.length + into), now, 1 - smooth(0.5 + into / CUT));
+			if (after && (after.show || shot.show) && left < CUT / 2)
+				return fade(now, () => play(after, -left), 1 - smooth(0.5 - left / CUT));
+			if (!after && left < RESTART) return fade(() => play(SHOTS[0], 0), now, smooth(1 - left / RESTART));
+			return now();
 		},
 	};
 }
