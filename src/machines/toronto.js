@@ -1,332 +1,166 @@
-import { clamp, glyph } from "./pixels.js";
+import { box, disk, floor, gold, gradient, hash, ice, mod, rose, blue, TAU, text } from "./pixels.js";
 
-// Where everything sits, for each screen size.
-const PLANS = {
-	"64x128": {
-		sea: 95,
-		tx: 26,
-		tip: 20,
-		pod: 46,
-		base: 88,
-		dome: [12, 79, 11, 9],
-		sun: [52, 65, 10],
-		moon: [49, 24, 7],
-		back: [
-			[0, 67, 6],
-			[6, 63, 6],
-			[12, 71, 4],
-			[16, 66, 5],
-			[21, 74, 10],
-			[30, 62, 4],
-			[34, 55, 5],
-			[41, 62, 5],
-			[46, 52, 6],
-			[54, 60, 8],
-			[60, 47, 4],
-		],
-		front: [
-			[-2, 60, 7, 1],
-			[5, 72, 5, 2],
-			[12, 67, 6, 3],
-			[18, 73, 4, 0],
-			[30, 71, 6, 2],
-			[35, 58, 6, 0],
-			[40, 49, 7, 1],
-			[47, 65, 7, 3],
-			[53, 56, 6, 2],
-			[59, 69, 6, 0],
-		],
-		near: [
-			[0, 87, 5],
-			[20, 86, 6],
-			[27, 82, 5],
-			[32, 76, 6],
-			[38, 84, 8],
-			[46, 75, 5],
-			[51, 79, 8],
-			[59, 81, 5],
-		],
-	},
-	"32x64": {
-		sea: 48,
-		tx: 12,
-		tip: 10,
-		pod: 23,
-		base: 45,
-		dome: [5, 40, 5, 5],
-		sun: [25, 32, 5],
-		moon: [25, 11, 3],
-		back: [
-			[0, 32, 5],
-			[5, 35, 4],
-			[8, 30, 2],
-			[14, 32, 4],
-			[17, 27, 6],
-			[22, 31, 6],
-			[28, 24, 4],
-		],
-		front: [
-			[0, 29, 3, 1],
-			[4, 34, 3, 2],
-			[7, 32, 3, 0],
-			[15, 34, 3, 3],
-			[18, 28, 3, 0],
-			[21, 24, 4, 1],
-			[25, 32, 3, 2],
-			[28, 28, 4, 3],
-		],
-		near: [
-			[9, 44, 4],
-			[14, 41, 5],
-			[19, 38, 3],
-			[23, 42, 4],
-			[28, 39, 4],
-		],
-	},
+const PALETTES = {
+	night: [["#080e25", "#18244b", "#463c64"], "#191f38", "#2a3658", "#0d1c32", "#344a67", "#f5c986", "#aeb9ed"],
+	sunrise: [["#252955", "#a35f83", "#ffb782"], "#614568", "#926785", "#1c2d48", "#634b70", "#ffd8a1", "#ffe6ac"],
+	day: [["#216ba5", "#66b8ce", "#c9e0cd"], "#56788c", "#8bb7bb", "#14617e", "#2a9ba2", "#e8f2d7", "#fff6c2"],
+	sunset: [["#1f1c4b", "#943f68", "#ff9665"], "#503557", "#925066", "#292844", "#693c58", "#ffd585", "#ffd080"],
+	cloud: [["#233c56", "#536e83", "#a6adb0"], "#415971", "#76909c", "#223d55", "#526e7c", "#dbe7db", "#dce4dc"],
+	rain: [["#101b35", "#304360", "#665d78"], "#25314a", "#4d546c", "#172740", "#405270", "#eec187", "#a9bddc"],
+	snow: [["#0d2444", "#364d69", "#798d9e"], "#3b4f66", "#71869c", "#233e57", "#536779", "#fce0b3", "#e9ecec"],
+	fog: [["#20344d", "#667784", "#a4a394"], "#596771", "#838889", "#3b5364", "#6b7880", "#efcc94", "#e6dec2"],
+	storm: [["#0c1028", "#252c47", "#57516a"], "#232b45", "#41485d", "#10192f", "#35435b", "#e9ae7c", "#c8cae7"],
 };
+const CLOCKS = {
+	night: "22:00",
+	sunrise: "06:15",
+	day: "12:30",
+	sunset: "19:45",
+	cloud: "14:15",
+	rain: "19:20",
+	snow: "20:00",
+	fog: "07:10",
+	storm: "21:35",
+};
+export const timeIn = (key) => CLOCKS[key] || "22:00";
+export const skyAt = (t) => ["night", "sunrise", "day", "sunset"][floor(t / 2) % 4];
+export const skyTop = (key) => (PALETTES[key] || PALETTES.night)[0][0];
 
-// Night, sunrise, day, sunset.
-const COLORS = [
-	"070b23 101943 242e69 63448a ee917c 0c1433 07142a 102c52 354673 111932 070d23 fbc477",
-	"222456 655093 cf78a3 ffa471 ffe496 29345a 192444 a16685 dd8990 52375e 291f42 ffd486",
-	"1554aa 318bd9 68c5ef afe7f4 f4f1da 235279 133d64 64b2c9 aacfd9 497fa2 244c6e b6eafe",
-	"190f42 512563 b94778 fe744f ffca69 251338 160f2d 7b3150 ba5363 461c43 1c1436 ffb251",
-].map((row) => row.split(" ").map((color) => `#${color}`));
-
-// A sky (1 to 4, as above) with weather or an occasion.
-export const SCENES = [
-	{ label: "Night", sky: 1 },
-	{ label: "Sunrise", sky: 2 },
-	{ label: "Day", sky: 3 },
-	{ label: "Sunset", sky: 4 },
-	{ label: "Cloud", sky: 3, weather: "Cloud" },
-	{ label: "Rain", sky: 4, weather: "Rain" },
-	{ label: "Snow", sky: 1, weather: "Snow" },
-	{ label: "Fog", sky: 2, weather: "Fog" },
-	{ label: "Storm", sky: 1, weather: "Storm" },
-	{ label: "Canada Day", sky: 1, event: "Canada Day" },
-	{ label: "Halloween", sky: 1, event: "Halloween" },
-	{ label: "December", sky: 1, event: "December" },
-	{ label: "New Year", sky: 1, event: "New Year" },
-	{ label: "Habs night", sky: 1, event: "Habs night" },
+const farBuildings = [
+	[0, 60, 5],
+	[5, 65, 4],
+	[9, 54, 5],
+	[14, 64, 4],
+	[18, 56, 6],
+	[25, 63, 5],
+	[30, 59, 4],
+	[34, 49, 7],
+	[41, 54, 4],
+	[45, 46, 7],
+	[52, 58, 5],
+	[57, 52, 7],
 ];
-/** The city from the lake. `t` is in seconds. */
-export function drawToronto(g, W, H, t, variant) {
-	const { sky: a, weather: we = "", event: ev = "" } = variant;
-	const M = Math,
-		I = Math.floor,
-		red = "#ff3147",
-		gold = "#ffbd4a",
-		white = "#fff5df";
-	const pal = [red, "#479eff", gold, "#68ffd6", "#d691ff", "#ff8140", "#85ee58"];
-	const snow = we === "Snow" || ev === "December",
-		rain = we === "Rain" || we === "Storm";
-	const p = PLANS[W + "x" + H],
-		{
-			sea: Y,
-			tx: X,
-			tip: A,
-			pod: P,
-			base: E,
-			dome: [dx, dy, rx, ry],
-		} = p,
-		big = W === 64;
-	function box(x, y, w, h, color) {
-		g.fillStyle = color;
-		g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+const frontBuildings = [
+	[1, 72, 5],
+	[7, 68, 5],
+	[14, 75, 5],
+	[20, 68, 5],
+	[27, 71, 5],
+	[33, 64, 5],
+	[39, 59, 5],
+	[45, 62, 6],
+	[52, 54, 6],
+	[59, 67, 5],
+];
+/** The city from the lake: a named scene, or the four skies in turn. */
+export function toronto(t, selected) {
+	const key = selected || skyAt(t);
+	const [sky, bg, edge, lake, reflection, windowLight, sun] = PALETTES[key] || PALETTES.night;
+	const night = !["sunrise", "day", "sunset", "cloud", "fog"].includes(key),
+		weather = ["rain", "storm", "snow"].includes(key);
+	gradient(0, 92, sky);
+	if (night && !weather)
+		for (let i = 0; i < 18; i++) box(5 + hash(i, 1) * 53, 19 + hash(i, 3) * 29, 1, 1, i % 4 ? "#6b719b" : "#e2d4bc");
+	if (["night", "sunrise", "day", "sunset"].includes(key)) {
+		const x = key === "sunset" ? 12 : 49,
+			y = key === "day" ? 36 : key === "night" ? 30 : 49;
+		disk(x, y, key === "night" ? 5 : 7, sun);
+		if (key === "night") disk(x + 3, y - 2, 5, "#222c50");
 	}
-	function dot(x, y, color) {
-		box(x, y, 1, 1, color);
+	if (!night || weather)
+		for (let i = 0; i < 8; i++) {
+			const x = mod(hash(i, 4) * 72 + t * 1.4, 75) - 8,
+				y = 28 + hash(i, 5) * 30;
+			box(x, y, 6 + hash(i, 6) * 13, 1, night ? "#87869a60" : "#f7dbc775");
+		}
+	for (const [x, y, w] of farBuildings) {
+		box(x, y, w, 92 - y, bg);
+		box(x, y, 1, 92 - y, edge);
 	}
-	function line(x, y, x2, y2, color) {
-		const n = Math.ceil(Math.max(Math.abs(x - x2), Math.abs(y - y2), 1));
-		for (let k = 0; k <= n; k++) dot(x + ((x2 - x) * k) / n, y + ((y2 - y) * k) / n, color);
-	}
-	function fireworks() {
-		for (let i = 0; i < 3; i++) {
-			const phase = (t * 0.95 + i * 0.43) % 1.25,
-				x = W * (0.2 + i * 0.3),
-				y = H * (0.17 + (i % 2) * 0.12);
-			if (phase < 0.36) {
-				dot(x, y + (0.36 - phase) * H * 0.45, white);
-				continue;
+	const warm =
+		key === "canada-day"
+			? "#ff5574"
+			: key === "halloween"
+				? "#ff974d"
+				: key === "habs-night"
+					? floor(t * 1.5) % 2
+						? blue
+						: rose
+					: "#ff738c";
+	const skyline = key === "day" ? "#225069" : "#122139";
+	for (const [x, y, w] of frontBuildings) {
+		box(x, y, w, 92 - y, skyline);
+		box(x, y, 1, 92 - y, edge);
+		if (key === "snow" || key === "december") box(x, y, w, 1, "#b8d3df");
+		for (let j = y + 3; j < 89; j += 3)
+			for (let i = x + 2; i < x + w - 1; i += 2) {
+				if (hash(i, j) > 0.3) box(i, j, 1, 1, hash(j, i) > 0.46 ? windowLight : edge);
 			}
+	}
+	box(25, 29, 1, 18, "#f4dacd");
+	box(25, 28, 1, 1, warm);
+	box(24, 39, 3, 29, "#c6b6c6");
+	box(21, 48, 9, 1, "#d5c5cf");
+	box(18, 49, 15, 2, "#ddd0cd");
+	box(19, 51, 13, 2, warm);
+	box(21, 53, 9, 2, "#7a5a78");
+	for (let j = 55; j < 89; j++) {
+		const width = 1 + floor((j - 55) / 13);
+		box(25 - width, j, 2 * width + 1, 1, "#77657c");
+		box(25 - width, j, 1, 1, "#b2a0b5");
+		box(25 + width, j, 1, 1, warm);
+	}
+	for (let i = -9; i <= 9; i++) {
+		const y = 87 - floor(Math.sqrt(81 - i * i) * 0.57);
+		box(12 + i, y, 1, 91 - y, "#4f617f");
+		box(12 + i, y, 1, 1, "#bec7cf");
+	}
+	box(0, 91, 64, 1, edge);
+	for (let x = 3; x < 64; x += 5) box(x, 90, 1, 1, windowLight);
+	gradient(92, 128, [reflection, lake, "#081828"]);
+	for (let j = 0; j < 34; j++)
+		for (let i = 0; i < 7; i++) {
+			const x = hash(j, i) * 64;
+			if (hash(i + 19, j) > 0.28) box(x, 93 + j, 1 + hash(i, j) * 5, 1, hash(i, 24 + j) > 0.48 ? reflection : edge);
+		}
+	for (let j = 0; j < 31; j += 2) {
+		const x = 25 + Math.round(Math.sin(j * 0.76 + t * 2) * (1 + j * 0.15));
+		box(x, 94 + j, 2 + (j % 4), 1, j % 3 ? warm : "#ffb2a3");
+		if (key !== "cloud" && key !== "fog")
+			box((key === "sunset" ? 12 : 49) + Math.sin(j + t) * (j * 0.11 + 1), 94 + j, 2 + (j % 4), 1, j % 3 ? edge : sun);
+	}
+	if (key === "fog") for (let i = 0; i < 3; i++) box(0, 66 + i * 6 + Math.sin(t + i) * 2, 64, 2, "#dfd9d455");
+	if (weather || key === "december")
+		for (let i = 0; i < 36; i++) {
+			const snow = key === "snow" || key === "december";
+			const y = mod(hash(i, 76) * 128 + t * (snow ? 11 : 64), 128);
+			const x = mod(hash(i, 34) * 64 - y * (snow ? 0.03 : 0.12), 64);
+			box(x, y, 1, snow ? 1 : 3, snow ? "#deebf5b0" : "#8cb5d066");
+		}
+	if (key === "new-year" || key === "canada-day")
+		for (let i = 0; i < 2; i++)
 			for (let j = 0; j < 12; j++) {
-				const angle = (j * Math.PI) / 6,
-					r = (phase - 0.36) * W * 0.21;
-				dot(x + Math.cos(angle) * r, y + Math.sin(angle) * r, pal[(i + j) % pal.length]);
+				const r = 2 + mod(t * 0.8 + i * 0.55, 1) * 9,
+					a = (j * TAU) / 12;
+				box(11 + i * 39 + Math.cos(a) * r, 32 + i * 7 + Math.sin(a) * r, 1, 1, i ? rose : gold);
 			}
-		}
-	}
-	let night = a === 1,
-		day = a === 3,
-		east = a === 2,
-		light = east || day,
-		co = COLORS[a - 1],
-		hash = (x, y) => {
-			let u = M.sin(x * 84.472 + y * 13.193) * 12583;
-			return u - I(u);
-		};
-	function disk(x, y, r, c) {
-		for (let j = -r; j <= r; j++) {
-			let l = I(M.sqrt(r * r - j * j));
-			box(x - l, y + j, 2 * l + 1, 1, c);
-		}
-	}
-	function grad(yy, end, cs) {
-		let f = g.createLinearGradient(0, yy, 0, end);
-		cs.forEach((c, i) => f.addColorStop(i / (cs.length - 1), c));
-		g.fillStyle = f;
-		g.fillRect(0, yy, W, end - yy);
-	}
-	grad(0, Y, co.slice(0, 5));
-	let [sx, sy, sr] = night ? p.moon : p.sun;
-	if (a === 4) sx = W - sx - 1;
-	if (day) {
-		sy = I(Y * 0.24);
-		sr = I(sr * 0.65);
-	}
-	if (!day && !night) sy += I(M.sin(t * 0.042) * sr * (east ? -1 : 1));
-	if (night || east)
-		for (let i = 0; i < (W * Y) / 97; i++) {
-			let x = I(hash(i, 45) * W),
-				y = I(hash(7, i) * Y * 0.67);
-			if (y < 8 || M.abs(x - X) < 2 || (east && y > Y * 0.25)) continue;
-			dot(x, y, hash(i, 3) > 0.8 && M.sin(t + i) > 0.15 ? "#f9edcc" : "#827fc1");
-		}
-	for (let i = 4; i > 0; i--) disk(sx, sy, sr + i * 2, night ? "#83cfff09" : "#ffe79811");
-	disk(sx, sy, sr, night ? "#f2e8bc" : "#fff3b5");
-	if (night) disk(sx + I(sr * 0.64), sy - I(sr * 0.56), sr, "#192454");
-	for (let i = 0; i < (night ? 4 : 13); i++) {
-		let y = I(Y * (0.13 + 0.47 * hash(i, 67))),
-			x = I(((W * hash(i, 23) + t * 0.22) % (W * 1.5)) - W * 0.25),
-			w = I(W * (0.09 + 0.24 * hash(i, 12)));
-		let c = night ? "#423b763b" : day ? "#fffcefb0" : east ? "#ffc2a8ac" : "#ff997d99";
-		box(x, y, w, 1, c);
-		box(x + w * 0.27, y - 1, w * 0.42, big ? 2 : 1, c);
-		if (big) box(x - 3, y + 2, w * 0.45, 1, c);
-	}
-	if (rain || we === "Cloud" || we === "Fog") {
-		box(0, 0, W, Y, "#14244369");
-		for (let i = 0; i < 24; i++) disk(I(hash(i, 7) * W), I(hash(i, 2) * Y * 0.29), I(Y * 0.13), "#48517245");
-	}
-	if (we === "Storm") box(0, 0, W, Y, "rgba(208,201,255," + 0.22 * M.pow((M.sin(t * 2) + 1) / 2, 6) + ")");
-	for (let [x, y, w] of p.back) {
-		box(x, y, w, Y - y, co[8]);
-		box(x + 1, y - 2, w - 2, 2, co[8]);
-		box(x, y, 1, Y - y, co[7]);
-	}
-	function building(x, y, w, id, near) {
-		let face = near ? co[10] : co[5],
-			shade = near ? co[5] : co[6],
-			rim = day ? "#afe2ee" : night ? "#48528c" : east ? "#ffa781" : "#f47a60";
-		box(x, y, w, Y - y, face);
-		box(x + (light ? 0 : w - I(w / 3)), y, I(w / 3), Y - y, shade);
-		if (id === 1) {
-			box(x + 1, y - 2, w - 2, 2, face);
-			box(x + I(w / 2), y - (big ? 5 : 3), 1, big ? 4 : 2, face);
-			dot(x + I(w / 2), y - (big ? 6 : 4), red);
-		}
-		if (id === 2) {
-			for (let i = 0; i < w; i++) box(x + i, y - I(i / 2), 1, I(i / 2) + 1, face);
-		}
-		if (id === 3) for (let j = y + 2; j < Y; j += 3) box(x, j, w - 1, 1, co[7]);
-		box(x + (light ? w - 1 : 0), y, 1, Y - y, rim);
-		for (let j = y + 2; j < Y - 1; j += 2)
-			for (let i = x + 1; i < x + w - 1; i += 2) {
-				let on = hash(i, j + I((t + hash(i, j) * 90) / 4) * 37) > (day ? 0.93 : night ? 0.49 : 0.69);
-				dot(i, j, on ? (hash(j, i) > 0.68 ? "#ffefbb" : co[11]) : co[7]);
-			}
-		if (snow) box(x, y, w, 1, "#d4eaff");
-		if (near && ev === "December") for (let i = 0; i < w; i += 2) dot(x + i, y + 1, pal[(i + x) % 7]);
-	}
-	for (let o of p.front) building(...o, false);
-	let lamp =
-		ev === "Habs night"
-			? ["#ec263f", "#ffffff", "#386aff"][I(t * 0.7) % 3]
-			: ev === "Canada Day"
-				? I(t) % 2
-					? red
-					: white
-				: ev === "Halloween"
-					? I(t) % 2
-						? "#ff741e"
-						: "#b258ff"
-					: "hsl(" + ((I(t / 4) * 79 + 335) % 360) + ",96%,66%)";
-	let grey = day ? "#fcead3" : "#c6c6ea",
-		s = H >= 100 ? 2 : 1;
-	for (let y = P; y <= E; y++) {
-		let w = I(((y - P) / (E - P)) ** 1.8 * (big ? 4 : 2));
-		box(X - w - 1, y, 3 + 2 * w, 1, "#262439");
-		dot(X - w, y, grey);
-		dot(X + w, y, lamp);
-		if (w > 1) dot(X, y, co[9]);
-	}
-	line(X, A, X, P, grey);
-	for (let j = A + 2; j < P - 3; j += 3) dot(X, j, red);
-	if (big) {
-		box(X - 1, A + 7, 3, P - A - 7, "#736685");
-		box(X, A + 6, 1, P - A - 6, grey);
-	}
-	box(X - s, P - 4 * s, 2 * s + 1, 2 * s, grey);
-	box(X - s, P - 3 * s, 2 * s + 1, 1, lamp);
-	for (let [i, r, c] of [
-		[-2, 1, grey],
-		[-1, 3, grey],
-		[0, 4, lamp],
-		[1, 4, "#171735"],
-		[2, 3, lamp],
-		[3, 2, grey],
-	]) {
-		let y = P + i * s;
-		box(X - r * s, y, 2 * r * s + 1, s, c);
-		if (i === 1) for (let j = -3 * s; j <= 3 * s; j += 2) dot(X + j, y, "#ffda8a");
-	}
-	dot(X, A, I(t * 2) % 2 ? "#680d31" : "#ff5850");
-	for (let [x, y, w] of p.near) building(x, y, w, 0, true);
-	for (let i = -rx; i <= rx; i++) {
-		let f = M.sqrt(1 - (i * i) / (rx * rx)),
-			y = dy + ry - I(f * ry);
-		box(dx + i, y, 1, Y - y, "#26385a");
-		box(dx + i, y, 1, 1 + I(f * ry * 0.56), i < 0 ? "#859aca" : "#c6ccd9");
-		dot(dx + i, y, snow ? "#ffffff" : "#e9e0d6");
-		dot(dx + i, dy + ry + 1, i % 2 ? co[11] : "#476391");
-	}
-	for (let r of [-0.58, 0.35]) line(dx + r * rx, dy + 1, dx + r * rx * 1.4, dy + ry - 1, "#5a6b96");
-	box(0, Y - 2, W, 2, co[6]);
-	for (let i = 1; i < W; i += 3) dot(i, Y - 2, i % 2 ? gold : grey);
-	if (we === "Fog") for (let i = 0; i < 4; i++) box(0, Y * (0.45 + i * 0.12) + M.sin(t + i), W, Y * 0.11, "#dbcfe350");
-	grad(Y, H, [co[7], co[6], "#070e22"]);
-	let image = g.getImageData(0, 0, W, Y).data;
-	for (let j = 0; j < H - Y; j++) {
-		let shift = M.round(M.sin(j * 1.7 + t * 2) * (1 + j * 0.07));
-		for (let x = 0; x < W; x++) {
-			let i = 4 * ((Y - 1 - I(j * 1.4)) * W + clamp(x + shift, 0, W - 1));
-			if (hash(j, x) > 0.36) dot(x, Y + j, "rgba(" + image[i] + "," + image[i + 1] + "," + image[i + 2] + ",.32)");
-		}
-		if (j % 3 != 1) box(X + shift - (j % 3), Y + j, 1 + (j % 4), 1, lamp);
-		if (!day && j % 2) box(sx + shift - (j % 5), Y + j, 2 + (j % 6), 1, night ? "#b4b4db" : "#ffad60");
-		dot(I((j * 13 + t) % W), Y + j, co[7]);
-	}
-	if (snow || rain)
-		for (let i = 0; i < (W * H) / 57; i++)
-			box(
-				(hash(i, 55) * W + M.sin(t + i) * 2) % W,
-				(t * (snow ? 5 : 30) + hash(i, 34) * H) % H,
-				1,
-				snow ? 1 : 3,
-				snow ? white : "#91b5fd",
-			);
-	if ((ev === "Canada Day" && night) || ev === "New Year") fireworks();
-	const time = ["22:00", "06:15", "12:30", "19:45"][a - 1];
-	let clockX = clamp(X - 9, 1, W - 20);
-	for (const char of time) {
-		const rows = glyph(char);
-		for (let row = 0; row < 5; row++) {
-			for (let col = 0; col < 3; col++) {
-				if (Number(rows[row]) & (4 >> col)) dot(clockX + col, A - 8 + row, day ? "#102d53" : white);
-			}
-		}
-		clockX += 4;
-	}
+	box(4, 5, 2, 5, night ? gold : ice);
+	text("TORONTO", 10, 5, 1, ice);
+	text(timeIn(key), 40, 5, 1, ice);
 }
+export const SCENES = [
+	"night",
+	"sunrise",
+	"day",
+	"sunset",
+	"cloud",
+	"rain",
+	"snow",
+	"fog",
+	"storm",
+	"canada-day",
+	"halloween",
+	"december",
+	"new-year",
+	"habs-night",
+];

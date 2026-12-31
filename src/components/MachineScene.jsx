@@ -33,7 +33,7 @@ export default function MachineScene({ name, label }) {
 					SCENES[name]().then((make) => (now.scene = make(now.width))).catch(() => setFailed(true));
 				}
 				const now = state.current;
-				if (!now.scene?.ready()) return;
+				if (!now.scene) return;
 				if (!now.context) {
 					const canvas = root.current.firstElementChild;
 					[canvas.width, canvas.height] = [now.width, now.scene.height];
@@ -44,6 +44,9 @@ export default function MachineScene({ name, label }) {
 				now.last = seconds;
 				const spots = now.scene.draw(now.context, seconds - now.start);
 				root.current.parentElement.querySelectorAll("a").forEach((mark, i) => {
+					// Parts out of the picture have no spot.
+					mark.classList.toggle("away", !spots[i]);
+					if (!spots[i]) return;
 					mark.style.left = `${spots[i][0]}%`;
 					mark.style.top = `${spots[i][1]}%`;
 				});

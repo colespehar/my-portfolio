@@ -1,26 +1,42 @@
-import blocks from "../assets/projects/moving-blocks.png";
-import cross from "../assets/projects/moving-cross.png";
-import hockey from "../assets/projects/moving-hockey.png";
-import lava from "../assets/projects/moving-lava.png";
-import pong from "../assets/projects/moving-pong.png";
-import shooter from "../assets/projects/moving-shooter.png";
-import snake from "../assets/projects/moving-snake.png";
-import tiles from "../assets/projects/moving-tiles.png";
-import { drawFrame, isReady, load } from "../utils/recording.js";
 import { brush, fit, makeCanvas, makeWood, TAU, view } from "./brush.js";
-import { drawCanadiens } from "./canadiens.js";
-import { drawToronto, SCENES } from "./toronto.js";
+import { smooth } from "./pixels.js";
+import { drawScreen, drawSmall } from "./screens.js";
 
 const LOOP = 40; // Seconds before both frames are back where they started.
 const SPEED = 1.25;
 const FRAMES_EACH = 80;
 const FADE = 0.25;
 
-// Each frame's turn-taking: a recording, or "toronto" or "canadiens".
-const WALL = ["toronto", tiles, lava, blocks, hockey];
-const DESK = ["canadiens", snake, pong, "toronto", cross, shooter];
+// Early on, the picture cuts to the desk frame's final score, up close.
+const CLOSE_UP = { start: 3.3, length: 3 };
 
-const FRAMING = { height: 1200, scale: 1.45, centre: [1012, 432] };
+// Each frame's turn-taking.
+const WALL = [
+	"toronto-skyline",
+	"clock",
+	"number-tiles",
+	"falling-blocks",
+	"game-of-life",
+	"lava",
+	"hockey-card",
+	"team-card",
+	"pictures",
+	"maze",
+];
+const DESK = [
+	"montreal-canadiens",
+	"snake",
+	"toronto-skyline",
+	"lane-crosser",
+	"brick-breaker",
+	"paddle-rally",
+	"light-cycles",
+	"space-shooter",
+	"rain",
+	"hourglass",
+];
+
+const FRAMING = { height: 1200, scale: 1.42, centre: [1003, 425] };
 
 /** Which game is on `time` seconds in, and how far through it is. */
 function playing(time, games) {
@@ -34,14 +50,13 @@ function playing(time, games) {
 }
 
 /** An LED panel, redrawn only when its picture changes. */
-function makeScreen(desk, sheets) {
-	const pixels = makeCanvas(64, 128);
+function makeScreen(desk) {
+	const pixels = desk ? makeCanvas(32, 64) : makeCanvas(64, 128);
 	const lit = makeCanvas(384, 768);
-	const city = desk ? makeCanvas(32, 64) : makeCanvas(64, 128);
 	const p = pixels.getContext("2d");
 	const l = lit.getContext("2d");
-	const cityContext = city.getContext("2d", { willReadFrequently: true });
-	p.imageSmoothingEnabled = l.imageSmoothingEnabled = false;
+	const draw = desk ? drawSmall : drawScreen;
+	l.imageSmoothingEnabled = false;
 
 	// Dark lines between the lights. The desk has half as many, twice the size.
 	const size = desk ? 12 : 6;
@@ -59,14 +74,7 @@ function makeScreen(desk, sheets) {
 		show({ game, frame }) {
 			if (last === game + frame) return lit;
 			last = game + frame;
-			if (game === "toronto") {
-				drawToronto(cityContext, city.width, city.height, frame / 10, SCENES[Math.floor(frame / 20) % 4]);
-				p.drawImage(city, 0, 0, 64, 128);
-			} else if (game === "canadiens") {
-				drawCanadiens(p, frame);
-			} else {
-				drawFrame(p, sheets.get(game), frame);
-			}
+			draw(p, game, frame / 10);
 			l.globalAlpha = 1;
 			l.drawImage(pixels, 0, 0, 384, 768);
 			l.globalAlpha = 0.7;
@@ -91,8 +99,8 @@ function background(c, { linear, rect, glow, path, line, speckle }) {
 	// Where the wall meets the shelf.
 	path(
 		[
-			[-400, 776],
-			[2000, 632],
+			[-400, 802],
+			[2000, 658],
 			[2000, 1200],
 			[-400, 1200],
 		],
@@ -101,7 +109,7 @@ function background(c, { linear, rect, glow, path, line, speckle }) {
 			[1, "#0a1119"],
 		]),
 	);
-	line(-400, 776, 2000, 632, "#293940", 1);
+	line(-400, 802, 2000, 658, "#293940", 1);
 	speckle(...all, 0.24);
 	glow(975, 330, 460, "rgba(27,144,194,.11)");
 }
@@ -114,9 +122,7 @@ const spot = ({ x, y, shear, desk }, across, down) => [x + across + lean(desk) *
 /** The wall and desk arcades side by side, taking turns through their games. */
 export function makeArcade(width) {
 	const framing = fit(FRAMING, width);
-	const recordings = [...WALL, ...DESK].filter((game) => game !== "toronto" && game !== "canadiens");
-	const sheets = new Map(recordings.map((src) => [src, load(src)]));
-	const screens = [makeScreen(false, sheets), makeScreen(true, sheets)];
+	const screens = [makeScreen(false), makeScreen(true)];
 	const wood = makeWood();
 	const scene = view(framing, background);
 	let c, linear, rect, round, path, line, oval, shadow, glow;
@@ -232,54 +238,73 @@ export function makeArcade(width) {
 		}
 	}
 
+	/** The shadow under the desk frame. */
+	function floorShadow(x, y, width) {
+		c.save();
+		c.translate(x, y);
+		c.scale(1, 0.3);
+		glow(0, 0, width, "rgba(1,5,8,.85)");
+		c.restore();
+	}
+
+	/** Both frames, and the spots its numbers mark. */
+	function together(time) {
+		const turn = (time / LOOP) * TAU;
+		const pan = Math.sin(turn);
+		const sway = (1 - Math.cos(turn)) / 2;
+		const wall = {
+			x: 651 + 16 * pan,
+			y: 93 + 3 * sway,
+			w: 305,
+			h: 601,
+			shear: -0.03 + 0.013 * pan,
+			depth: 11 - 2 * sway,
+		};
+		const desk = {
+			x: 1095 + 29 * pan,
+			y: 294 - 7 * sway,
+			w: 224,
+			h: 449,
+			shear: 0.047 - 0.022 * pan,
+			depth: 13 + 2 * sway,
+			desk: true,
+		};
+
+		c.save();
+		c.transform(1, wall.shear, 0.035, 1, wall.x, wall.y);
+		shadow("rgba(1,7,12,.69)", 26, 9, 12);
+		round(0, 0, wall.w, wall.h, 6, "#a36d45");
+		c.restore();
+		floorShadow(1220 + 29 * pan, 759, 200);
+		cabinet(wall, screens[0], playing(time + 0.7, WALL));
+		cabinet(desk, screens[1], playing(time + 0.34, DESK));
+		return [spot(wall, 76, 370), spot(wall, wall.w + 40, 535), spot(wall, 12, 525), spot(desk, 112, 11)].map(
+			scene.percent,
+		);
+	}
+
+	/** Only the desk frame, so only its number has a spot. */
+	function closeUp(part) {
+		const push = smooth(part);
+		const [w, h] = [320 + 10 * push, 650 + 19 * push];
+		const desk = { x: 838 - 6 * push, y: 767 - h, w, h, shear: 0.032, depth: 17, desk: true };
+		floorShadow(993, 787, 250);
+		cabinet(desk, screens[1], { game: "montreal-canadiens", frame: 70, fade: 0 });
+		return [null, null, null, scene.percent(spot(desk, w / 2, 14))];
+	}
+
 	return {
 		height: framing.height,
-		ready: () => [...sheets.values()].every(isReady),
 		draw(context, seconds) {
 			if (c !== context) {
 				c = context;
 				({ linear, rect, round, path, line, oval, shadow, glow } = brush(c, framing.scale));
 			}
-			const time = (seconds * SPEED) % LOOP;
-			const turn = (time / LOOP) * TAU;
-			const pan = Math.sin(turn);
-			const sway = (1 - Math.cos(turn)) / 2;
-			const wall = {
-				x: 687 + 18 * pan,
-				y: 103 + 3 * sway,
-				w: 279,
-				h: 550,
-				shear: -0.03 + 0.013 * pan,
-				depth: 11 - 2 * sway,
-			};
-			const desk = {
-				x: 1111 + 36 * pan,
-				y: 390 - 8 * sway,
-				w: 172,
-				h: 351,
-				shear: 0.047 - 0.022 * pan,
-				depth: 13 + 2 * sway,
-				desk: true,
-			};
-
 			scene.begin(c);
-			// The wall frame's shadow, then the one under the desk frame.
-			c.save();
-			c.transform(1, wall.shear, 0.035, 1, wall.x, wall.y);
-			shadow("rgba(1,7,12,.69)", 26, 9, 12);
-			round(0, 0, wall.w, wall.h, 6, "#a36d45");
-			c.restore();
-			c.save();
-			c.translate(1247 + 36 * pan, 753);
-			c.scale(1, 0.32);
-			glow(0, 0, 160, "rgba(1,5,8,.85)");
-			c.restore();
-
-			cabinet(wall, screens[0], playing(time + 1, WALL));
-			cabinet(desk, screens[1], playing(time + 4.2, DESK));
-			return [spot(wall, 70, 330), spot(wall, wall.w + 40, 490), spot(wall, 12, 480), spot(desk, 86, 9)].map(
-				scene.percent,
-			);
+			const time = (seconds * SPEED) % (LOOP + CLOSE_UP.length);
+			const since = time - CLOSE_UP.start;
+			if (since < 0) return together(time);
+			return since < CLOSE_UP.length ? closeUp(since / CLOSE_UP.length) : together(time - CLOSE_UP.length);
 		},
 	};
 }

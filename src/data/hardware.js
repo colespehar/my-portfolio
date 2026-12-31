@@ -16,41 +16,6 @@ import plotterPen from "../assets/projects/plotter-pen.webp";
 import plotterPenSm from "../assets/projects/plotter-pen-720.webp";
 import plotterClip from "../assets/projects/plotter-clip.webp";
 import plotterClipSm from "../assets/projects/plotter-clip-720.webp";
-import blocks from "../assets/projects/screen-blocks.png";
-import snake from "../assets/projects/screen-snake.png";
-import life from "../assets/projects/screen-life.png";
-import canadiens from "../assets/projects/screen-canadiens.png";
-import cross from "../assets/projects/screen-cross.png";
-import maze from "../assets/projects/screen-maze.png";
-import sand from "../assets/projects/screen-sand.png";
-import lava from "../assets/projects/screen-lava.png";
-import toronto from "../assets/projects/screen-toronto.png";
-import cycles from "../assets/projects/screen-cycles.png";
-import tiles from "../assets/projects/screen-tiles.png";
-import rain from "../assets/projects/screen-rain.png";
-import hockey from "../assets/projects/screen-hockey.png";
-import team from "../assets/projects/screen-team.png";
-import clock from "../assets/projects/screen-clock.png";
-import pong from "../assets/projects/screen-pong.png";
-import shooter from "../assets/projects/screen-shooter.png";
-import pictures from "../assets/projects/screen-pictures.png";
-// Recordings of the same screens. Toronto and the Canadiens are drawn live.
-import hockeyMoving from "../assets/projects/moving-hockey.png";
-import teamMoving from "../assets/projects/moving-team.png";
-import clockMoving from "../assets/projects/moving-clock.png";
-import picturesMoving from "../assets/projects/moving-pictures.png";
-import blocksMoving from "../assets/projects/moving-blocks.png";
-import snakeMoving from "../assets/projects/moving-snake.png";
-import lifeMoving from "../assets/projects/moving-life.png";
-import pongMoving from "../assets/projects/moving-pong.png";
-import crossMoving from "../assets/projects/moving-cross.png";
-import mazeMoving from "../assets/projects/moving-maze.png";
-import sandMoving from "../assets/projects/moving-sand.png";
-import lavaMoving from "../assets/projects/moving-lava.png";
-import cyclesMoving from "../assets/projects/moving-cycles.png";
-import shooterMoving from "../assets/projects/moving-shooter.png";
-import tilesMoving from "../assets/projects/moving-tiles.png";
-import rainMoving from "../assets/projects/moving-rain.png";
 
 const row = (sm, md, alt) => ({
 	src: md,
@@ -79,6 +44,9 @@ const detail = (sm, lg, alt) => ({
 	alt,
 });
 
+const STILLS = import.meta.glob("../assets/projects/screen-*.png", { eager: true, import: "default" });
+const screen = (id, name) => ({ id, name, still: STILLS[`../assets/projects/screen-${id}.png`] });
+
 // Neither machine is built yet. The main pictures are drawings of the designs
 // (src/machines) and the details are renders of the CAD models. The
 // text says "designed to" or "will" for anything that has not been tested.
@@ -99,10 +67,10 @@ export const ARCADE = {
 			arcadeHero,
 			"Drawing of a large oak frame showing a pixel Toronto skyline, beside a small frame showing a Montréal Canadiens score",
 			[
-				{ x: 31.6, y: 49.9, label: "Wall Screen", text: "Four LED panels stacked into one screen, 64 × 128 lights." },
-				{ x: 50.9, y: 68.3, label: "Knob and Button", text: "Turn the knob to change games or move. Press the button to play or pause." },
-				{ x: 27.6, y: 68.2, label: "Oak Frame", text: "Solid oak on the front and all four sides." },
-				{ x: 64, y: 46.5, label: "Desk Version", text: "One panel, 32 × 64 lights, in a 3D-printed case with a wood-look finish." },
+				{ x: 30.5, y: 54.2, label: "Wall Screen", text: "Four LED panels stacked into one screen, 64 × 128 lights." },
+				{ x: 50.9, y: 72.8, label: "Knob and Button", text: "Turn the knob to change games or move. Press the button to play or pause." },
+				{ x: 26.2, y: 72.8, label: "Oak Frame", text: "Solid oak on the front and all four sides." },
+				{ x: 65.1, y: 36.4, label: "Desk Version", text: "One panel, 32 × 64 lights, in a 3D-printed case with a wood-look finish." },
 			]
 		),
 		standing: "The design is at revision L.8 and nothing is built yet. The wall frame’s software runs and passes its tests on a computer, but hasn’t run on the real electronics. Next is measuring real parts and printing a small test piece to check the fit.",
@@ -114,26 +82,27 @@ export const ARCADE = {
 		],
 		screens: {
 			title: "What It Shows",
-			text: "Sixteen of these were recorded from the wall frame’s own code, running on a computer, with the games playing themselves. The Toronto skyline and Montréal Canadiens screens are newer designs, drawn for this page. The hockey and team cards show whatever text you send them, so those and the Canadiens score are examples. Live scores aren’t connected yet.",
+			text: "Nineteen of its screens, drawn for this page. The scores, times and names on them are examples, and live scores aren’t connected yet.",
 			list: [
-				[toronto, "Toronto Skyline", undefined, "toronto"],
-				[hockey, "Hockey Card", hockeyMoving],
-				[canadiens, "Montréal Canadiens", undefined, "canadiens"],
-				[tiles, "Number Tiles", tilesMoving],
-				[snake, "Snake", snakeMoving],
-				[blocks, "Falling Blocks", blocksMoving],
-				[cross, "Lane Crosser", crossMoving],
-				[cycles, "Light Cycles", cyclesMoving],
-				[life, "Game of Life", lifeMoving],
-				[maze, "Maze", mazeMoving],
-				[lava, "Lava", lavaMoving],
-				[rain, "Rain", rainMoving],
-				[sand, "Hourglass", sandMoving],
-				[team, "Team Card", teamMoving],
-				[clock, "Clock", clockMoving],
-				[pong, "Pong", pongMoving],
-				[shooter, "Space Shooter", shooterMoving],
-				[pictures, "Pictures", picturesMoving],
+				screen("toronto-skyline", "Toronto Skyline"),
+				screen("montreal-canadiens", "Montréal Canadiens"),
+				screen("clock", "Clock"),
+				screen("number-tiles", "Number Tiles"),
+				screen("snake", "Snake"),
+				screen("falling-blocks", "Falling Blocks"),
+				screen("lane-crosser", "Lane Crosser"),
+				screen("brick-breaker", "Brick Breaker"),
+				screen("paddle-rally", "Paddle Rally"),
+				screen("light-cycles", "Light Cycles"),
+				screen("maze", "Maze"),
+				screen("space-shooter", "Space Shooter"),
+				screen("game-of-life", "Game of Life"),
+				screen("lava", "Lava"),
+				screen("rain", "Rain"),
+				screen("hourglass", "Hourglass"),
+				screen("hockey-card", "Hockey Card"),
+				screen("team-card", "Team Card"),
+				screen("pictures", "Picture Rotation"),
 			],
 		},
 		details: [
