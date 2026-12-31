@@ -166,7 +166,7 @@ h1 > span { display: block; white-space: nowrap; }
 .terminal .entry { margin-bottom: 22px; }
 .terminal.terminal .entry p + p:not(.yes) { margin-top: 10px; }
 .terminal.terminal .typed { color: var(--text); }
-.terminal .typed::before { content: "~ ❯ "; background: linear-gradient(90deg, var(--accent) 1.5ch, var(--pink) 0); background-clip: text; color: transparent; }
+.terminal .typed::before { content: "~ ❯ "; background: linear-gradient(90deg, var(--accent) 1.5ch, var(--pink) 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .terminal.terminal .yes { color: var(--yellow); }
 .terminal .known { color: var(--green); }
 .terminal .unknown { color: var(--red); }
@@ -364,12 +364,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .plate a.away:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .plate a:hover { background: var(--accent); color: var(--bg); }
 .callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; margin-top: 28px; padding: 0; list-style: none; counter-reset: part; }
-.callouts li { counter-increment: part; padding-left: 34px; position: relative; scroll-margin-top: 60vh; color: var(--muted); }
+.callouts li { counter-increment: part; padding-left: 34px; position: relative; scroll-margin-top: min(60vh, 100vh - 220px); color: var(--muted); }
 .callouts li::before { content: counter(part); position: absolute; left: 0; color: var(--accent); font-weight: 600; }
 .callouts li:target::before { color: var(--text); }
 .callouts b { display: block; color: var(--text); font-weight: 600; }
-figure img { height: auto; border-radius: 10px; }
-figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; }
 /* Pictures beside the text that explains them, on alternating sides. */
 .details { display: grid; gap: 56px; }
 .detail { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: center; }
@@ -406,7 +404,6 @@ th { color: var(--accent); font-weight: 600; }
 
 /* ---------- About ---------- */
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
-.about p + p { margin-top: 18px; }
 dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }
 dt { color: var(--accent); font-size: 18px; font-weight: 600; }
 dd { margin-top: 6px; color: var(--muted); font-size: 16px; }
@@ -419,7 +416,7 @@ dd { margin-top: 6px; color: var(--muted); font-size: 16px; }
 .interests li > div { width: 100%; max-width: 176px; aspect-ratio: 16 / 10; margin: 0 auto 16px; }
 .interests li svg { display: block; animation: appear .4s; }
 /* The ball rolls in from beyond the edge of the drawing. */
-.interests .golf { mask-image: linear-gradient(90deg, #000 80%, transparent); }
+.interests .golf { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
 /* The files' own colours, swapped for the site's: purple, white, dark grey and light grey.
    These are the values the player writes, which are rounded down. */
 .interests [fill^="rgb(16"] { fill: var(--accent); }
@@ -493,6 +490,7 @@ form .button { justify-self: start; }
 @media (max-width: 1180px) {
   h1 { font-size: 9.4vw; }
   .terminal { font-size: 15px; }
+  .terminal input { font-size: 16px; } /* iPhones zoom in on anything smaller. */
   .terminal li { display: block; }
   .terminal li span { display: block; }
 }
@@ -533,7 +531,6 @@ form .button { justify-self: start; }
   .terminal .entry { margin-bottom: 16px; }
   .terminal li { padding: 4px 0; }
   .terminal li span { line-height: 20px; }
-  .terminal input { font-size: 16px; }
   .terminal-log { padding: 20px 20px 8px; }
   .terminal-buttons { padding: 6px 8px 8px; gap: 0; }
   .terminal-buttons button { padding: 0 8px; font-size: 13px; }
@@ -542,6 +539,7 @@ form .button { justify-self: start; }
   .site-header nav { gap: 18px; }
   .site-header nav a { font-size: 15px; }
   .brand { font-size: 16px; }
+  .back-to-top.shown:not(.up) { visibility: hidden; opacity: 0; }
   .back-to-top { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
   .actions { gap: 12px; }
   .actions .button { padding: 16px 20px; }
@@ -574,7 +572,12 @@ form .button { justify-self: start; }
   .site-header .wrap { padding-block: 8px 2px; }
   .site-header nav { gap: 0; width: 100%; justify-content: space-between; } /* Under the name: five links do not fit beside it. */
 }
+@media (max-width: 389px) {
+  .terminal-buttons button { padding: 0 5px; }
+}
 @media (max-width: 350px) {
+  .terminal-buttons { padding-inline: 4px; }
+  .terminal-buttons button { padding: 0 4px; font-size: 12px; }
   .site-header nav a { font-size: 14px; }
   .actions { gap: 8px; }
   .actions .button { padding: 16px 10px; font-size: 15px; }

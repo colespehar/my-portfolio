@@ -12,6 +12,9 @@ const KEYS = {
 	ArrowRight: [1, 0], d: [1, 0],
 };
 
+// These would scroll the page away from the game.
+const SCROLLS = [" ", "PageUp", "PageDown", "Home", "End"];
+
 const hits = ([x, y], body) => x < 0 || y < 0 || x >= COLS || y >= ROWS || body.some((at) => at[0] === x && at[1] === y);
 
 /** The safe move that ends nearest the food. */
@@ -93,7 +96,7 @@ export default function Snake({ onEnd, demo, held }) {
 	const turn = (to) => {
 		if (demo) return;
 		const { turns, heading } = game.current;
-		const last = turns.at(-1) ?? heading;
+		const last = turns[turns.length - 1] ?? heading;
 		// Never straight back on itself, and never more than two turns ahead.
 		if (turns.length < 2 && last[0] !== -to[0] && last[0] !== to[0]) turns.push(to);
 	};
@@ -113,8 +116,10 @@ export default function Snake({ onEnd, demo, held }) {
 				onBlur={() => setPaused(true)}
 				onKeyDown={(e) => {
 					if (e.key === "Escape") onEnd(score);
-					const to = KEYS[e.key];
-					if (!to || e.ctrlKey || e.metaKey || e.altKey) return;
+					if (e.ctrlKey || e.metaKey || e.altKey) return;
+					if (!demo && SCROLLS.includes(e.key)) e.preventDefault();
+					const to = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; // Caps Lock may be on.
+					if (!to) return;
 					e.preventDefault();
 					turn(to);
 				}}

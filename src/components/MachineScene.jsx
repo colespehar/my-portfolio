@@ -20,43 +20,55 @@ export default function MachineScene({ name, label }) {
 	const state = useRef(null);
 	const [failed, setFailed] = useState(false);
 
-	const [paused, setPaused] = useAnimation(
-		root,
-		useCallback(
-			(seconds) => {
-				if (!state.current) {
-					const now = (state.current = {});
-					// Browsers from before 2023 can lack this; they keep the still.
-					if (!CanvasRenderingContext2D.prototype.roundRect) return setFailed(true);
-					// Sharp on this screen, and no bigger, so phones have less to draw.
-					now.width = Math.min(1920, Math.max(720, Math.round(root.current.clientWidth * window.devicePixelRatio)));
-					SCENES[name]().then((make) => (now.scene = make(now.width))).catch(() => setFailed(true));
-				}
-				const now = state.current;
-				if (!now.scene) return;
-				if (!now.context) {
-					const canvas = root.current.firstElementChild;
-					[canvas.width, canvas.height] = [now.width, now.scene.height];
-					now.context = canvas.getContext("2d", { alpha: false });
-					if (!now.context) return setFailed(true);
-					now.start = seconds;
-				} else if (seconds - now.last < FRAME) return;
-				now.last = seconds;
-				const plate = root.current.parentElement;
-				// Someone tabbing through the numbers needs every part in view.
-				const spots = now.scene.draw(now.context, seconds - now.start, !!plate.querySelector("a:focus-visible"));
-				plate.querySelectorAll("a").forEach((mark, i) => {
-					// Parts out of the picture have no spot.
-					mark.classList.toggle("away", !spots[i]);
-					if (!spots[i]) return;
-					mark.style.left = `${spots[i][0]}%`;
-					mark.style.top = `${spots[i][1]}%`;
-				});
-				root.current.classList.add("ready");
-			},
-			[name]
-		)
+	const draw = useCallback(
+		(seconds) => {
+			if (!state.current) {
+				const now = (state.current = {});
+				// Browsers from before 2023 can lack this; they keep the still.
+				if (!CanvasRenderingContext2D.prototype.roundRect) return setFailed(true);
+				// Sharp on this screen, and no bigger, so phones have less to draw.
+				now.width = Math.min(1920, Math.max(720, Math.round(root.current.clientWidth * window.devicePixelRatio)));
+				SCENES[name]().then((make) => (now.scene = make(now.width))).catch(() => setFailed(true));
+			}
+			const now = state.current;
+			if (!now.scene) return;
+			if (!now.context) {
+				const canvas = root.current.firstElementChild;
+				[canvas.width, canvas.height] = [now.width, now.scene.height];
+				now.context = canvas.getContext("2d", { alpha: false });
+				if (!now.context) return setFailed(true);
+				now.start = seconds;
+			} else if (seconds - now.last < FRAME) return;
+			now.last = seconds;
+			const plate = root.current.parentElement;
+			// Someone tabbing through the numbers needs every part in view.
+			const spots = now.scene.draw(now.context, seconds - now.start, !!plate.querySelector("a:focus-visible"));
+			plate.querySelectorAll("a").forEach((mark, i) => {
+				// Parts out of the picture have no spot.
+				mark.classList.toggle("away", !spots[i]);
+				if (!spots[i]) return;
+				mark.style.left = `${spots[i][0]}%`;
+				mark.style.top = `${spots[i][1]}%`;
+			});
+			root.current.classList.add("ready");
+		},
+		[name]
 	);
+	const [paused, setPaused] = useAnimation(root, draw);
+
+	// While paused, a number whose part is out of the picture has no place to show. Draw every part
+	// when someone tabs to a number, as happens when it is playing.
+	useEffect(() => {
+		if (!paused) return;
+		const { parentElement: plate } = root.current;
+		const reveal = (e) => {
+			if (!state.current?.context || !e.target.matches("a:focus-visible")) return;
+			state.current.last = -Infinity;
+			draw(root.current.played);
+		};
+		plate.addEventListener("focusin", reveal);
+		return () => plate.removeEventListener("focusin", reveal);
+	}, [paused, draw]);
 
 	useEffect(() => {
 		if (failed) setPaused(true);

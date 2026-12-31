@@ -48,15 +48,18 @@ const TOUR = [
 const INTRO = 7000;
 const IDLE = 15000;
 
+// Object.hasOwn and .at() would break this page in browsers from before 2022.
+const isCommand = (name) => Object.prototype.hasOwnProperty.call(COMMANDS, name);
 const CAN_CODE = /^cole\b.*\bcode$/;
 const tint = (text) => {
 	const name = text.trim().toLowerCase();
-	return Object.hasOwn(COMMANDS, name) || CAN_CODE.test(name) ? "known" : "unknown";
+	return isCommand(name) || CAN_CODE.test(name) ? "known" : "unknown";
 };
 
 /**
  * A terminal that answers a few commands about Cole. It works through them by itself until the
- * visitor uses it, and starts again once they have left it alone for a while.
+ * visitor uses it. It starts again once they have left it alone for a while, unless they ran a
+ * command, because it would replace the answer.
  */
 export default function Terminal({ paused }) {
 	const [lines, setLines] = useState([]);
@@ -75,12 +78,14 @@ export default function Terminal({ paused }) {
 	const hold = useRef(INTRO);
 	const hovered = useRef(false);
 	const used = useRef(0);
+	const asked = useRef(false);
 	const active = touring && seen && !paused;
 
 	useEffect(() => {
 		// Show the start of a long answer, not its end.
 		if (!lines.length || !log.current) return;
-		log.current.scrollTop = [...log.current.querySelectorAll(".entry")].at(-1).offsetTop - 20;
+		const entries = log.current.querySelectorAll(".entry");
+		log.current.scrollTop = entries[entries.length - 1].offsetTop - 20;
 		// Back to the prompt after a game, except on a touch screen, where that opens the keyboard.
 		if (played.current && window.matchMedia("(hover: hover)").matches) input.current.focus({ preventScroll: true });
 		played.current = false;
@@ -98,7 +103,7 @@ export default function Terminal({ paused }) {
 			setLines([]);
 			setCleared(true);
 		} else if (name === "snake") setGame((n) => n + 1);
-		else if (Object.hasOwn(COMMANDS, name)) answer(typed, React.createElement(COMMANDS[name]));
+		else if (isCommand(name)) answer(typed, React.createElement(COMMANDS[name]));
 		else if (CAN_CODE.test(name)) answer(typed, <p className="yes">Yes.</p>);
 		else answer(typed, <p>{typed}: command not found. Type help to see what works.</p>);
 	};
@@ -160,7 +165,7 @@ export default function Terminal({ paused }) {
 	useEffect(() => {
 		if (touring || game || value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		const timer = setInterval(() => {
-			if (hovered.current || Date.now() - used.current < IDLE || log.current?.contains(document.activeElement)) return;
+			if (asked.current || hovered.current || Date.now() - used.current < IDLE || log.current?.contains(document.activeElement)) return;
 			if (box.current.querySelector(":focus-visible")) return;
 			hold.current = 0;
 			setTouring(true);
@@ -183,6 +188,7 @@ export default function Terminal({ paused }) {
 	const pick = (name) => {
 		const unsent = touring ? "" : value;
 		takeOver();
+		asked.current = true;
 		if (name !== "snake") setGame(0);
 		run(name);
 		setValue(unsent);
@@ -195,10 +201,10 @@ export default function Terminal({ paused }) {
 		if (next === recall.current) return;
 		if (!recall.current) draft.current = value;
 		recall.current = next;
-		setValue(recall.current ? lines.at(-recall.current).typed : draft.current);
+		setValue(recall.current ? lines[lines.length - recall.current].typed : draft.current);
 	};
 
-	const shown = game ? "snake" : lines.length ? lines.at(-1).typed.toLowerCase() : cleared ? "" : "work";
+	const shown = game ? "snake" : lines.length ? lines[lines.length - 1].typed.toLowerCase() : cleared ? "" : "work";
 
 	return (
 		<div
@@ -248,6 +254,7 @@ export default function Terminal({ paused }) {
 						className="typed"
 						onSubmit={(e) => {
 							e.preventDefault();
+							if (value.trim()) asked.current = true;
 							run(value);
 						}}
 					>
@@ -258,6 +265,7 @@ export default function Terminal({ paused }) {
 							value={value}
 							onChange={(e) => {
 								takeOver();
+								recall.current = 0; // An edited line is a new draft.
 								setValue(e.target.value);
 							}}
 							onKeyDown={onKeyDown}
