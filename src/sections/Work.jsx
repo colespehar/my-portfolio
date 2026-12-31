@@ -6,7 +6,7 @@ import { FEATURED, WORK } from "../data/projects.js";
 
 function Card({ project, featured }) {
 	const { id, role, title, text, stack, drawing, image, film } = project;
-	const visual = drawing ? <Drawing name={drawing} /> : <Picture {...image} />;
+	const visual = drawing ? <Drawing name={drawing} /> : <Picture title={title} {...image} />;
 	return (
 		<article id={`work-${id}`} className={`card card-${id}${featured ? " featured" : ""}`}>
 			{!featured && visual}

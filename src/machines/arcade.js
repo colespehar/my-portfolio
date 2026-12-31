@@ -32,8 +32,8 @@ function shotAt(time) {
 }
 
 // Each frame's turn-taking.
-const WALL = ["toronto-skyline", "falling-blocks", "brick-breaker", "light-cycles"];
-const DESK = ["montreal-canadiens", "snake", "light-cycles", "toronto-skyline"];
+const WALL = ["toronto-skyline", "falling-blocks", "flights-overhead", "calendar"];
+const DESK = ["montreal-canadiens", "snake", "calendar", "toronto-skyline"];
 
 const FRAMING = { height: 1200, scale: 1.42, centre: [1003, 425] };
 
@@ -72,7 +72,7 @@ function makeScreen(desk) {
 		pixels,
 		show({ game, at, sky }) {
 			// The skyline is slow to draw and hardly moves.
-			const rate = game === "toronto-skyline" ? 10 : 30;
+			const rate = ["toronto-skyline", "calendar"].includes(game) ? 10 : 30;
 			const frame = Math.floor(at * rate);
 			const key = [game, frame, sky?.scene.label, sky?.amount].join();
 			if (key === last) return lit;

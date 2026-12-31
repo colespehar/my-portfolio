@@ -12,6 +12,8 @@ import plotterHeroMd from "../assets/projects/plotter-hero-960.webp";
 import plotterHeroSm from "../assets/projects/plotter-hero-480.webp";
 import plotterFront from "../assets/projects/plotter-front.webp";
 import plotterFrontMd from "../assets/projects/plotter-front-960.webp";
+import plotterCalendar from "../assets/projects/plotter-calendar.webp";
+import plotterCalendarMd from "../assets/projects/plotter-calendar-960.webp";
 import plotterPen from "../assets/projects/plotter-pen.webp";
 import plotterPenSm from "../assets/projects/plotter-pen-720.webp";
 import plotterClip from "../assets/projects/plotter-clip.webp";
@@ -56,7 +58,7 @@ export const ARCADE = {
 	status: "design",
 	title: "Living Arcade Frame",
 	stack: "C++, ESP32, LED matrix, CAD",
-	text: "A wood picture frame with an LED screen inside. It’s designed to play small arcade games, draw the Toronto skyline and tell the time.",
+	text: "A wood picture frame with an LED screen inside. It’s designed to play small arcade games, show the Toronto skyline, and display a calendar and flight information.",
 	image: { ...row(arcadeHeroSm, arcadeHeroMd, "Drawing of the wall and desk arcade frames"), clip: arcadeHover },
 	page: {
 		description: "An LED arcade in a picture frame, designed in a wall size and a desk size, with 22 games, animations and clocks. By Cole Spehar.",
@@ -82,14 +84,14 @@ export const ARCADE = {
 		],
 		screens: {
 			title: "What It Shows",
-			text: "Designs for six of its screens, drawn for this page rather than captured from its software. The scores and times on them are examples, and live scores aren’t connected yet.",
+			text: "Designs for six of its screens, drawn for this page rather than captured from its software. The calendar uses today’s date in Toronto. The hockey scores and the flights are examples, and live data isn’t connected yet.",
 			list: [
 				screen("toronto-skyline", "Toronto Skyline"),
 				screen("montreal-canadiens", "Montréal Canadiens"),
 				screen("falling-blocks", "Falling Blocks"),
 				screen("snake", "Snake"),
-				screen("brick-breaker", "Brick Breaker"),
-				screen("light-cycles", "Light Cycles"),
+				screen("calendar", "Toronto Calendar"),
+				screen("flights-overhead", "Flights Overhead"),
 			],
 		},
 		details: [
@@ -132,18 +134,27 @@ export const PLOTTER = {
 			plotterHero,
 			"Drawing of a whiteboard reading “cole can code.”, with a frame of metal rails around it and a tall beam across it that carries a marker",
 			[
-				{ x: 14.9, y: 80, label: "Moving Beam", text: "Two motors slide it left and right, one at the top and one at the bottom." },
-				{ x: 17.5, y: 34.8, label: "Pen Carriage", text: "A third motor runs it up and down the beam. Between drawings it parks in a dock that caps the marker, so it doesn’t dry out." },
+				{ x: 7, y: 79.2, label: "Moving Beam", text: "Two motors slide it left and right, one at the top and one at the bottom." },
+				{ x: 9.7, y: 34, label: "Pen Carriage", text: "A third motor runs the marker carriage up and down the beam." },
 				{ x: 76.6, y: 19.8, label: "Printed Clips", text: "Eight of them hook over the edge of the board, so the rails line up with it." },
 				{ x: 85.9, y: 33.8, label: "Controller", text: "Runs the motors, in a printed case at the right-hand side." },
+				{ x: 9.9, y: 57.4, label: "Marker Dock", text: "The cap in the left bay is designed to seal the marker tip between drawings." },
 			]
 		),
 		standing: "Everything is modelled except how it fixes to the wall, and nothing is built yet. Next is measuring the real whiteboard, then printing two small samples to check that the clips and the controller case fit.",
 		demo: {
 			title: "Watch It Draw",
-			text: "An animation of the planned motion. The beam goes left and right, the pen goes up and down along it, and between them they move the marker across the board.",
-			motion: "skyline",
-			image: hero(plotterFrontMd, plotterFront, "Drawing of the plotter from the front, with the Toronto skyline finished on its whiteboard", undefined, 1080),
+			text: "An animation of the planned motion. The marker leaves its dock, draws, and goes back. The calendar is this month’s, with past days checked off and today circled.",
+			drawings: [
+				{
+					label: "Toronto Skyline", motion: "skyline",
+					image: hero(plotterFrontMd, plotterFront, "Drawing of the plotter from the front, with the CN Tower, downtown Toronto and the waterfront on its whiteboard", undefined, 1080),
+				},
+				{
+					label: "Monthly Calendar", motion: "calendar", dated: true,
+					image: hero(plotterCalendarMd, plotterCalendar, "Drawing of the plotter from the front, with a month grid on its whiteboard", undefined, 1080),
+				},
+			],
 		},
 		specs: [
 			["Board", "48 × 36 inches"],

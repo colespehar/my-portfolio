@@ -1,3 +1,4 @@
+import { drawCalendar, drawFlights } from "./information.js";
 import { drawGame } from "./games.js";
 import { glyph, mod } from "./pixels.js";
 import { drawToronto, sceneAt, SCENES } from "./toronto.js";
@@ -85,6 +86,8 @@ function smallScoreboard(t) {
 /** Draws a screen as it is `t` seconds in. `sky` picks a Toronto; without one, it goes through a day. */
 export function drawScreen(context, id, t, sky) {
 	if (id === "toronto-skyline") drawToronto(context, t, sky ?? sceneAt(t, SCENES.slice(0, 4), 2, 0.54));
+	else if (id === "calendar") drawCalendar(context, t);
+	else if (id === "flights-overhead") drawFlights(context, t);
 	else if (id === "montreal-canadiens") {
 		ctx = context;
 		context.canvas.width === 64 ? scoreboard(t) : smallScoreboard(t);

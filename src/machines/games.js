@@ -1,15 +1,13 @@
 import { randomFrom } from "./brush.js";
-import { clamp, mod } from "./pixels.js";
+import { mod } from "./pixels.js";
 
 // The games play themselves. Each is worked out once, from a seed, so it goes
 // the same way every time. Changing a seed or a rule changes the stills too.
 
 const RED = "#ff3147";
-const BLUE = "#479eff";
 const GOLD = "#ffbd4a";
 const WHITE = "#fff5df";
 const MINT = "#68ffd6";
-const VIOLET = "#d691ff";
 const BLACK = "#030609";
 const GRID = "#0f1d27";
 
@@ -60,59 +58,6 @@ function playSnake(random, steps) {
 		}
 		snake = [head, ...(growing ? snake : snake.slice(0, -1))];
 		growing = Math.max(0, growing - 1);
-		return frame;
-	});
-}
-
-const ROWS = [RED, BLUE, GOLD, MINT, VIOLET, RED, BLUE, GOLD, MINT, VIOLET];
-const PADDLE = 60;
-
-/** The paddle follows the ball, on a field 32 x 64. */
-function playBreaker(random, steps) {
-	const gone = [50, 57, 58, 61, 65, 66, 67, 69, 70, 72, 73, 74, 75, 77, 78, 79]; // Partway through a game.
-	let bricks = Array.from({ length: ROWS.length * 8 }, (_, n) => !gone.includes(n));
-	let [x, y, dx, dy] = [10, 48, 1, -1];
-	let paddle = 10;
-	return Array.from({ length: steps }, () => {
-		const frame = { bricks, paddle, ball: [x, y] };
-		const wanted = x + random() * 4 - 2;
-		paddle = clamp(paddle + clamp(wanted - paddle, -2, 2), 3, 28);
-		x += dx;
-		y += dy;
-		if (x <= 0 || x >= 31) dx *= -1;
-		if (y <= 0) dy = 1;
-		if (y === PADDLE - 1) dy = -1;
-		const brick = Math.floor((y - 3) / 3) * 8 + Math.floor(x / 4);
-		if (bricks[brick]) {
-			bricks = bricks.map((left, n) => left && n !== brick);
-			dy *= -1;
-		}
-		return frame;
-	});
-}
-
-/** Two riders who can't cross a trail, on a field 32 x 64. The game stops at a crash. */
-function playCycles(random, steps) {
-	const riders = [
-		{ at: [6, 14], direction: 0 },
-		{ at: [25, 49], direction: 2 },
-	];
-	const taken = new Set();
-	let trails = [];
-	let crashed = false;
-	const free = (at, d) => !taken.has(String(move(at, d, 32, 64)));
-	return Array.from({ length: steps }, () => {
-		const frame = { trails };
-		riders.forEach((rider, side) => {
-			if (crashed) return;
-			const ways = [0, 1, 3].map((turn) => mod(rider.direction + turn, 4)).filter((d) => free(rider.at, d));
-			crashed = !ways.length;
-			if (crashed) return;
-			rider.direction = random() < 0.12 ? ways[Math.floor(random() * ways.length)] : ways[0];
-			rider.at = move(rider.at, rider.direction, 32, 64);
-			taken.add(String(rider.at));
-			trails = [...trails, [...rider.at, side]];
-		});
 		return frame;
 	});
 }
@@ -235,8 +180,6 @@ const game = (step, play, seed) => ({ step, frames: play(randomFrom(seed), Math.
 const GAMES = {
 	"falling-blocks": { step: 0.09, frames: playBlocks() },
 	snake: game(0.08, playSnake, 24),
-	"brick-breaker": game(0.025, playBreaker, 2027),
-	"light-cycles": game(0.05, playCycles, 2360),
 };
 
 /** Draws a game `t` seconds in, sized to the screen. */
@@ -248,29 +191,16 @@ export function drawGame(g, id, t) {
 	g.fillRect(0, 0, width, height);
 	if (id === "falling-blocks") return drawBlocks(g, frame);
 
-	const unit = width / (id === "snake" ? 16 : 32);
-	const cell = (x, y, color, w = 1, h = 1) => {
+	const unit = width / 16;
+	const cell = ([x, y], color) => {
 		g.fillStyle = color;
-		g.fillRect(Math.round(x * unit), Math.round(y * unit), w * unit, h * unit);
+		g.fillRect(x * unit, y * unit, unit, unit);
 	};
-	if (id === "brick-breaker") {
-		frame.bricks.forEach(
-			(left, n) => left && cell((n % 8) * 4, 3 + Math.floor(n / 8) * 3, ROWS[Math.floor(n / 8)], 3, 2),
-		);
-		cell(frame.paddle - 3, PADDLE, MINT, 7);
-		cell(...frame.ball, WHITE);
-		return;
-	}
 	g.fillStyle = GRID;
 	for (let x = width / 8; x < width; x += width / 8) g.fillRect(x, 0, 1, height);
 	for (let y = width / 8; y < height; y += width / 8) g.fillRect(0, y, width, 1);
-	if (id === "snake") {
-		frame.snake.forEach((at, n) => cell(...at, n ? MINT : WHITE));
-		cell(...frame.food, RED);
-	} else {
-		for (const [x, y, side] of frame.trails) cell(x, y, side ? GOLD : BLUE);
-		for (const [x, y] of frame.trails.slice(-2)) cell(x, y, WHITE);
-	}
+	frame.snake.forEach((at, n) => cell(at, n ? MINT : WHITE));
+	cell(frame.food, RED);
 }
 
 function drawBlocks(g, frame) {
