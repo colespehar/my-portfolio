@@ -394,7 +394,7 @@ figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; }
 }
 .moving { position: relative; }
 .moving > .motion-toggle { margin-top: 24px; }
-.screens { display: grid; grid-template-columns: repeat(7, 1fr); gap: 28px 24px; margin-top: 20px; padding: 0; list-style: none; }
+.screens { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 24px; margin-top: 20px; padding: 0; list-style: none; }
 .screen { position: relative; overflow: hidden; border: 1px solid var(--edge); border-radius: 6px; }
 .screen :is(img, canvas) { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .screen canvas { position: absolute; inset: 0; height: 100%; }
@@ -515,7 +515,6 @@ form .button { justify-self: start; }
   .did { grid-column: 2; }
   .row { grid-template-columns: 200px 1fr; gap: 6px 28px; }
   .detail, .detail:nth-child(even) { grid-template-columns: 1fr; gap: 20px; }
-  .screens { grid-template-columns: repeat(5, 1fr); }
   .detail:nth-child(even) img { order: 0; }
   .row .picture { grid-row: 1 / 4; }
   .row > :not(.picture) { grid-column: 2; }

@@ -78,10 +78,6 @@ export function footer(s, c = muted) {
 	box(4, 111, 56, 1, "#24374a");
 	centered(s, 117, 1, c);
 }
-export function lamp(x, y, c) {
-	box(x, y, 2, 2, c);
-	box(x + 1, y, 1, 1, ice);
-}
 export function tile(x, y, w, h, c, shine) {
 	box(x + 1, y, w - 2, h, c);
 	box(x, y + 1, w, h - 2, c);

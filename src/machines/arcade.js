@@ -11,30 +11,8 @@ const FADE = 0.25;
 const CLOSE_UP = { start: 3.3, length: 3 };
 
 // Each frame's turn-taking.
-const WALL = [
-	"toronto-skyline",
-	"clock",
-	"number-tiles",
-	"falling-blocks",
-	"game-of-life",
-	"lava",
-	"hockey-card",
-	"team-card",
-	"pictures",
-	"maze",
-];
-const DESK = [
-	"montreal-canadiens",
-	"snake",
-	"toronto-skyline",
-	"lane-crosser",
-	"brick-breaker",
-	"paddle-rally",
-	"light-cycles",
-	"space-shooter",
-	"rain",
-	"hourglass",
-];
+const WALL = ["toronto-skyline", "falling-blocks", "brick-breaker", "light-cycles"];
+const DESK = ["montreal-canadiens", "snake", "light-cycles", "toronto-skyline"];
 
 const FRAMING = { height: 1200, scale: 1.42, centre: [1003, 425] };
 
@@ -42,9 +20,13 @@ const FRAMING = { height: 1200, scale: 1.42, centre: [1003, 425] };
 function playing(time, games) {
 	const slot = LOOP / games.length;
 	const within = time % slot;
+	const game = games[Math.floor((time % LOOP) / slot)];
 	return {
-		game: games[Math.floor((time % LOOP) / slot)],
-		frame: Math.floor((FRAMES_EACH * within) / slot),
+		game,
+		// The hockey game is over before the close-up of its final score.
+		frame: Math.floor(
+			game === "montreal-canadiens" ? Math.min(FRAMES_EACH - 1, within * 20) : (FRAMES_EACH * within) / slot,
+		),
 		fade: 0.82 * Math.max(0, 1 - Math.min(within, slot - within) / FADE),
 	};
 }
