@@ -55,10 +55,10 @@ has either an `image` or a `drawing` (a component in `components/Drawings.jsx`).
 
 A personal project with a `page` gets its own page at `/projects/<id>/`. Its
 content is in `src/data/hardware.js`, or `website.js` for this site. Every page needs `hero`,
-`does`, `code` and `tools`; the other sections show only when they have content. It needs a 1200 × 630 share picture at
+`overview`, `skills`, `system`, `decisions`, `code` and `tools`; the other sections show only when they have content. It needs a 1200 × 630 share picture at
 `public/og/<id>.jpg`; the build stops with an error without one. The build also
-adds the page to `sitemap.xml`. Projects with `status: "design"` are listed under
-"On the Drawing Board"; take the status away once the project is built.
+adds the page to `sitemap.xml`. Projects with
+`kind: "Hardware Design"` are listed under that heading, and the rest under "Software".
 
 `website-hero*` and `public/og/website.jpg` are screenshots of the home page, so retake them
 when its first screen changes.

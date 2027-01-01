@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import MachineScene from "../components/MachineScene.jsx";
 import Screens from "../components/Screens.jsx";
-import Status from "../components/Status.jsx";
 
 /** Numbers on the picture match the list under it, so it works without JavaScript. */
 function Annotated({ callouts, motion, ...img }) {
@@ -58,28 +57,41 @@ function DrawingDemo({ drawings }) {
 	);
 }
 
+/** What goes in, what runs it and what comes out, left to right. */
+const System = ({ stages }) => (
+	<ol className="system">
+		{stages.map(([name, items]) => (
+			<li key={name}>
+				<h3>{name}</h3>
+				<ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
+			</li>
+		))}
+	</ol>
+);
+
 export default function ProjectPage({ project }) {
-	const { title, kind, status, text, stack, code: repo, page } = project;
-	const { hero, does, standing, specs, demo, screens, details, parts, code, tools } = page;
+	const { title, kind, text, code: repo, page } = project;
+	const { hero, skills, overview, system, demo, screens, details, decisions, specs, code, verification, parts, tools } = page;
 	return (
 		<article className="wrap project">
 			<a className="link" href="/#personal">All Projects</a>
 			<header>
-				<Status kind={kind} status={status} />
+				<p className="kind">{kind}</p>
 				<h1 className="h1-project">{title}</h1>
 				<p className="lead">{text}</p>
-				<p className="stack">{stack}</p>
 				{repo && <a className="link" href={repo} target="_blank" rel="noreferrer">See the Code on GitHub</a>}
 			</header>
 			<Annotated {...hero} motion={page.motion} />
-			<Section id="does" title="What It Does">
-				<Facts list={does} />
+			<Section id="overview" title="Overview">
+				<p className="lead">{overview}</p>
 			</Section>
-			{standing && (
-				<Section id="standing" title="Where It Stands">
-					<p className="lead">{standing}</p>
-				</Section>
-			)}
+			<Section id="skills" title="Skills Applied">
+				<Facts list={skills} />
+			</Section>
+			<Section id="system" title="System Design">
+				<p className="lead">{system.text}</p>
+				<System stages={system.stages} />
+			</Section>
 			{demo && (
 				<Section id="demo" title={demo.title}>
 					<p className="lead">{demo.text}</p>
@@ -93,7 +105,7 @@ export default function ProjectPage({ project }) {
 				</Section>
 			)}
 			{details && (
-				<Section id="how" title="How It Works">
+				<Section id="how" title="Mechanical Design">
 					<div className="details">
 						{details.map(({ title: name, text: body, image }) => (
 							<div className="detail" key={name}>
@@ -107,30 +119,44 @@ export default function ProjectPage({ project }) {
 					</div>
 				</Section>
 			)}
+			<Section id="decisions" title="Engineering Decisions">
+				<div className="decisions">
+					{decisions.map(([name, why]) => <div key={name}><h3>{name}</h3><p>{why}</p></div>)}
+				</div>
+			</Section>
 			{specs && (
-				<Section id="specs" title="Specs">
+				<Section id="specs" title="Specifications">
 					<Facts list={specs} />
 				</Section>
 			)}
+			<Section id="code" title="Software">
+				<dl className="code-list">
+					{code.map(([name, language, body]) => (
+						<div key={name}><dt>{name}<span>{language}</span></dt><dd>{body}</dd></div>
+					))}
+				</dl>
+			</Section>
+			{verification && (
+				<Section id="verification" title="Verification">
+					<p className="lead">{verification}</p>
+				</Section>
+			)}
 			{parts && (
-				<Section id="parts" title="Main Parts">
-					<table>
+				<Section id="parts" title="Components">
+					<table className="parts">
 						<thead><tr><th scope="col">Part</th><th scope="col">Quantity</th></tr></thead>
-						<tbody>
-							{parts.map(([part, quantity, use]) => (
-								<tr key={part}><td>{part}{use && <span className="use">{use}</span>}</td><td>{quantity}</td></tr>
-							))}
-						</tbody>
+						{parts.map(([group, list]) => (
+							<tbody key={group}>
+								<tr><th scope="rowgroup" colSpan={2}>{group}</th></tr>
+								{list.map(([part, quantity, use]) => (
+									<tr key={part}><td>{part}<span className="use">{use}</span></td><td>{quantity}</td></tr>
+								))}
+							</tbody>
+						))}
 					</table>
 				</Section>
 			)}
-			<Section id="code" title="The Code">
-				<dl className="code-list">
-					{code.list.map(([name, body]) => <div key={name}><dt>{name}</dt><dd>{body}</dd></div>)}
-				</dl>
-				{code.note && <p className="code-note">{code.note}</p>}
-			</Section>
-			<Section id="tools" title="Tools Used">
+			<Section id="tools" title="Tools">
 				<Facts list={tools} />
 			</Section>
 		</article>

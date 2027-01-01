@@ -10,7 +10,7 @@ export const WEBSITE = {
 	kind: "Web",
 	title: "This Website",
 	stack: "React, Vite, Canvas, plain CSS",
-	text: "The site you’re on, with a terminal you can type in and machines that draw themselves in the browser.",
+	text: "A prerendered React site with a working terminal and two machines animated live in the browser.",
 	code: "https://github.com/colespehar/my-portfolio",
 	image: {
 		src: heroMd,
@@ -22,7 +22,7 @@ export const WEBSITE = {
 		position: "0 50%",
 	},
 	page: {
-		description: "How colecantcode.dev is made: what it does, the code behind it and the tools used. By Cole Spehar.",
+		description: "How colecantcode.dev is designed and built: architecture, engineering decisions, code and tools. By Cole Spehar.",
 		imageAlt: ALT,
 		hero: {
 			src: hero,
@@ -38,26 +38,40 @@ export const WEBSITE = {
 				{ x: 82, y: 93, label: "Pattern", text: "Bikes, watches and golf clubs, all one small repeating SVG." },
 			],
 		},
-		does: [
-			["Shows My Work", "Work, personal projects and experience, with short films and a page for each bigger project."],
-			["Draws Machines Live", "The arcade frame and the plotter are drawn by code as you watch, not played from a video."],
-			["Loads Fast", "Every page arrives as finished HTML, so you can read it before any JavaScript does."],
-			["Works for Everyone", "Captions on the films, keyboard controls, and no motion for people who turn it off."],
+		skills: [
+			["Front End", "React components, hand-written CSS and responsive layouts"],
+			["Graphics", "Canvas animation, SVG and pixel art"],
+			["Performance", "Prerendered HTML, inlined styles and code loaded on demand"],
+			["Accessibility", "Keyboard controls, captions and reduced-motion support"],
 		],
-		code: {
-			list: [
-				["Terminal.jsx and Snake.jsx", "The home page terminal, its commands and its game."],
-				["src/machines", "JavaScript and Canvas. Draws the arcade, its screens, the plotter and everything the plotter writes."],
-				["src/data", "The words, parts and pictures for every project. Adding a project mostly means adding to these files."],
-				["postbuild.mjs", "Node.js. Turns each page into its own HTML file, with its styles and share picture, and updates the sitemap."],
-				["global.css", "All of the styling, written by hand with no UI library."],
+		overview: "The goal was a portfolio that shows how I work as well as what I’ve made. It had to be quick to read, work without a mouse or sound, and be simple to extend. It’s built in React without a UI library, and the animations, the terminal and the page-building step are all custom code.",
+		system: {
+			text: "Each page is rendered to HTML when the site is built, so there is no server to run. React takes over once the page is on screen.",
+			stages: [
+				["Content", ["Project data files", "React components", "Pictures and films"]],
+				["Build", ["Vite bundles the code", "Node script renders each page", "Checks stop a broken build"]],
+				["Browser", ["Finished HTML shows first", "React adds interaction", "Canvas scenes load when needed"]],
 			],
 		},
+		decisions: [
+			["Render Ahead of Time", "Visitors can read a page before any JavaScript arrives, and search engines and link previews get complete content."],
+			["Draw, Don’t Record", "The machines on the project pages are drawn by code. They stay sharp on any screen and can show live details, such as today’s date."],
+			["Keep Content Out of the Layout", "Projects live in data files and share one page template, so adding one doesn’t mean designing another page."],
+			["Design for Every Visitor", "Long animations can be paused, films have captions, and motion stops for anyone whose device asks for less."],
+		],
+		code: [
+			["Terminal.jsx", "React", "A terminal with commands, history and a demo that gives way as soon as a visitor types."],
+			["Snake.jsx", "React, Canvas", "The game inside the terminal, which can also play itself."],
+			["src/machines", "JavaScript, Canvas", "Draws the arcade, its screens, the plotter and every line the plotter writes."],
+			["useAnimation.js", "React hook", "Runs an animation only while it is on screen, and handles pausing and reduced motion."],
+			["postbuild.mjs", "Node.js", "Writes each page’s HTML, styles and link preview, and updates the sitemap."],
+		],
+		verification: "ESLint checks the code. The build stops with a clear error if a home page section fails to render, a share picture is missing or the contact form isn’t set up, so those mistakes are caught before they can be published.",
 		tools: [
-			["Libraries", "React 19 and Lottie, for the three drawings under Interests"],
-			["Build", "Vite, Node.js and ESLint"],
-			["Services", "GitHub for the code, Porkbun for hosting and Formspree for the contact form"],
-			["AI Help", "Claude Code, for building and reviewing changes"],
+			["Languages", "JavaScript, CSS, HTML"],
+			["Libraries", "React 19, Lottie"],
+			["Build", "Vite, Node.js, ESLint"],
+			["Services and AI", "GitHub, Porkbun, Formspree and Claude Code"],
 		],
 	},
 };
