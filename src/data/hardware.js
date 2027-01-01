@@ -192,8 +192,8 @@ export const ARCADE = {
 		tools: [
 			["Languages", "C++, Python, JavaScript"],
 			["Firmware", "Arduino framework, HUB75 DMA display library"],
-			["CAD and Making", "CadQuery, STEP and STL, PETG printing, oak and metal"],
-			["AI Assistance", "Claude and ChatGPT, for drafting and reviewing revisions"],
+			["CAD", "CadQuery, with STEP and STL export"],
+			["Materials", "Oak, metal and 3D-printed PETG"],
 		],
 	},
 };
