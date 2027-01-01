@@ -340,15 +340,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .row .picture { aspect-ratio: 3 / 2; border-radius: 8px; }
 .row-links { display: flex; justify-content: end; gap: 20px; white-space: nowrap; }
 
-/* ---------- Project status ---------- */
+/* ---------- Project groups ---------- */
 .group + .group { margin-top: 56px; }
 .group-name { margin-bottom: 14px; color: var(--accent); font-size: 18px; }
 .rows h4 { font-size: 20px; font-weight: 600; line-height: 1.12; letter-spacing: -.022em; }
 .rows h4 a { text-decoration: none; }
 .rows h4 a:hover { color: var(--accent); }
-.status { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; color: var(--muted); font-size: 15px; }
-.state { color: var(--text); }
-.state-design { color: var(--accent); }
 
 /* ---------- Project pages ---------- */
 .project.wrap { padding-top: 32px; padding-bottom: 96px; }
@@ -356,8 +353,26 @@ html:has(dialog[open]) { overflow: hidden; }
 .project > section { padding: 0; margin-top: 88px; }
 .h1-project { margin: 14px 0 22px; font-size: clamp(42px, 7vw, 96px); line-height: .95; text-wrap: balance; }
 .lead { max-width: 34em; font-size: 20px; line-height: 1.55; }
-.project header .stack { margin-top: 14px; }
+.kind { color: var(--accent); font-weight: 600; }
 .project dl { margin-top: 0; }
+.project .code-list { display: block; padding-top: 0; }
+.code-list > div { display: grid; grid-template-columns: 4fr 8fr; gap: 4px 32px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.code-list dd { margin-top: 0; }
+.code-list dt span { display: block; color: var(--muted); font-size: 15px; font-weight: 400; }
+/* Three boxes joined by arrows. */
+.system { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; margin-top: 28px; padding: 0; list-style: none; }
+.system > li { position: relative; padding: 24px; background: var(--surface); border: 1px solid var(--edge); border-radius: 14px; }
+.system > li + li::before { content: ""; position: absolute; top: 50%; left: -36px; width: 13px; height: 13px; border: solid var(--accent); border-width: 3px 3px 0 0; transform: translateY(-50%) rotate(45deg); }
+.system h3 { color: var(--accent); font-size: 20px; }
+.system ul { margin-top: 12px; padding: 0; list-style: none; }
+.system ul li { padding: 7px 0; }
+.system ul li + li { border-top: 1px solid var(--line); }
+.decisions { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 56px; }
+.decisions > div { padding-top: 20px; border-top: 1px solid var(--line); }
+.decisions h3 { font-size: 22px; }
+.decisions p { max-width: 34em; margin-top: 10px; color: var(--muted); }
+.parts tbody th:last-child { width: auto; padding-top: 32px; color: var(--text); font-size: 19px; }
+.use { display: block; color: var(--muted); font-size: 16px; }
 .plate { position: relative; }
 .plate img { height: auto; border-radius: 20px; }
 .lead + .plate { margin-top: 24px; }
@@ -572,6 +587,9 @@ form .button { justify-self: start; }
   .did { margin-top: 6px; }
   .row .picture { grid-row: auto; aspect-ratio: 16 / 9; margin-bottom: 6px; }
   dl { grid-template-columns: 1fr; gap: 20px; }
+  .code-list > div, .decisions { grid-template-columns: 1fr; }
+  .system { grid-template-columns: 1fr; gap: 44px; }
+  .system > li + li::before { top: -32px; left: 50%; transform: translateX(-50%) rotate(135deg); }
   .interests ul { gap: 16px; }
   :is(th, td):last-child { width: 45%; }
   .project > section { margin-top: 64px; }
