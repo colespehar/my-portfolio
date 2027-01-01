@@ -7,6 +7,8 @@ import arcadeLayers from "../assets/projects/arcade-layers.webp";
 import arcadeLayersSm from "../assets/projects/arcade-layers-720.webp";
 import arcadeBack from "../assets/projects/arcade-back.webp";
 import arcadeBackSm from "../assets/projects/arcade-back-720.webp";
+import arcadeDesk from "../assets/projects/arcade-desk.webp";
+import arcadeDeskSm from "../assets/projects/arcade-desk-720.webp";
 import plotterHero from "../assets/projects/plotter-hero.webp";
 import plotterHeroMd from "../assets/projects/plotter-hero-960.webp";
 import plotterHeroSm from "../assets/projects/plotter-hero-480.webp";
@@ -48,6 +50,8 @@ const detail = (sm, lg, alt) => ({
 
 const STILLS = import.meta.glob("../assets/projects/screen-*.png", { eager: true, import: "default" });
 const screen = (id, name) => ({ id, name, still: STILLS[`../assets/projects/screen-${id}.png`] });
+const MODES = import.meta.glob("../assets/projects/mode-*.png", { eager: true, import: "default" });
+const mode = (id, name) => ({ name, src: MODES[`../assets/projects/mode-${id}.png`] });
 
 // Both are design projects. The main pictures are drawings (src/machines) and the details
 // are renders of the CAD models. Keep to "designed to" or a stated target for anything
@@ -57,7 +61,7 @@ export const ARCADE = {
 	kind: "Hardware Design",
 	title: "Living Arcade Frame",
 	stack: "C++, ESP32, LED matrix, electronics, CAD",
-	text: "An oak picture frame with a 64 × 128 LED display inside, designed to run games, animations, clocks and live information.",
+	text: "An oak picture frame with a 64 × 128 LED display inside, designed to run games, animations, timers and a clock.",
 	image: { ...row(arcadeHeroSm, arcadeHeroMd, "Drawing of the wall and desk arcade frames"), clip: arcadeHover },
 	page: {
 		description: "An LED arcade in a picture frame, designed in a wall size and a desk size, with 22 games, animations and clocks. By Cole Spehar.",
@@ -75,29 +79,33 @@ export const ARCADE = {
 			]
 		),
 		skills: [
-			["Embedded Software", "C++ for the ESP32, with 22 display modes and a test suite"],
-			["Electronics", "LED matrix panels, microcontrollers and physical controls"],
-			["Mechanical Design", "A load-bearing metal frame inside an oak case, modelled in CAD"],
-			["Graphics", "Pixel art and animation for a very small screen"],
+			["Embedded Software", "C++ firmware for the ESP32, with 22 modes, saved settings and a USB console"],
+			["Software Testing", "Simulated hardware, so the firmware can be run and tested on a computer"],
+			["Mechanical Design", "An oak and metal wall frame and a 3D-printed desk case, modelled in CAD"],
+			["Electronics", "LED matrix panels, signal buffering, microcontrollers and physical controls"],
 		],
-		overview: "The goal was an arcade that belongs on a living room wall. It had to look like furniture, work with one knob and one button, and have something worth looking at when nobody is playing. I designed it in two sizes, a wall frame and a desk version, and wrote the software for the wall frame in C++.",
+		overview: "The goal was an arcade that belongs on a living room wall. It had to look like furniture, work with one knob and one button, and have something worth looking at when nobody is playing. I designed it in two sizes, an oak wall frame and a 3D-printed desk version. Each has its own controller, and the wall frame has its own C++ firmware.",
 		system: {
-			text: "One microcontroller reads the controls, runs the current mode and draws every frame to the display.",
+			text: "On the wall frame, one microcontroller reads the controls, runs the current mode and redraws the whole display.",
 			stages: [
-				["Inputs", ["Knob: change mode or move", "Button: play or pause"]],
-				["Controller", ["ESP32", "C++ software with 22 modes"]],
-				["Display", ["Four 64 × 32 LED panels", "Driven as one 64 × 128 screen"]],
+				["Inputs", ["Knob: change mode, move, set brightness", "Button: play, pause or open settings", "USB: typed commands and pictures", "Wi-Fi: the time of day"]],
+				["Controller", ["ESP32-WROOM-32", "C++ firmware with 22 modes", "Settings saved in flash memory"]],
+				["Display", ["Buffer board: 3.3 V signals to 5 V", "Four 64 × 32 LED panels in a chain", "Driven as one 64 × 128 screen"]],
 			],
 		},
 		specs: [
 			["Display", "64 × 128 on the wall, 32 × 64 on the desk"],
 			["Wall Frame", "420 × 740 × 80 mm"],
 			["Desk Frame", "218 × 421 × 65 mm"],
-			["Modes", "22 games, animations and clocks"],
+			["Modes", "22 games, animations, timers and message cards"],
+			["Frame Rate Target", "30 frames a second"],
+			["Orientation", "Designed for portrait or landscape"],
+			["Brightness", "Four steps, a night limit and sleep hours"],
+			["Clock", "Set over Wi-Fi, or by hand over USB"],
 		],
 		screens: {
-			title: "What It Shows",
-			text: "Six of the screen designs, redrawn in JavaScript for this page. The calendar uses today’s date in Toronto, and the scores and flights are sample data.",
+			title: "Screen Concepts",
+			text: "Six designs for the display, animated in JavaScript for this page. The calendar uses today’s date in Toronto, and the scores and flights are sample data.",
 			list: [
 				screen("toronto-skyline", "Toronto Skyline"),
 				screen("montreal-canadiens", "Montréal Canadiens"),
@@ -110,47 +118,82 @@ export const ARCADE = {
 		details: [
 			{
 				title: "Oak Outside, Metal Inside",
-				text: "The wall frame comes apart in layers: oak face, oak sides, LED panels, metal frame and back cover. The metal frame is meant to carry the weight, so the oak only has to look good.",
+				text: "The wall frame comes apart in layers: oak face, oak sides, LED panels, metal frame and back cover. Two uprights and five crossbars are meant to carry the weight, so the oak only has to look good.",
 				image: detail(arcadeLayersSm, arcadeLayers, "Render of the wall frame pulled apart into its layers"),
 			},
 			{
 				title: "Room Behind the Screen",
-				text: "Four screen panels sit on metal rails, with space behind them for the electronics and wiring. The back cover comes off, and its vents sit clear of the rails.",
+				text: "The four LED panels mount on eight metal bars, with space behind them for the electronics and wiring. The back cover comes off, and its 46 vents sit clear of the metal frame.",
 				image: detail(arcadeBackSm, arcadeBack, "Render of the wall frame from behind with the cover off, showing its metal rails"),
+			},
+			{
+				title: "A Desk Case in Printable Pieces",
+				text: "The desk case is too tall for a 256 mm printer, so it splits into four corners and a two-part back. Recessed plates join the corners, and the nuts for the back sit in printed pockets. Two bars hold the LED panel, and the controls share one plate on the side.",
+				image: detail(arcadeDeskSm, arcadeDesk, "Render of the desk case pulled apart: four corners with a wood-look face, two feet, the control plate, the LED panel, its two bars and the vented back"),
 			},
 		],
 		decisions: [
 			["Separate Strength from Looks", "The metal frame is designed to take the weight. The oak carries no load, so it can be shaped purely for how it looks."],
-			["Develop Without the Hardware", "The wall frame’s software also runs on a computer, so modes can be written and tested without loading them onto a board each time."],
-			["Never a Blank Screen", "Left alone, the games play themselves. The frame stays interesting as a picture, not only as an arcade."],
-			["Two Controls", "One knob and one button cover every mode, so there is nothing to learn and the frame still looks like a picture frame."],
+			["Keep the Games Apart from the Hardware", "The games, menus and drawing code never touch a pin. The same code runs on the ESP32 or on a computer, where it can be tested without a board."],
+			["Stay Dark Until Ready", "The display is designed to stay switched off until the firmware has checked its panel layout and started the driver. The first picture is a dim test pattern."],
+			["Turn the Frame, Not the Controls", "Portrait or landscape, the knob and button stay in the same spot on the frame. The firmware rotates the picture instead, so no moving parts are needed."],
+			["Never Miss a Turn", "Drawing a full frame takes time, so the firmware also reads the knob between rows. If it misses a step, it lines itself up again at the next click."],
+			["Never a Blank Screen", "Left alone, the games play themselves. An abandoned game goes back to its demo, and automatic mode changes the picture every 30 seconds."],
 		],
+		frames: {
+			text: "These six are the firmware’s own output: frames saved from the wall frame’s C++ code running on a computer.",
+			list: [
+				mode("cycles", "Light Cycles"),
+				mode("tiles", "2048"),
+				mode("hourglass", "Hourglass"),
+				mode("crosser", "Lane Crosser"),
+				mode("bricks", "Brick Breaker"),
+				mode("sorting", "Sorting"),
+			],
+		},
 		code: [
-			["Wall frame software", "C++", "Runs all 22 modes, from games to animations and clocks, and draws them to the display."],
-			["Test suite", "C++", "Checks the software on a computer, without the electronics."],
-			["Screen drawings", "JavaScript", "Redraws the frame and its screens on this page, one light at a time, with the Canvas API."],
+			["ArcadeCore.h", "C++", "All 22 modes, the pixel font, the menu, the timers, and the logic that reads the knob and button. It makes no hardware calls."],
+			["ArcadeFrame.ino", "C++, Arduino", "Connects the core to the ESP32: LED driver, controls, saved settings, Wi-Fi clock and a USB command console."],
+			["OrientationMap.h", "C++", "Turns each pixel for portrait or landscape, then finds the right light on the right panel."],
+			["HardwareConfig.h", "C++", "Keeps the pins, panel order and brightness limit in one place, and stops a build that would switch on the display with the wrong board."],
+			["Firmware tests", "C++, Python", "Programs that play the games, press the buttons, and make the storage and Wi-Fi fail on purpose."],
+			["picture_commands.py", "Python, Pillow", "Shrinks any picture to 16 × 32 pixels and turns it into commands for the USB console."],
+			["rebuild.py", "Python, CadQuery", "Regenerates the revised case parts and back cover, and stops if a part is invalid or a clearance fails."],
+			["Workshop guide", "HTML, JavaScript", "A single-file guide with 52 narrated video lessons, parts lists and a measurement record."],
+			["Screen concepts", "JavaScript", "Draws the frame and its screens on this page, one light at a time, with the Canvas API."],
 		],
+		verification: "The firmware is tested on a computer, with stand-ins for the display, controls, storage and Wi-Fi. One program runs 63 checks on the rules of the games and menus. Another maps every pixel through 1,544 combinations of rotation and panel layout. The CAD script measures clearances between parts. It now checks every vent too, because an earlier version of the wall frame’s back cover had all of its vents blocked by the metal behind it.",
 		parts: [
 			["Display", [
 				["LED panel, 64 × 32, 5 mm spacing", "4 wall, 1 desk", "Tile together into one screen"],
-				["Smoked acrylic", "1 wall", "Front sheet"],
+				["Smoked acrylic, 3 mm", "1 wall", "Front sheet, 340 × 660 mm"],
+				["Clear acrylic, 1 mm", "1 desk", "Front sheet"],
 			]],
 			["Electronics", [
-				["ESP32 board", "1 wall", "Runs the wall frame"],
-				["Adafruit MatrixPortal S3", "1 desk", "Runs the desk frame"],
+				["ESP32-WROOM-32 board", "1 wall", "Runs the wall frame"],
+				["Buffer board", "1 wall", "Steps the ESP32’s signals up for the panels"],
+				["Adafruit MatrixPortal S3", "1 desk", "Controller for the desk frame"],
 				["Knob and button", "1 set each", "Change modes, move, play and pause"],
+				["5 V, 6 A power supply", "1 desk", "Powers the desk frame’s LED panel"],
 			]],
-			["Structure", [
-				["Metal frame", "1 wall", "Holds the panels and carries the weight"],
-				["Oak face and sides", "1 set wall", "The visible case"],
-				["Printed case corners", "4 desk", "Form the desk version’s case"],
+			["Wall Structure", [
+				["Metal frame", "1", "Two uprights and five crossbars that carry the weight"],
+				["Metal panel bar", "8", "Two behind each LED panel"],
+				["Oak face and sides", "8 pieces", "The visible case, with mitred corners"],
+			]],
+			["Desk Structure", [
+				["Printed case corner", "4", "Form the case and hold the front sheet"],
+				["Printed joint plate", "4", "Join the corners from behind"],
+				["Printed support bar", "2", "Hold the LED panel"],
+				["Printed back cover", "1, in two halves", "Vented, and comes off as one panel"],
+				["Printed foot", "2", "Move to another side for landscape"],
 			]],
 		],
 		tools: [
-			["Languages", "C++, JavaScript"],
-			["Hardware", "ESP32, Adafruit MatrixPortal S3"],
-			["Design", "CAD modelling and rendering"],
-			["Materials", "Oak, metal and 3D-printed parts"],
+			["Languages", "C++, Python, JavaScript"],
+			["Firmware", "Arduino framework, HUB75 DMA display library"],
+			["CAD and Making", "CadQuery, STEP and STL, PETG printing, oak and metal"],
+			["AI Assistance", "Claude and ChatGPT, for drafting and reviewing revisions"],
 		],
 	},
 };
@@ -207,12 +250,6 @@ export const PLOTTER = {
 				},
 			],
 		},
-		does: [
-			["Fits Around a Board", "Rails clip to the edges of a 48 × 36 inch whiteboard."],
-			["Moves a Marker", "Three motors and toothed belts will carry it left, right, up and down."],
-			["Lifts and Presses", "A small servo and springs put the tip on the board and take it off."],
-			["Parks Itself", "Between drawings the marker will go back to a dock at the left-hand side."],
-		],
 		specs: [
 			["Board", "1219 × 914 mm (48 × 36 inches)"],
 			["Accuracy Target", "±0.3 mm on a 100 mm square"],

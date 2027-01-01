@@ -6,9 +6,9 @@ import Screens from "../components/Screens.jsx";
 function Annotated({ callouts, motion, ...img }) {
 	return (
 		<div className="annotated">
-			<div className={motion ? "plate" : "plate still"}>
+			<div className="plate">
 				<img {...img} fetchPriority="high" />
-				{motion && <MachineScene name={motion} label="the main picture" />}
+				<MachineScene name={motion} label="the main picture" />
 				{callouts.map(({ x, y, label }, i) => (
 					<a key={label} href={`#part-${i + 1}`} aria-label={`${i + 1}: ${label}`} style={{ left: `${x}%`, top: `${y}%` }}>{i + 1}</a>
 				))}
@@ -70,8 +70,8 @@ const System = ({ stages }) => (
 );
 
 export default function ProjectPage({ project }) {
-	const { title, kind, text, code: repo, page } = project;
-	const { hero, skills, overview, system, demo, screens, details, decisions, specs, code, verification, parts, tools } = page;
+	const { title, kind, text, page } = project;
+	const { hero, skills, overview, system, demo, screens, details, decisions, specs, frames, code, verification, parts, tools } = page;
 	return (
 		<article className="wrap project">
 			<a className="link" href="/#personal">All Projects</a>
@@ -79,7 +79,6 @@ export default function ProjectPage({ project }) {
 				<p className="kind">{kind}</p>
 				<h1 className="h1-project">{title}</h1>
 				<p className="lead">{text}</p>
-				{repo && <a className="link" href={repo} target="_blank" rel="noreferrer">See the Code on GitHub</a>}
 			</header>
 			<Annotated {...hero} motion={page.motion} />
 			<Section id="overview" title="Overview">
@@ -130,6 +129,19 @@ export default function ProjectPage({ project }) {
 				</Section>
 			)}
 			<Section id="code" title="Software">
+				{frames && (
+					<>
+						<p className="lead">{frames.text}</p>
+						<ul className="screens frames">
+							{frames.list.map(({ name, src }) => (
+								<li key={name}>
+									<div className="screen"><img src={src} alt="" width="64" height="128" loading="lazy" /></div>
+									<span>{name}</span>
+								</li>
+							))}
+						</ul>
+					</>
+				)}
 				<dl className="code-list">
 					{code.map(([name, language, body]) => (
 						<div key={name}><dt>{name}<span>{language}</span></dt><dd>{body}</dd></div>

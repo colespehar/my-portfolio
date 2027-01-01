@@ -1,5 +1,4 @@
 import { ARCADE, PLOTTER } from "./hardware.js";
-import { WEBSITE } from "./website.js";
 import dashboard from "../assets/dashboard.webp";
 import dashboardSm from "../assets/dashboard-768.webp";
 import dashboardClip from "../assets/clips/dashboard.mp4";
@@ -123,7 +122,6 @@ export const PERSONAL = [
 		text: "Reads a Call of Duty minimap in real time to track movement, deaths and objectives.",
 		image: thumb(minimapXs, null, minimap, 634, 582, "The minimap tracker labelling players, deaths and the hill"),
 	},
-	WEBSITE,
 ];
 
 // The four projects the terminal on the first screen lists.

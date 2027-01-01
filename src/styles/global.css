@@ -354,7 +354,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .h1-project { margin: 14px 0 22px; font-size: clamp(42px, 7vw, 96px); line-height: .95; text-wrap: balance; }
 .lead { max-width: 34em; font-size: 20px; line-height: 1.55; }
 .kind { color: var(--accent); font-weight: 600; }
-.project header .link { display: inline-block; margin-top: 18px; }
 .project dl { margin-top: 0; }
 .project .code-list { display: block; padding-top: 0; }
 .code-list > div { display: grid; grid-template-columns: 4fr 8fr; gap: 4px 32px; padding: 16px 0; border-bottom: 1px solid var(--line); }
@@ -376,7 +375,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .use { display: block; color: var(--muted); font-size: 16px; }
 .plate { position: relative; }
 .plate img { height: auto; border-radius: 20px; }
-.plate.still img { border: 1px solid var(--line); }
 .lead + .plate { margin-top: 24px; }
 .drawing-demo-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 14px; }
 .drawing-demo-choices button {
@@ -425,6 +423,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .screen { position: relative; overflow: hidden; border: 1px solid var(--edge); border-radius: 6px; }
 .screen :is(img, canvas) { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .screen canvas { position: absolute; inset: 0; height: 100%; }
+.frames { margin: 28px 0 40px; }
 .screens span { display: block; margin-top: 8px; color: var(--muted); font-size: 15px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); text-align: left; }
