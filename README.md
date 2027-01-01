@@ -63,7 +63,7 @@ adds the page to `sitemap.xml`. Projects with
 The main pictures of the arcade and the plotter are drawn by the code in
 `src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`,
 `plotter-front*` and `plotter-calendar*` are stills of its first frame, so retake
-them after changing it. `mode-*.png` are frames saved from the arcade's own C++ firmware. The detail pictures are renders of the CAD models. The
+them after changing it. The detail pictures are renders of the CAD models. The
 skyline in `arcade-layers*` is a frame of `toronto.js` laid over the render.
 `screens.js`, `toronto.js`, `games.js` and `information.js` there draw the arcade's
 screens, and `screen-*.png` are their stills. The two calendar stills have no

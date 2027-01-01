@@ -423,7 +423,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .screen { position: relative; overflow: hidden; border: 1px solid var(--edge); border-radius: 6px; }
 .screen :is(img, canvas) { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .screen canvas { position: absolute; inset: 0; height: 100%; }
-.frames { margin: 28px 0 40px; }
 .screens span { display: block; margin-top: 8px; color: var(--muted); font-size: 15px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); text-align: left; }

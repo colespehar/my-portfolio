@@ -71,7 +71,7 @@ const System = ({ stages }) => (
 
 export default function ProjectPage({ project }) {
 	const { title, kind, text, page } = project;
-	const { hero, skills, overview, system, demo, screens, details, decisions, specs, frames, code, verification, parts, tools } = page;
+	const { hero, skills, overview, system, demo, screens, details, decisions, specs, code, verification, parts, tools } = page;
 	return (
 		<article className="wrap project">
 			<a className="link" href="/#personal">All Projects</a>
@@ -129,19 +129,6 @@ export default function ProjectPage({ project }) {
 				</Section>
 			)}
 			<Section id="code" title="Software">
-				{frames && (
-					<>
-						<p className="lead">{frames.text}</p>
-						<ul className="screens frames">
-							{frames.list.map(({ name, src }) => (
-								<li key={name}>
-									<div className="screen"><img src={src} alt="" width="64" height="128" loading="lazy" /></div>
-									<span>{name}</span>
-								</li>
-							))}
-						</ul>
-					</>
-				)}
 				<dl className="code-list">
 					{code.map(([name, language, body]) => (
 						<div key={name}><dt>{name}<span>{language}</span></dt><dd>{body}</dd></div>

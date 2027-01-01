@@ -50,8 +50,6 @@ const detail = (sm, lg, alt) => ({
 
 const STILLS = import.meta.glob("../assets/projects/screen-*.png", { eager: true, import: "default" });
 const screen = (id, name) => ({ id, name, still: STILLS[`../assets/projects/screen-${id}.png`] });
-const MODES = import.meta.glob("../assets/projects/mode-*.png", { eager: true, import: "default" });
-const mode = (id, name) => ({ name, src: MODES[`../assets/projects/mode-${id}.png`] });
 
 // Both are design projects. The main pictures are drawings (src/machines) and the details
 // are renders of the CAD models. Keep to "designed to" or a stated target for anything
@@ -140,17 +138,6 @@ export const ARCADE = {
 			["Never Miss a Turn", "Drawing a full frame takes time, so the firmware also reads the knob between rows. If it misses a step, it lines itself up again at the next click."],
 			["Never a Blank Screen", "Left alone, the games play themselves. An abandoned game goes back to its demo, and automatic mode changes the picture every 30 seconds."],
 		],
-		frames: {
-			text: "These six are the firmware’s own output: frames saved from the wall frame’s C++ code running on a computer.",
-			list: [
-				mode("cycles", "Light Cycles"),
-				mode("tiles", "2048"),
-				mode("hourglass", "Hourglass"),
-				mode("crosser", "Lane Crosser"),
-				mode("bricks", "Brick Breaker"),
-				mode("sorting", "Sorting"),
-			],
-		},
 		code: [
 			["ArcadeCore.h", "C++", "All 22 modes, the pixel font, the menu, the timers, and the logic that reads the knob and button. It makes no hardware calls."],
 			["ArcadeFrame.ino", "C++, Arduino", "Connects the core to the ESP32: LED driver, controls, saved settings, Wi-Fi clock and a USB command console."],
