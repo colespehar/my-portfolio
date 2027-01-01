@@ -308,7 +308,7 @@ export const PLOTTER = {
 			["Languages", "Python, JavaScript, HTML"],
 			["CAD", "CadQuery, with STEP and STL export"],
 			["Making", "3D printing in PETG and carbon-fibre PETG"],
-			["Control and Review", "FluidNC firmware, and Claude agents for the design review"],
+			["Motion Control", "FluidNC firmware and G-code"],
 		],
 	},
 };
