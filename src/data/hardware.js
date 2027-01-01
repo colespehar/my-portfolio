@@ -127,7 +127,7 @@ export const ARCADE = {
 			{
 				title: "A Desk Case in Printable Pieces",
 				text: "The desk case is too tall for a 256 mm printer, so it splits into four corners and a two-part back. Recessed plates join the corners, and the nuts for the back sit in printed pockets. Two bars hold the LED panel, and the controls share one plate on the side.",
-				image: detail(arcadeDeskSm, arcadeDesk, "Render of the desk case pulled apart: four corners with a wood-look face, two feet, the control plate, the LED panel, its two bars and the vented back"),
+				image: detail(arcadeDeskSm, arcadeDesk, "Render of the desk case pulled apart: four corners with a wood-look face, two feet, the control plate, the LED panel showing a Canadiens score, its two bars and the vented back"),
 			},
 		],
 		decisions: [

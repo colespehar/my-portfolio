@@ -65,6 +65,7 @@ The main pictures of the arcade and the plotter are drawn by the code in
 `plotter-front*` and `plotter-calendar*` are stills of its first frame, so retake
 them after changing it. The detail pictures are renders of the CAD models. The
 skyline in `arcade-layers*` is a frame of `toronto.js` laid over the render.
+`arcade-desk*` shows the desk hockey screen from `screens.js`.
 `screens.js`, `toronto.js`, `games.js` and `information.js` there draw the arcade's
 screens, and `screen-*.png` are their stills. The two calendar stills have no
 date on them, so they don't go stale; the pages draw today's over them.
