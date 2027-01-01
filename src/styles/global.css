@@ -357,9 +357,16 @@ html:has(dialog[open]) { overflow: hidden; }
 .h1-project { margin: 14px 0 22px; font-size: clamp(42px, 7vw, 96px); line-height: .95; text-wrap: balance; }
 .lead { max-width: 34em; font-size: 20px; line-height: 1.55; }
 .project header .stack { margin-top: 14px; }
+.project header .link { display: inline-block; margin-top: 18px; }
 .project dl { margin-top: 0; }
+.project .code-list { display: block; padding-top: 0; }
+.code-list > div { display: grid; grid-template-columns: 4fr 8fr; gap: 4px 32px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.code-list dd { margin-top: 0; }
+.code-note { max-width: 42em; margin-top: 20px; }
+.use { display: block; color: var(--muted); font-size: 16px; }
 .plate { position: relative; }
 .plate img { height: auto; border-radius: 20px; }
+.plate.still img { border: 1px solid var(--line); }
 .lead + .plate { margin-top: 24px; }
 .drawing-demo-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 14px; }
 .drawing-demo-choices button {
@@ -572,6 +579,7 @@ form .button { justify-self: start; }
   .did { margin-top: 6px; }
   .row .picture { grid-row: auto; aspect-ratio: 16 / 9; margin-bottom: 6px; }
   dl { grid-template-columns: 1fr; gap: 20px; }
+  .code-list > div { grid-template-columns: 1fr; }
   .interests ul { gap: 16px; }
   :is(th, td):last-child { width: 45%; }
   .project > section { margin-top: 64px; }

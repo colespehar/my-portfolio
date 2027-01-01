@@ -76,6 +76,12 @@ export const ARCADE = {
 			]
 		),
 		standing: "The design is at revision L.8 and nothing is built yet. The wall frame’s software runs and passes its tests on a computer, but hasn’t run on the real electronics. Next is measuring real parts and printing a small test piece to check the fit.",
+		does: [
+			["Plays Games", "Falling Blocks, Snake and others. Left alone, they’re designed to play themselves."],
+			["Shows a Scene", "The Toronto skyline, animations and clocks."],
+			["Keeps You Posted", "A calendar, hockey scores and flights overhead, once live data is connected."],
+			["Fits Two Places", "A large oak frame for the wall and a small printed one for a desk."],
+		],
 		specs: [
 			["Wall Size", "420 × 740 × 80 mm"],
 			["Desk Size", "218 × 421 × 65 mm"],
@@ -107,12 +113,26 @@ export const ARCADE = {
 			},
 		],
 		parts: [
-			["LED panel, 64 × 32, 5 mm spacing", "4 for the wall, 1 for the desk"],
-			["ESP32 board", "1 for the wall"],
-			["Adafruit MatrixPortal S3", "1 for the desk"],
-			["Knob and button", "1 set each"],
+			["LED panel, 64 × 32, 5 mm spacing", "4 for the wall, 1 for the desk", "The screen"],
+			["ESP32 board", "1 for the wall", "Runs the wall frame"],
+			["Adafruit MatrixPortal S3", "1 for the desk", "Runs the desk frame"],
+			["Knob and button", "1 set each", "Changes games, moves, plays and pauses"],
 			["Printed case corners", "4 for the desk"],
 			["Smoked acrylic", "1 sheet for the wall"],
+		],
+		code: {
+			list: [
+				["Wall frame software", "C++. All 22 modes: games, animations and clocks."],
+				["Tests", "Run the wall frame’s software on a computer, without the electronics."],
+				["Drawings on this page", "JavaScript. The moving picture and the six screens above are drawn live in the browser."],
+			],
+			note: "Still to come: running it on the real boards and connecting live scores and flights.",
+		},
+		tools: [
+			["Software", "C++ for the frame, JavaScript and Canvas for this page"],
+			["Electronics", "ESP32 and Adafruit MatrixPortal S3 boards"],
+			["Design", "CAD models of both frames"],
+			["Making", "Oak for the wall frame, 3D printing for the desk one"],
 		],
 	},
 };
@@ -141,7 +161,7 @@ export const PLOTTER = {
 				{ x: 9.9, y: 57.4, label: "Marker Dock", text: "The cap in the left bay is designed to seal the marker tip between drawings." },
 			]
 		),
-		standing: "Everything is modelled except how it fixes to the wall, and nothing is built yet. Next is measuring the real whiteboard, then printing two small samples to check that the clips and the controller case fit.",
+		standing: "The design is at revision B.5 and nothing is built yet. A full review of it found 16 serious problems, mostly printed parts that don’t fit their screws or would hit bought parts the model leaves out. How it fixes to the wall isn’t designed yet either. Next is fixing those, then measuring the real whiteboard and printing two small samples to check the fit.",
 		demo: {
 			title: "Watch It Draw",
 			text: "An animation of the planned motion. The marker leaves its dock, draws, and goes back. The calendar is this month’s, with past days checked off and today circled.",
@@ -156,16 +176,22 @@ export const PLOTTER = {
 				},
 			],
 		},
+		does: [
+			["Fits Around a Board", "Rails clip to the edges of a 48 × 36 inch whiteboard."],
+			["Moves a Marker", "Three motors and toothed belts will carry it left, right, up and down."],
+			["Lifts and Presses", "A small servo and springs put the tip on the board and take it off."],
+			["Parks Itself", "Between drawings the marker will go back to a dock at the left-hand side."],
+		],
 		specs: [
 			["Board", "48 × 36 inches"],
 			["Motors", "3 steppers and a small servo"],
 			["Controller", "V1 Engineering Jackpot3"],
-			["Parts So Far", "About $984 before tax, with 5 items still to be priced"],
+			["Parts So Far", "About C$984 before tax and shipping, with 5 items still to be priced"],
 		],
 		details: [
 			{
 				title: "A Spring Does the Pressing",
-				text: "A small servo squeezes a spring, and the spring holds the marker against the board. Two more springs are there to pull it away again, so losing power should lift the pen instead of leaving a dot.",
+				text: "A small servo squeezes a spring, and the spring holds the marker against the board. Two more springs are there to lift it when the power goes off, instead of leaving a dot. The review showed that the springs picked so far would hold the marker off the board for good, so new ones have to be chosen.",
 				image: detail(plotterPenSm, plotterPen, "Render of the pen carriage: a marker in an orange printed holder, with springs and a blue servo"),
 			},
 			{
@@ -175,15 +201,33 @@ export const PLOTTER = {
 			},
 		],
 		parts: [
-			["Aluminium rail, 1500 mm", "5"],
-			["Wheel kit", "3"],
-			["NEMA 17 stepper motor", "3"],
-			["6 mm drive belt", "10 m"],
-			["MG90S servo", "1"],
-			["Limit switch", "3"],
-			["Jackpot3 controller", "1"],
-			["Printed rim clip", "8"],
-			["Wood backer", "2"],
+			["Aluminium V-slot rail, 1500 mm", "5", "The frame, and the beam that crosses the board"],
+			["Wheel kit", "3", "Roll the beam along the rails and the pen along the beam"],
+			["NEMA 17 stepper motor", "3", "Two move the beam, one moves the pen"],
+			["6 mm drive belt", "10 m", "Connects the motors to what they move"],
+			["MG90S servo", "1", "Presses the marker down"],
+			["Spring", "3", "One presses the marker, two lift it"],
+			["Limit switch", "3", "Tell the controller where its starting corner is"],
+			["Jackpot3 controller", "1", "Runs the motors and the servo"],
+			["24 V power supply", "1", "Powers the controller and motors"],
+			["Printed rim clip", "8", "Line the rails up with the board"],
+			["Wood backer", "2", "Sit behind the top and bottom rails"],
+		],
+		code: {
+			list: [
+				["model.py", "Python. Reads the measurements, draws the clips, backers, dock base and controller case, and puts the whole machine together in 3D."],
+				["15 part scripts", "Python. They draw the moving machine’s printed parts, such as the pen carrier, servo mount and belt clamps."],
+				["motion.py", "Python. Places the motors, belts, wheels and beam for any pen position."],
+				["review.py and verify.py", "Python. Move the machine through set positions to look for collisions, and reopen the exported files to check them."],
+				["Build guide", "HTML and JavaScript, in one file. Twelve short video lessons, a price list that adds itself up and a place to record measurements."],
+			],
+			note: "Not written yet: the controller’s settings, and the software that turns a picture into pen moves. The drawings on this page are JavaScript animations.",
+		},
+		tools: [
+			["Design", "Python and CadQuery, which draws 3D parts from code"],
+			["3D Printing", "PETG plastic, with carbon-fibre PETG for the plate that carries the pen"],
+			["Motor Control", "FluidNC, the open-source firmware the controller runs"],
+			["Review", "Claude AI agents, which checked the parts, code and guide"],
 		],
 	},
 };

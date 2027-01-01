@@ -22,7 +22,7 @@ function Row({ id, title, kind, status, stack, text, image, film, demo, code, pa
 			<p>{text}</p>
 			{(film || demo || code || url) && (
 				<div className="row-links">
-					{url && <a className="link" href={url} aria-label={`See the Design: ${title}`}>See the Design</a>}
+					{url && <a className="link" href={url} aria-label={`Breakdown of ${title}`}>Breakdown</a>}
 					{film && <FilmLink {...film} title={title} />}
 					{demo && (
 						<a className="link" href={demo} target="_blank" rel="noreferrer" aria-label={`Try It: ${title}`}>Try It</a>

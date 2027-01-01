@@ -40,7 +40,7 @@ src/
   pages/        ProjectPage.jsx, the layout of a project's own page
   machines/     the arcade and the plotter, drawn live on a canvas
   sections/     Work, Experience, Personal, About, Contact
-  data/         projects.js (all projects), hardware.js (the hardware ones), profile.js (jobs and skills)
+  data/         projects.js (all projects), hardware.js and website.js (the ones with pages), profile.js (jobs and skills)
   hooks/        useScrollFrame.js
   styles/       global.css
   assets/       images (WebP) and fonts
@@ -54,10 +54,14 @@ has either an `image` or a `drawing` (a component in `components/Drawings.jsx`).
 ### Project pages
 
 A personal project with a `page` gets its own page at `/projects/<id>/`. Its
-content is in `src/data/hardware.js`. It needs a 1200 × 630 share picture at
+content is in `src/data/hardware.js`, or `website.js` for this site. Every page needs `hero`,
+`does`, `code` and `tools`; the other sections show only when they have content. It needs a 1200 × 630 share picture at
 `public/og/<id>.jpg`; the build stops with an error without one. The build also
 adds the page to `sitemap.xml`. Projects with `status: "design"` are listed under
 "On the Drawing Board"; take the status away once the project is built.
+
+`website-hero*` and `public/og/website.jpg` are screenshots of the home page, so retake them
+when its first screen changes.
 
 The main pictures of the arcade and the plotter are drawn by the code in
 `src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`,
