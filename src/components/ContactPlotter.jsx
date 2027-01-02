@@ -1,212 +1,209 @@
 import React, { useEffect, useRef, useState } from "react";
 import MotionToggle from "./MotionToggle.jsx";
-import { SKYLINE } from "../machines/skyline-plot.js";
+import { paintStroke, planContactDrawing } from "../machines/contact-form-plot.js";
 
-const VIEW_X = 96;
-const VIEW_Y = 85;
-const VIEW_WIDTH = 737;
-const VISIBLE_FRACTION = 0.35;
-const RUN_MS = 6400;
+const VISIBLE_FRACTION = 0.18;
+const RUN_MS = 10100;
 
-const interpolate = (from, to, at) => ({
-  x: from.x + (to.x - from.x) * at,
-  y: from.y + (to.y - from.y) * at,
-});
-
-function buildMoves(paths) {
-  const moves = [];
-  let duration = 0;
-  let previous;
-  function add(weight, to, stroke) {
-    duration += weight;
-    moves.push({ end: duration, from: previous, to, stroke });
-    previous = to;
-  }
-  for (const path of paths) {
-    const length = path.getTotalLength();
-    const start = path.getPointAtLength(0);
-    const end = path.getPointAtLength(length);
-    const travel = previous ? Math.hypot(start.x - previous.x, start.y - previous.y) : 175;
-    add(13 + travel * 0.24, start);
-    add(7 + length, end, { path, length });
-  }
-  add(260);
-  return { moves, duration };
-}
-
-/** Draws once as it scrolls into view. Once it has finished, play draws it again. */
-export default function ContactPlotter({ dock }) {
-  const [paused, setPaused] = useState(true);
-  const toggle = useRef(null);
+export default function ContactPlotter({ card, dock, form }) {
+  const [controls, setControls] = useState(null);
+  const actions = useRef(null);
   const drawing = useRef(null);
+  const guides = useRef(null);
+  const strokes = useRef(null);
   const mechanism = useRef(null);
 
   useEffect(() => {
-    const board = drawing.current;
+    const canvas = drawing.current;
+    const guideLayer = guides.current;
+    const inkLayer = strokes.current;
     const machine = mechanism.current;
     const station = dock.current;
-    const card = station.closest(".contact-plotter");
+    const panel = card.current;
+    const contactForm = form.current;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const paths = board.querySelectorAll(".contact-skyline-ink path");
-    let geometry;
-    let pose = null; // Where the pen is, or null when it is parked.
-
-    function measure() {
-      const art = board.getBoundingClientRect();
-      const frame = card.getBoundingClientRect();
-      const cap = station.getBoundingClientRect();
-      const scale = art.width / VIEW_WIDTH;
-      const x = art.left - frame.left;
-      const y = art.top - frame.top;
-      const dockX = cap.left - frame.left + cap.width / 2;
-      const dockY = cap.top - frame.top + 9;
-      geometry = {
-        x, y, scale,
-        parked: { x: VIEW_X + (dockX - x) / scale, y: VIEW_Y + (dockY - y) / scale },
-      };
-      machine.style.setProperty("--art-top", `${Math.max(12, y - 14)}px`);
-    }
-
-    function paint(point, lifted) {
-      pose = point;
-      const { x, y, scale } = geometry;
-      machine.style.setProperty("--plotter-x", `${x + (point.x - VIEW_X) * scale}px`);
-      machine.style.setProperty("--plotter-y", `${y + (point.y - VIEW_Y) * scale}px`);
-      machine.style.setProperty("--pen-lift", lifted ? "-5px" : "0px");
-    }
-
-    function park() {
-      paint(geometry.parked, false);
-      pose = null;
-    }
-
-    measure();
-    park();
-
-    const { moves, duration } = buildMoves(paths);
+    let autoPending = !preference.matches;
+    let visible = false;
+    let ready = false;
+    let held = false;
+    let disposed = false;
+    let plan;
+    let drawnSize;
     let request = 0;
     let elapsed = 0;
     let previousFrame;
     let step = 0;
-    let complete = true;
-    let held = false;
+
+    function panelSize() {
+      const { width, height } = panel.getBoundingClientRect();
+      return `${width} ${height}`;
+    }
+
+    function dockPosition() {
+      const cap = station.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      return { x: cap.left + cap.width / 2 - bounds.left, y: cap.top + 9 - bounds.top };
+    }
+
+    function paint({ x, y }, lifted) {
+      machine.style.setProperty("--plotter-x", `${x}px`);
+      machine.style.setProperty("--plotter-y", `${y}px`);
+      machine.style.setProperty("--pen-lift", lifted ? "-5px" : "0px");
+    }
+
+    function finish(updateControls = true) {
+      cancelAnimationFrame(request);
+      for (const group of plan?.groups ?? []) group.element.classList.remove("plot-pending");
+      guideLayer.replaceChildren();
+      inkLayer.replaceChildren();
+      plan = undefined;
+      held = false;
+      delete station.dataset.drawing;
+      paint(dockPosition(), false);
+      if (updateControls) setControls(preference.matches ? null : "ready");
+    }
 
     function start() {
+      autoPending = false;
+      if (preference.matches) return;
+      drawnSize = panelSize();
+      plan = planContactDrawing(panel, contactForm, canvas, guideLayer, inkLayer, dockPosition());
+      for (const group of plan.groups) group.element.classList.add("plot-pending");
       elapsed = 0;
       step = 0;
-      complete = false;
-      for (const { stroke } of moves) {
-        if (!stroke) continue;
-        stroke.path.style.opacity = 0;
-        stroke.path.style.strokeDasharray = stroke.length;
-        stroke.path.style.strokeDashoffset = stroke.length;
-      }
+      held = false;
+      station.dataset.drawing = "";
+      run();
     }
 
     function run() {
       cancelAnimationFrame(request);
       previousFrame = undefined;
-      measure();
-      station.dataset.drawing = "";
-      request = requestAnimationFrame(tick);
-    }
-
-    function finish() {
-      complete = true;
-      cancelAnimationFrame(request);
-      setPaused(true);
-      for (const path of paths) {
-        path.style.removeProperty("opacity");
-        path.style.removeProperty("stroke-dasharray");
-        path.style.removeProperty("stroke-dashoffset");
-      }
-      measure();
-      park();
-      delete station.dataset.drawing;
+      setControls("drawing");
+      if (visible) request = requestAnimationFrame(tick);
     }
 
     function tick(now) {
-      elapsed += previousFrame === undefined ? 0 : Math.min(80, now - previousFrame);
+      elapsed += previousFrame === undefined ? 0 : Math.min(95, now - previousFrame);
       previousFrame = now;
-      if (elapsed >= RUN_MS) {
+      const { moves, time } = plan;
+      const current = elapsed * time / RUN_MS;
+      while (step < moves.length && current >= moves[step].end) {
+        const { path, reveal } = moves[step++];
+        if (path) paintStroke(path, 1);
+        if (reveal) {
+          for (const stroke of reveal.paths) stroke.ink.remove();
+          reveal.element.classList.remove("plot-pending");
+        }
+      }
+
+      if (step === moves.length) {
         finish();
         return;
       }
-
-      const position = duration * (elapsed / RUN_MS);
-      while (position >= moves[step].end) {
-        const { stroke } = moves[step++];
-        if (stroke) {
-          stroke.path.style.opacity = 1;
-          stroke.path.style.strokeDashoffset = 0;
-        }
-      }
-      const { from, to, end, stroke } = moves[step];
-      const start = moves[step - 1]?.end ?? 0;
-      const fraction = (position - start) / (end - start);
-
-      if (stroke) {
-        const length = stroke.length * fraction;
-        stroke.path.style.opacity = Number(length > 0);
-        stroke.path.style.strokeDashoffset = stroke.length - length;
-        paint(stroke.path.getPointAtLength(length), false);
+      const move = moves[step];
+      const first = moves[step - 1]?.end ?? 0;
+      const progress = (current - first) / (move.end - first);
+      if (move.path) {
+        paint(paintStroke(move.path, progress), false);
+      } else if (move.at) {
+        paint(move.at, false);
       } else {
-        const eased = fraction * fraction * (3 - 2 * fraction);
-        paint(interpolate(from ?? geometry.parked, to ?? geometry.parked, eased), true);
+        const eased = progress * progress * (3 - 2 * progress);
+        paint({
+          x: move.from.x + (move.to.x - move.from.x) * eased,
+          y: move.from.y + (move.to.y - move.from.y) * eased,
+        }, true);
       }
       request = requestAnimationFrame(tick);
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(request);
-      if (entry.intersectionRatio >= VISIBLE_FRACTION && !complete && !held) run();
-    }, { threshold: VISIBLE_FRACTION });
+    paint(dockPosition(), false);
+    if (!("IntersectionObserver" in window)) return;
 
-    toggle.current = (pause) => {
-      held = pause;
-      setPaused(pause);
-      if (pause) {
-        cancelAnimationFrame(request);
-        return;
-      }
-      if (complete) start();
-      run();
-    };
-
-    if (!preference.matches) {
-      start();
-      setPaused(false);
+    function maybeStart() {
+      if (visible && ready && autoPending) start();
     }
 
-    const onResize = () => {
-      measure();
-      if (pose) paint(pose, false);
-      else park();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= VISIBLE_FRACTION;
+      if (!visible) {
+        cancelAnimationFrame(request);
+      } else if (plan && !held) {
+        run();
+      } else {
+        maybeStart();
+      }
+    }, { threshold: VISIBLE_FRACTION });
+
+    actions.current = {
+      toggle(pause) {
+        if (pause) {
+          held = true;
+          cancelAnimationFrame(request);
+          setControls("paused");
+        } else if (plan) {
+          held = false;
+          run();
+        } else {
+          start();
+        }
+      },
+      skip() {
+        autoPending = false;
+        finish();
+      },
     };
-    const handlePreference = () => {
-      if (preference.matches) finish();
-    };
-    observer.observe(board);
-    window.addEventListener("resize", onResize);
-    preference.addEventListener("change", handlePreference);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", onResize);
-      preference.removeEventListener("change", handlePreference);
+
+    function handleFocus(event) {
+      if ((plan || autoPending) && event.target.closest("form, .contact-links")) actions.current.skip();
+    }
+    function handleResize() {
+      // A phone's address bar sliding away resizes the window but not the card.
+      if (plan && panelSize() === drawnSize) return;
+      if (plan) finish();
+      else paint(dockPosition(), false);
+    }
+    function handlePreference() {
+      autoPending = false;
       finish();
+    }
+
+    observer.observe(panel);
+    panel.addEventListener("focusin", handleFocus);
+    window.addEventListener("resize", handleResize);
+    preference.addEventListener("change", handlePreference);
+    Promise.resolve(document.fonts?.ready).then(() => {
+      if (disposed) return;
+      ready = true;
+      if (!preference.matches) setControls("ready");
+      maybeStart();
+    });
+
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      panel.removeEventListener("focusin", handleFocus);
+      window.removeEventListener("resize", handleResize);
+      preference.removeEventListener("change", handlePreference);
+      actions.current = null;
+      finish(false);
     };
-  }, [dock]);
+  }, [card, dock, form]);
 
   return (
     <>
-      <div className="contact-art">
-        <svg ref={drawing} viewBox="96 85 737 375" aria-hidden="true" focusable="false">
-          <g className="contact-skyline-ink">
-            {SKYLINE.map((path) => <path key={path} d={path} />)}
-          </g>
-        </svg>
-        <MotionToggle paused={paused} onChange={(pause) => toggle.current(pause)} label="the plotter drawing" />
+      <div className="contact-drawing-controls" hidden={!controls}>
+        <MotionToggle paused={controls !== "drawing"} onChange={(pause) => actions.current?.toggle(pause)} label="the plotter drawing" />
+        <button type="button" className="link" aria-disabled={controls === "ready"}
+          onClick={() => { if (controls !== "ready") actions.current?.skip(); }}>
+          Show form now
+        </button>
       </div>
+      <svg ref={drawing} className="contact-drawing-board" aria-hidden="true" focusable="false">
+        <g ref={guides} visibility="hidden" />
+        <g ref={strokes} />
+      </svg>
       <div ref={mechanism} className="contact-mechanism" aria-hidden="true">
         <div className="contact-gantry"><i /><i /></div>
         <svg className="contact-carriage" viewBox="-19 -47 38 48" focusable="false">
