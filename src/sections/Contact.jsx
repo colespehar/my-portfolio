@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import Skyline from "../components/Skyline.jsx";
 import { buildMailto, CONTACT_EMAIL as EMAIL } from "../utils/mailto.js";
 
 // Formspree form IDs are public by design (they ship in the page HTML), but
@@ -196,6 +197,7 @@ export default function Contact() {
               )}
             </div>
           </form>
+          <Skyline />
         </div>
       </div>
     </section>

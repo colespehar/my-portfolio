@@ -440,7 +440,21 @@ dd { margin-top: 6px; color: var(--muted); font-size: 16px; }
 
 /* ---------- Contact ---------- */
 #contact { padding-bottom: 64px; }
-.contact { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding: 64px; }
+.contact {
+  display: grid;
+  grid-template: auto 1fr / 1fr 1fr;
+  gap: 24px 72px;
+  padding: 64px;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(0 0 0 / .35);
+}
+.contact form { grid-area: 1 / 2 / 3 / 3; }
+/* Runs to the card's left and bottom edges. */
+.skyline { display: block; align-self: end; width: calc(100% + 64px); margin: 0 0 -64px -64px; fill: none; stroke: var(--edge); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.skyline .tower { stroke: var(--accent); }
+.skyline .lake { stroke: var(--line); }
+.skyline.blank path { visibility: hidden; }
+.skyline.drawing path { stroke-dasharray: 1; animation: draw-skyline .7s calc(var(--i) * 32ms) ease-in-out backwards; }
+@keyframes draw-skyline { from { stroke-dashoffset: 1; visibility: hidden; } }
 .contact h2 + p { max-width: 26em; margin-top: 16px; color: var(--muted); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 28px; }
 form { display: grid; gap: 18px; }
@@ -529,7 +543,9 @@ form .button { justify-self: start; }
   .row > :not(.picture) { grid-column: 2; }
   .row-links { justify-content: start; }
   .about, .contact, .interests { grid-template-columns: 1fr; gap: 36px; }
-  .contact { padding: 36px 28px; }
+  .contact { grid-template-rows: none; padding: 36px 28px; }
+  .contact form { grid-area: auto; }
+  .skyline { width: calc(100% + 56px); max-width: 640px; margin: 0 -28px -36px; }
   dl { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 767px) {
@@ -614,6 +630,8 @@ form .button { justify-self: start; }
   .site-header, .terminal, .motion-toggle, .back-to-top, .row-links, .card-text > .link, form { display: none; }
   .struck path { animation: none; }
   .card { background: none; }
+  .contact { box-shadow: none; }
+  .skyline { display: none; }
   .card, .job, .row { break-inside: avoid; }
   h2, .section-head { break-after: avoid; }
   .drawing { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
