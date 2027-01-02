@@ -44,7 +44,6 @@
 
 .contact-drawing-controls[hidden] { display: none; }
 .contact-drawing-controls .link { padding: 4px 0; font-size: 15px; }
-.contact-drawing-controls .link[aria-disabled="true"] { opacity: .6; cursor: default; }
 
 .contact-plotter-frame {
   position: absolute;
