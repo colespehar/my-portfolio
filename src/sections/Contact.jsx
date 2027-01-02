@@ -12,12 +12,18 @@ const ENDPOINT = FORM_ID ? `https://formspree.io/f/${FORM_ID}` : null;
 const SEND_TIMEOUT_MS = 15000;
 const FIELD_LABELS = { name: "Name", email: "Email", message: "Message" };
 
+// Give each word its own reveal without changing the form's text or accessibility tree.
+const plotWords = (text) => text.split(" ").map((word, index) => (
+  <React.Fragment key={index}>{index > 0 && " "}<span data-plot-word>{word}</span></React.Fragment>
+));
+
 export default function Contact() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | handoff | timeout | error
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
   const formRef = useRef(null);
+  const card = useRef(null);
   const dock = useRef(null);
 
   // onSubmit checks the fields itself. Without JavaScript the browser must, so
@@ -129,22 +135,22 @@ export default function Contact() {
   return (
     <section id="contact">
       <div className="wrap">
-        <div className="card contact contact-plotter">
+        <div className="card contact contact-plotter" ref={card}>
           <div className="contact-plotter-frame" aria-hidden="true">
             <i /><i /><i /><i />
             <span ref={dock} className="contact-marker-dock" />
           </div>
           <div className="contact-intro">
             <div className="contact-copy">
-              <h2>Get in Touch</h2>
-              <p>Send me a message here, or find me wherever you prefer.</p>
+              <h2>{plotWords("Get in Touch")}</h2>
+              <p>{plotWords("Send me a message here, or find me wherever you prefer.")}</p>
               <div className="contact-links">
                 <a className="link" href="https://www.linkedin.com/in/colespehar/" target="_blank" rel="noreferrer">LinkedIn</a>
                 <a className="link" href="https://github.com/colespehar" target="_blank" rel="noreferrer">GitHub</a>
                 <a className="link" href={`mailto:${EMAIL}`}>Email</a>
               </div>
+              <ContactPlotter card={card} dock={dock} form={formRef} />
             </div>
-            <ContactPlotter dock={dock} />
           </div>
           <form
             ref={formRef}
@@ -175,7 +181,7 @@ export default function Contact() {
             {/* aria-disabled, not disabled: disabling the focused button
                 would drop keyboard focus to the top of the page. */}
             <button type="submit" className="button" aria-disabled={sending}>
-              {sending ? "Sending…" : "Send Message"}
+              {sending ? "Sending…" : plotWords("Send Message")}
             </button>
 
             {/* aria-live so the outcome is announced, not just shown. */}

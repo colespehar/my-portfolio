@@ -96,7 +96,7 @@ The site must be served from the domain root (`base: "/"`).
   readers "cole can code."
 - Every animation stops under `prefers-reduced-motion`.
 - On the home page the headline lands and the marker strikes out the ’t once (`Hero.css`, `HeroMarker.jsx`).
-  The plotter in the contact card draws once and parks (`ContactPlotter.jsx`). The three interests drawings loop. The drawings are Lottie files in
+  The plotter writes out the contact card once and parks (`ContactPlotter.jsx`, `contact-form-plot.js`). The three interests drawings loop. The drawings are Lottie files in
   `src/assets/hobbies/`, loaded as they come near the screen and recoloured in `global.css`.
   Anything that moves for more than five seconds needs a pause button (`useAnimation`
   has the state for one, and stops offscreen).

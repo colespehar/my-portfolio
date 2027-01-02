@@ -1,6 +1,7 @@
 .contact.contact-plotter {
   position: relative;
   isolation: isolate;
+  overflow: visible;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(44px, 6vw, 82px);
   padding: clamp(32px, 5.2vw, 76px);
@@ -19,27 +20,31 @@
 .contact-plotter form { align-self: start; }
 .contact-plotter textarea { min-height: 112px; resize: vertical; }
 
-.contact-art {
-  position: relative;
-  margin-top: auto;
-  padding-top: 28px;
-  width: min(100%, 414px);
-}
-
-.contact-art > svg { display: block; width: 100%; height: auto; overflow: visible; }
-/* In the empty sky above the sun, and above the beam. */
-.contact-art .motion-toggle { position: absolute; z-index: 2; top: 0; right: 0; background: var(--surface); }
-
-.contact-skyline-ink {
+.contact-drawing-board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
   fill: none;
-  stroke: #84d7fc;
+  stroke: #9edcfa;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2;
 }
 
-.contact-skyline-ink path:nth-child(n + 16) { stroke: #6aabca; stroke-width: 1.4; }
+.contact-plotter .plot-pending { opacity: 0; }
 
+.contact-drawing-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.contact-drawing-controls[hidden] { display: none; }
+.contact-drawing-controls .link { padding: 4px 0; font-size: 15px; }
+.contact-drawing-controls .link[aria-disabled="true"] { opacity: .6; cursor: default; }
 
 .contact-plotter-frame {
   position: absolute;
@@ -93,7 +98,6 @@
   .contact.contact-plotter { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .contact-intro { display: contents; }
   .contact-copy { grid-row: 1; }
-  .contact-art { grid-row: 3; padding-top: 58px; width: min(100%, 360px); }
 }
 
 @media (max-width: 430px) {
@@ -103,11 +107,11 @@
   .contact-marker-dock { width: 11px; }
 }
 
-.contact-copy, .contact-plotter form { position: relative; z-index: 2; }
+.contact-plotter form { position: relative; z-index: 2; }
 
 .contact-mechanism {
   position: absolute;
-  z-index: 1;
+  z-index: 4;
   inset: 0;
   --plotter-x: 14px;
   --plotter-y: calc(100% - 103px);
@@ -155,19 +159,6 @@
 
 .contact-marker { transform: translateY(var(--pen-lift, 0px)); transition: transform 50ms linear; }
 
-@media (max-width: 760px) {
-  .contact-mechanism { --art-top: calc(100% - 220px); }
-  .contact-gantry { top: var(--art-top); }
-  .contact-mechanism::before {
-    content: "";
-    position: absolute;
-    top: var(--art-top);
-    inset-inline: 10px;
-    height: 2px;
-    background: #4b677d;
-  }
-}
-
 @media (max-width: 430px) {
   .contact-mechanism { --plotter-x: 9px; --plotter-y: calc(100% - 100px); }
   .contact-gantry { bottom: 9px; }
@@ -175,4 +166,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .contact-marker { transition: none; }
+  .contact-drawing-board, .contact-drawing-controls { display: none; }
+  .contact-plotter .plot-pending { opacity: 1; }
 }
