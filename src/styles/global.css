@@ -340,15 +340,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .row .picture { aspect-ratio: 3 / 2; border-radius: 8px; }
 .row-links { display: flex; justify-content: end; gap: 20px; white-space: nowrap; }
 
-/* ---------- Project status ---------- */
+/* ---------- Project groups ---------- */
 .group + .group { margin-top: 56px; }
 .group-name { margin-bottom: 14px; color: var(--accent); font-size: 18px; }
 .rows h4 { font-size: 20px; font-weight: 600; line-height: 1.12; letter-spacing: -.022em; }
 .rows h4 a { text-decoration: none; }
 .rows h4 a:hover { color: var(--accent); }
-.status { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; color: var(--muted); font-size: 15px; }
-.state { color: var(--text); }
-.state-design { color: var(--accent); }
 
 /* ---------- Project pages ---------- */
 .project.wrap { padding-top: 32px; padding-bottom: 96px; }
@@ -356,6 +353,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .project > section { padding: 0; margin-top: 88px; }
 .h1-project { margin: 14px 0 22px; font-size: clamp(42px, 7vw, 96px); line-height: .95; text-wrap: balance; }
 .lead { max-width: 34em; font-size: 20px; line-height: 1.55; }
+.kind { color: var(--accent); font-weight: 600; }
 .project header .stack { margin-top: 14px; }
 .project dl { margin-top: 0; }
 .plate { position: relative; }

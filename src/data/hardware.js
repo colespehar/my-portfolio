@@ -52,13 +52,12 @@ const detail = (sm, lg, alt) => ({
 const STILLS = import.meta.glob("../assets/projects/screen-*.png", { eager: true, import: "default" });
 const screen = (id, name) => ({ id, name, still: STILLS[`../assets/projects/screen-${id}.png`] });
 
-// Neither machine is built yet. The main pictures are drawings of the designs
-// (src/machines) and the details are renders of the CAD models. The
-// text says "designed to" or "will" for anything that has not been tested.
+// Both are design projects. The main pictures are drawings (src/machines) and the details
+// are renders of the CAD models. Keep to "designed to" or a stated target for anything
+// that only the real machine can prove.
 export const ARCADE = {
 	id: "arcade-frame",
-	kind: "Hardware",
-	status: "design",
+	kind: "Hardware Design",
 	title: "Living Arcade Frame",
 	stack: "C++, ESP32, LED matrix, electronics, CAD",
 	text: arcadeBreakdown.lead,
@@ -82,9 +81,8 @@ export const ARCADE = {
 		atGlance: [
 			["What it does", "A wall or desk LED frame for games, ambient art, a calendar, and information screens."],
 			["What I designed", "The two enclosures, one-knob controls, and the wall frame’s C++ firmware."],
-			["Verified so far", "63 firmware checks, 1,544 rotation and panel-layout combinations, and CAD clearance checks."],
+			["How it was checked", "63 firmware checks, 1,544 rotation and panel-layout combinations, and CAD clearance checks."],
 		],
-		nextCheckpoint: "Check panel mapping and encoder input on the first hardware setup, and test-print a desk-case joint for fit.",
 		comparison: [
 			["Display", "64 × 128 · four panels", "32 × 64 · one panel"],
 			["Dimensions", "420 × 740 × 80 mm", "218 × 421 × 65 mm"],
@@ -113,8 +111,7 @@ export const ARCADE = {
 
 export const PLOTTER = {
 	id: "whiteboard-plotter",
-	kind: "Hardware",
-	status: "design",
+	kind: "Hardware Design",
 	title: "Whiteboard Plotter",
 	stack: "Python, CadQuery, mechanical design, motion control",
 	text: plotterBreakdown.lead,
@@ -139,9 +136,8 @@ export const PLOTTER = {
 		atGlance: [
 			["What it does", "Clips around a 48 × 36 inch whiteboard and moves a standard dry-erase marker."],
 			["What I designed", "A three-motor gantry, spring-loaded marker carriage, cap dock, and parametric CAD."],
-			["Verified so far", "CAD travel and collision checks, export inspection, and a design review. Physical accuracy is a target."],
+			["How it was checked", "CAD travel and collision checks, export inspection, and a design review. Physical accuracy is a target."],
 		],
-		nextCheckpoint: "Measure the actual board, test-print a rim clip, and validate pen lift, docking, and line accuracy on a prototype.",
 		drawingSteps: [
 			["Prepare", "Convert the drawing’s paths into G-code and start with a clear board."],
 			["Home", "The limit switches establish the starting position. The marker leaves the cap dock."],

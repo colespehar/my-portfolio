@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import MachineScene from "../components/MachineScene.jsx";
 import Screens from "../components/Screens.jsx";
-import Status from "../components/Status.jsx";
 import "./ProjectPage.css";
 
 /** Numbers on the picture match the list under it, so it works without JavaScript. */
@@ -81,7 +80,7 @@ function AtGlance({ entries, hasDrawing }) {
 			<Terms entries={entries} className="glance-terms" />
 			<nav className="project-jumps" aria-label="On this page">
 				<a className="link" href={hasDrawing ? "#demo" : "#screens"}>{hasDrawing ? "Watch it draw" : "See screen concepts"}</a>
-				<a className="link" href="#verification">What’s verified</a>
+				<a className="link" href="#verification">Verification</a>
 				<a className="link" href="#reference">Build reference</a>
 			</nav>
 		</section>
@@ -147,14 +146,14 @@ function BuildReference({ specs, parts, software, tools, skills }) {
 }
 
 export default function ProjectPage({ project }) {
-	const { title, kind, status, text, stack, page } = project;
-	const { hero, demo, screens, detailImages, atGlance, comparison, drawingSteps, nextCheckpoint, breakdown } = page;
+	const { title, kind, text, stack, page } = project;
+	const { hero, demo, screens, detailImages, atGlance, comparison, drawingSteps, breakdown } = page;
 	const { overview, systemText, system, details, decisions, verification } = breakdown;
 	return (
 		<article className="wrap project">
 			<a className="link" href="/#personal">All Projects</a>
 			<header>
-				<Status kind={kind} status={status} />
+				<p className="kind">{kind}</p>
 				<h1 className="h1-project">{title}</h1>
 				<p className="lead">{text}</p>
 				<p className="stack">{stack}</p>
@@ -207,9 +206,8 @@ export default function ProjectPage({ project }) {
 					{decisions.map(([name, body]) => <div key={name}><h3>{name}</h3><p>{body}</p></div>)}
 				</div>
 			</Section>
-			<Section id="verification" title="What’s Verified">
+			<Section id="verification" title="Verification">
 				<p className="lead">{verification}</p>
-				<p className="project-checkpoint"><strong>Next prototype check</strong> {nextCheckpoint}</p>
 			</Section>
 			<BuildReference {...breakdown} />
 		</article>

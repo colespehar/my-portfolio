@@ -56,8 +56,8 @@ has either an `image` or a `drawing` (a component in `components/Drawings.jsx`).
 A personal project with a `page` gets its own page at `/projects/<id>/`. Its
 content is in `src/data/hardware.js`. It needs a 1200 × 630 share picture at
 `public/og/<id>.jpg`; the build stops with an error without one. The build also
-adds the page to `sitemap.xml`. Projects with `status: "design"` are listed under
-"On the Drawing Board"; take the status away once the project is built.
+adds the page to `sitemap.xml`. Projects with
+`kind: "Hardware Design"` are listed under that heading, and the rest under "Software".
 
 The main pictures of the arcade and the plotter are drawn by the code in
 `src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`,
