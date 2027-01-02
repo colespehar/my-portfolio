@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import MotionToggle from "./MotionToggle.jsx";
 import { SKYLINE } from "../machines/skyline-plot.js";
 
 const VIEW_X = 96;
@@ -33,7 +34,10 @@ function buildMoves(paths) {
   return { moves, duration };
 }
 
+/** Draws once as it scrolls into view. Once it has finished, play draws it again. */
 export default function ContactPlotter({ dock }) {
+  const [paused, setPaused] = useState(true);
+  const toggle = useRef(null);
   const drawing = useRef(null);
   const mechanism = useRef(null);
 
@@ -45,6 +49,7 @@ export default function ContactPlotter({ dock }) {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const paths = board.querySelectorAll(".contact-skyline-ink path");
     let geometry;
+    let pose = null; // Where the pen is, or null when it is parked.
 
     function measure() {
       const art = board.getBoundingClientRect();
@@ -63,35 +68,60 @@ export default function ContactPlotter({ dock }) {
     }
 
     function paint(point, lifted) {
+      pose = point;
       const { x, y, scale } = geometry;
       machine.style.setProperty("--plotter-x", `${x + (point.x - VIEW_X) * scale}px`);
       machine.style.setProperty("--plotter-y", `${y + (point.y - VIEW_Y) * scale}px`);
       machine.style.setProperty("--pen-lift", lifted ? "-5px" : "0px");
     }
 
-    measure();
-    paint(geometry.parked, false);
+    function park() {
+      paint(geometry.parked, false);
+      pose = null;
+    }
 
-    if (preference.matches || !("IntersectionObserver" in window)) return;
+    measure();
+    park();
 
     const { moves, duration } = buildMoves(paths);
     let request = 0;
     let elapsed = 0;
     let previousFrame;
     let step = 0;
-    let complete = false;
+    let complete = true;
+    let held = false;
+
+    function start() {
+      elapsed = 0;
+      step = 0;
+      complete = false;
+      for (const { stroke } of moves) {
+        if (!stroke) continue;
+        stroke.path.style.opacity = 0;
+        stroke.path.style.strokeDasharray = stroke.length;
+        stroke.path.style.strokeDashoffset = stroke.length;
+      }
+    }
+
+    function run() {
+      cancelAnimationFrame(request);
+      previousFrame = undefined;
+      measure();
+      station.dataset.drawing = "";
+      request = requestAnimationFrame(tick);
+    }
 
     function finish() {
       complete = true;
-      observer.disconnect();
       cancelAnimationFrame(request);
+      setPaused(true);
       for (const path of paths) {
         path.style.removeProperty("opacity");
         path.style.removeProperty("stroke-dasharray");
         path.style.removeProperty("stroke-dashoffset");
       }
       measure();
-      paint(geometry.parked, false);
+      park();
       delete station.dataset.drawing;
     }
 
@@ -129,23 +159,29 @@ export default function ContactPlotter({ dock }) {
 
     const observer = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(request);
-      previousFrame = undefined;
-      if (entry.intersectionRatio < VISIBLE_FRACTION) return;
-      measure();
-      station.dataset.drawing = "";
-      request = requestAnimationFrame(tick);
+      if (entry.intersectionRatio >= VISIBLE_FRACTION && !complete && !held) run();
     }, { threshold: VISIBLE_FRACTION });
 
-    for (const { stroke } of moves) {
-      if (!stroke) continue;
-      stroke.path.style.opacity = 0;
-      stroke.path.style.strokeDasharray = stroke.length;
-      stroke.path.style.strokeDashoffset = stroke.length;
+    toggle.current = (pause) => {
+      held = pause;
+      setPaused(pause);
+      if (pause) {
+        cancelAnimationFrame(request);
+        return;
+      }
+      if (complete) start();
+      run();
+    };
+
+    if (!preference.matches) {
+      start();
+      setPaused(false);
     }
 
     const onResize = () => {
       measure();
-      if (complete || !station.hasAttribute("data-drawing")) paint(geometry.parked, false);
+      if (pose) paint(pose, false);
+      else park();
     };
     const handlePreference = () => {
       if (preference.matches) finish();
@@ -154,6 +190,7 @@ export default function ContactPlotter({ dock }) {
     window.addEventListener("resize", onResize);
     preference.addEventListener("change", handlePreference);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", onResize);
       preference.removeEventListener("change", handlePreference);
       finish();
@@ -162,12 +199,13 @@ export default function ContactPlotter({ dock }) {
 
   return (
     <>
-      <div className="contact-art" aria-hidden="true">
-        <svg ref={drawing} viewBox="96 85 737 375" focusable="false">
+      <div className="contact-art">
+        <svg ref={drawing} viewBox="96 85 737 375" aria-hidden="true" focusable="false">
           <g className="contact-skyline-ink">
             {SKYLINE.map((path) => <path key={path} d={path} />)}
           </g>
         </svg>
+        <MotionToggle paused={paused} onChange={(pause) => toggle.current(pause)} label="the plotter drawing" />
       </div>
       <div ref={mechanism} className="contact-mechanism" aria-hidden="true">
         <div className="contact-gantry"><i /><i /></div>
