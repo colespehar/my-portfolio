@@ -1,0 +1,96 @@
+#hero {
+  --terminal-delay: 2.14s;
+  --terminal-height: 552px;
+}
+
+.struck { position: relative; display: inline-block; }
+.struck svg { position: absolute; top: 4%; left: -3%; width: 122%; height: 104%; overflow: visible; }
+.hero-marker-ink {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: .093em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-marker, .hero-entrance .hero-marker-ink { opacity: 0; }
+
+.hero-entrance .impact-copy {
+  animation: ground-impact 355ms 385ms, ground-impact 355ms 965ms, ground-impact 395ms 1545ms;
+}
+.hero-entrance h1 > span {
+  --word-delay: 30ms;
+  animation: word-land 670ms var(--word-delay) both;
+  transform-origin: 16% 90%;
+}
+.hero-entrance h1 > span:nth-child(2) { --word-delay: 610ms; }
+.hero-entrance h1 > span:nth-child(3) { --word-delay: 1190ms; }
+
+.terminal-stage { min-width: 0; min-height: var(--terminal-height); }
+.terminal-stage .terminal { height: var(--terminal-height); }
+
+/* The welcome transcript and prompt fit at the initial height or expand for wrapping. */
+.terminal-stage .terminal.fresh:has(.intro-2) { height: auto; min-height: var(--terminal-height); }
+.terminal-stage .terminal.fresh:has(.intro-2) .terminal-log { flex: 1 0 auto; overflow: visible; }
+
+.hero:not(.hero-entrance) .terminal-stage .fresh :is(.typed span, .intro-1 .yes, .intro-2, .intro-2 li) {
+  animation: none;
+}
+.hero-entrance .terminal-stage[data-arrived="false"] .terminal { visibility: hidden; }
+.hero-entrance .terminal-stage[data-arrived="true"] .terminal {
+  transform-origin: 4% 100%;
+  animation: terminal-pull-in 1620ms var(--terminal-delay) both;
+}
+
+/* Keep the typed transcript behind the terminal's entrance. */
+.hero-entrance .terminal-stage .fresh .typed span { animation-delay: calc(var(--terminal-delay) + 1.27s); }
+.hero-entrance .terminal-stage .fresh .intro-1 .yes { animation-delay: calc(var(--terminal-delay) + 1.92s); }
+.hero-entrance .terminal-stage .fresh .intro-2 { animation-delay: calc(var(--terminal-delay) + 2.14s); }
+.hero-entrance .terminal-stage .fresh .intro-2 .typed span { animation-delay: calc(var(--terminal-delay) + 2.19s); }
+.hero-entrance .terminal-stage .fresh .intro-2 li { animation-delay: calc(var(--terminal-delay) + 2.51s); }
+.hero-entrance .terminal-stage .fresh .intro-2 li:nth-child(2) { animation-delay: calc(var(--terminal-delay) + 2.61s); }
+.hero-entrance .terminal-stage .fresh .intro-2 li:nth-child(3) { animation-delay: calc(var(--terminal-delay) + 2.71s); }
+.hero-entrance .terminal-stage .fresh .intro-2 li:nth-child(4) { animation-delay: calc(var(--terminal-delay) + 2.81s); }
+
+.hero-entrance.paused :is(.impact-copy, h1 > span, .terminal, .terminal *) { animation-play-state: paused; }
+.hero-entrance .terminal-stage[data-arrived] .terminal:focus-within { visibility: visible; animation: none; }
+
+@keyframes word-land {
+  0% { opacity: 0; transform: translateY(-31px) scale(.985, 1.035); animation-timing-function: cubic-bezier(.52, .04, .86, .59); }
+  24% { opacity: 1; }
+  53% { opacity: 1; transform: translateY(2px) scale(1.017, .965); animation-timing-function: cubic-bezier(.14, .7, .38, 1); }
+  73% { transform: translateY(-3px) scale(.999, 1.008); }
+  91% { transform: translateY(1px) scale(1, .995); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes ground-impact {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-2px, 3px); }
+  34% { transform: translate(2px, -2px); }
+  51% { transform: translate(-1px, 1px); }
+  76% { transform: translate(1px, 0); }
+}
+@keyframes terminal-pull-in {
+  0% { opacity: 0; transform: translateX(max(65vw, 100%)) rotate(0); animation-timing-function: cubic-bezier(.09, .68, .25, 1); }
+  12% { opacity: 1; }
+  35% { opacity: 1; transform: translateX(0) rotate(0); animation-timing-function: cubic-bezier(.14, .62, .35, 1); }
+  54% { transform: translateX(-4px) rotate(-3.6deg); animation-timing-function: cubic-bezier(.55, .05, .78, .55); }
+  72% { transform: translate(0, 1px) rotate(.55deg); }
+  79% { transform: translate(3px, -1px) rotate(-.55deg); }
+  87% { transform: translate(-2px, 1px) rotate(.22deg); }
+  94% { transform: translate(1px, 0) rotate(-.12deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (min-width: 1181px) and (max-height: 800px) {
+  #hero { --terminal-height: 486px; }
+}
+@media (max-width: 900px) {
+  #hero { --terminal-delay: 420ms; }
+}
+@media (max-width: 640px) {
+  #hero { --terminal-height: 516px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-entrance :is(.impact-copy, h1 > span, .terminal) { animation: none !important; }
+  .hero-entrance .terminal-stage[data-arrived] .terminal { visibility: visible; }
+}

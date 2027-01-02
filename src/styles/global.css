@@ -237,25 +237,6 @@ h1 > span { display: block; white-space: nowrap; }
 /* The dot in the pipeline waits until it is on screen. */
 .offscreen .parcel { animation-play-state: paused; }
 
-/* The scribble over the ’t: drawn, held, wiped away, drawn again. Paused, it stays drawn. */
-.struck { position: relative; display: inline-block; }
-.struck svg { position: absolute; top: 4%; left: -3%; width: 122%; height: 104%; overflow: visible; }
-.struck path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: .093em;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 3;
-  animation: scribble 9s .5s infinite backwards;
-}
-@keyframes scribble {
-  0% { stroke-dashoffset: 3; animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
-  13%, 80% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.5, 0, .6, 1); }
-  88%, 100% { stroke-dashoffset: -3; }
-}
-.paused .struck path { animation: none; }
-
 /* ---------- Work ---------- */
 #projects { position: absolute; }
 .section-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 40px; }
@@ -353,7 +334,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .project > section { padding: 0; margin-top: 88px; }
 .h1-project { margin: 14px 0 22px; font-size: clamp(42px, 7vw, 96px); line-height: .95; text-wrap: balance; }
 .lead { max-width: 34em; font-size: 20px; line-height: 1.55; }
-.kind { color: var(--accent); font-weight: 600; }
 .project header .stack { margin-top: 14px; }
 .project dl { margin-top: 0; }
 .plate { position: relative; }
@@ -440,21 +420,7 @@ dd { margin-top: 6px; color: var(--muted); font-size: 16px; }
 
 /* ---------- Contact ---------- */
 #contact { padding-bottom: 64px; }
-.contact {
-  display: grid;
-  grid-template: auto 1fr / 1fr 1fr;
-  gap: 24px 72px;
-  padding: 64px;
-  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(0 0 0 / .35);
-}
-.contact form { grid-area: 1 / 2 / 3 / 3; }
-/* Runs to the card's left and bottom edges. */
-.skyline { display: block; align-self: end; width: calc(100% + 64px); margin: 0 0 -64px -64px; fill: none; stroke: var(--edge); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.skyline .tower { stroke: var(--accent); }
-.skyline .lake { stroke: var(--line); }
-.skyline.blank path { visibility: hidden; }
-.skyline.drawing path { stroke-dasharray: 1; animation: draw-skyline .7s calc(var(--i) * 32ms) ease-in-out backwards; }
-@keyframes draw-skyline { from { stroke-dashoffset: 1; visibility: hidden; } }
+.contact { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding: 64px; }
 .contact h2 + p { max-width: 26em; margin-top: 16px; color: var(--muted); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 28px; }
 form { display: grid; gap: 18px; }
@@ -543,9 +509,7 @@ form .button { justify-self: start; }
   .row > :not(.picture) { grid-column: 2; }
   .row-links { justify-content: start; }
   .about, .contact, .interests { grid-template-columns: 1fr; gap: 36px; }
-  .contact { grid-template-rows: none; padding: 36px 28px; }
-  .contact form { grid-area: auto; }
-  .skyline { width: calc(100% + 56px); max-width: 640px; margin: 0 -28px -36px; }
+  .contact { padding: 36px 28px; }
   dl { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 767px) {
@@ -613,7 +577,7 @@ form .button { justify-self: start; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .parcel, .struck path, .terminal * { animation: none !important; }
+  .parcel, .terminal * { animation: none !important; }
   .hero .motion-toggle { display: none; }
   .parcel { offset-distance: 75%; }
   .screen.on > * { animation: none; }
@@ -628,10 +592,7 @@ form .button { justify-self: start; }
   body { background: none; }
   :root { --bg: #fff; --surface: #fff; --surface-2: #fff; --line: #bbb; --edge: #888; --text: #111; --muted: #444; --accent: #1d5a7c; }
   .site-header, .terminal, .motion-toggle, .back-to-top, .row-links, .card-text > .link, form { display: none; }
-  .struck path { animation: none; }
   .card { background: none; }
-  .contact { box-shadow: none; }
-  .skyline { display: none; }
   .card, .job, .row { break-inside: avoid; }
   h2, .section-head { break-after: avoid; }
   .drawing { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

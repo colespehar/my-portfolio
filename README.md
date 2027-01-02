@@ -57,7 +57,7 @@ A personal project with a `page` gets its own page at `/projects/<id>/`. Its
 content is in `src/data/hardware.js`. It needs a 1200 × 630 share picture at
 `public/og/<id>.jpg`; the build stops with an error without one. The build also
 adds the page to `sitemap.xml`. Projects with
-`kind: "Hardware Design"` are listed under that heading, and the rest under "Software".
+`status: "design"` are listed under "Hardware Design", and the rest under "Software".
 
 The main pictures of the arcade and the plotter are drawn by the code in
 `src/machines/`, which loads only on their pages. `arcade-hero*`, `plotter-hero*`,
@@ -95,7 +95,8 @@ The site must be served from the domain root (`base: "/"`).
 - The headline says "can’t" with the ’t scribbled out. Its `aria-label` gives screen
   readers "cole can code."
 - Every animation stops under `prefers-reduced-motion`.
-- On the home page the scribble and the three interests drawings loop. The drawings are Lottie files in
+- On the home page the headline lands and the marker strikes out the ’t once (`Hero.css`, `HeroMarker.jsx`).
+  The plotter in the contact card draws once and parks (`ContactPlotter.jsx`). The three interests drawings loop. The drawings are Lottie files in
   `src/assets/hobbies/`, loaded as they come near the screen and recoloured in `global.css`.
   Anything that moves for more than five seconds needs a pause button (`useAnimation`
   has the state for one, and stops offscreen).

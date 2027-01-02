@@ -3,11 +3,10 @@ import FilmLink from "../components/FilmLink.jsx";
 import Picture from "../components/Picture.jsx";
 import { PERSONAL } from "../data/projects.js";
 
-const HARDWARE = "Hardware Design";
 const GROUPS = [
-	["Software", PERSONAL.filter((p) => p.kind !== HARDWARE)],
-	[HARDWARE, PERSONAL.filter((p) => p.kind === HARDWARE)],
-];
+	["Software", PERSONAL.filter((p) => p.status !== "design")],
+	["Hardware Design", PERSONAL.filter((p) => p.status === "design")],
+].filter(([, list]) => list.length);
 
 function Row({ id, title, stack, text, image, film, demo, code, page }) {
 	const url = page && `/projects/${id}/`;

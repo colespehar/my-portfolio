@@ -146,14 +146,14 @@ function BuildReference({ specs, parts, software, tools, skills }) {
 }
 
 export default function ProjectPage({ project }) {
-	const { title, kind, text, stack, page } = project;
+	const { title, text, stack, page } = project;
 	const { hero, demo, screens, detailImages, atGlance, comparison, drawingSteps, breakdown } = page;
 	const { overview, systemText, system, details, decisions, verification } = breakdown;
 	return (
 		<article className="wrap project">
 			<a className="link" href="/#personal">All Projects</a>
 			<header>
-				<p className="kind">{kind}</p>
+				<p className="kind">Hardware Design</p>
 				<h1 className="h1-project">{title}</h1>
 				<p className="lead">{text}</p>
 				<p className="stack">{stack}</p>
