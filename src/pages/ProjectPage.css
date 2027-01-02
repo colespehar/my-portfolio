@@ -1,0 +1,54 @@
+.project.wrap > header { margin-bottom: 28px; }
+.project > .at-a-glance {
+  margin: 0 0 28px;
+  padding: 18px clamp(16px, 2.5vw, 28px);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.at-a-glance h2 { margin-bottom: 12px; font-size: 20px; }
+.project .glance-terms {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.glance-terms dt { font-size: 15px; }
+.glance-terms dd { font-size: 15px; line-height: 1.45; }
+.project-jumps { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 15px; }
+.drawing-demo-choices .drawing-replay { margin-inline-start: auto; }
+.frame-comparison { margin-top: 20px; table-layout: fixed; }
+.frame-comparison :is(th, td):last-child { width: auto; }
+
+.project-steps, .project-system { padding: 0; list-style: none; display: grid; gap: 12px; margin-top: 22px; }
+.project-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); counter-reset: drawing-step; }
+.project-system { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project-steps > li, .project-system > li { border: 1px solid var(--edge); background: var(--surface); border-radius: 12px; padding: 15px; }
+.project-steps > li { counter-increment: drawing-step; }
+.project-steps h3::before { content: counter(drawing-step) " · "; color: var(--accent); }
+.project-steps h3, .project-system h3 { font-size: 18px; margin-bottom: 6px; }
+.project-steps p, .project-system ul, .project-decisions p { color: var(--muted); }
+.project-system ul { padding-inline-start: 19px; }
+.project-decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: 20px; }
+.project-decisions h3 { font-size: 20px; }
+.project-decisions p { margin-top: 5px; }
+.project-checkpoint { margin-top: 18px; color: var(--muted); }
+.project-checkpoint strong { color: var(--accent); display: block; }
+.project-reference { display: grid; gap: 28px; }
+.project-reference h3 { margin-bottom: 12px; font-size: 22px; }
+.project-reference dl { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); padding-top: 14px; }
+.project-reference .project-code { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project-code span, .project-parts td span { color: var(--muted); display: block; font-size: 14px; font-weight: 400; }
+.project-parts th[scope="rowgroup"] { padding-top: 20px; }
+
+@media (max-width: 850px) {
+  .project-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-reference .project-code { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .project .glance-terms, .project-system, .project-decisions, .project-reference .project-code { grid-template-columns: 1fr; }
+  .project-jumps { gap: 6px 12px; }
+  .drawing-demo-choices .drawing-replay { margin-inline-start: 0; }
+  .frame-comparison :is(th, td) { overflow-wrap: anywhere; padding-inline-end: 8px; }
+}
