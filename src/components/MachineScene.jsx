@@ -17,7 +17,7 @@ const SCENES = {
  * ride along with the parts they mark. `held` starts it paused. A `dated` still
  * is only a placeholder, so today's drawing replaces it even then.
  */
-export default function MachineScene({ name, label, held: heldNow = false, dated = false, onPause }) {
+export default function MachineScene({ name, label, held: heldNow = false, dated = false, onPause, replay = false }) {
 	const root = useRef(null);
 	const state = useRef(null);
 	const [failed, setFailed] = useState(false);
@@ -45,7 +45,8 @@ export default function MachineScene({ name, label, held: heldNow = false, dated
 			now.last = seconds;
 			const plate = root.current.parentElement;
 			// Someone tabbing through the numbers needs every part in view.
-			const spots = now.scene.draw(now.context, seconds - now.start, !!plate.querySelector("a:focus-visible"));
+			const offset = replay ? (now.scene.replayOffset ?? 0) : 0;
+				const spots = now.scene.draw(now.context, seconds - now.start + offset, !!plate.querySelector("a:focus-visible"));
 			plate.querySelectorAll("a").forEach((mark, i) => {
 				// Parts out of the picture have no spot.
 				mark.classList.toggle("away", !spots[i]);
@@ -55,9 +56,13 @@ export default function MachineScene({ name, label, held: heldNow = false, dated
 			});
 			root.current.classList.add("ready");
 		},
-		[name]
+		[name, replay]
 	);
 	const [paused, setPaused] = useAnimation(root, draw, held);
+
+	useEffect(() => {
+		if (replay) setPaused(false);
+	}, [replay, setPaused]);
 
 	useEffect(() => {
 		if (!dated || !(held || window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;

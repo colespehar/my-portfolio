@@ -40,7 +40,7 @@ src/
   pages/        ProjectPage.jsx, the layout of a project's own page
   machines/     the arcade and the plotter, drawn live on a canvas
   sections/     Work, Experience, Personal, About, Contact
-  data/         projects.js (all projects), hardware.js (the ones with pages), profile.js (jobs and skills)
+  data/         projects.js (all projects), hardware.js (the hardware ones), profile.js (jobs and skills)
   hooks/        useScrollFrame.js
   styles/       global.css
   assets/       images (WebP) and fonts
@@ -54,8 +54,7 @@ has either an `image` or a `drawing` (a component in `components/Drawings.jsx`).
 ### Project pages
 
 A personal project with a `page` gets its own page at `/projects/<id>/`. Its
-content is in `src/data/hardware.js`. Every page needs `hero`,
-`overview`, `skills`, `system`, `decisions`, `code` and `tools`; the other sections show only when they have content. It needs a 1200 × 630 share picture at
+content is in `src/data/hardware.js`. It needs a 1200 × 630 share picture at
 `public/og/<id>.jpg`; the build stops with an error without one. The build also
 adds the page to `sitemap.xml`. Projects with
 `kind: "Hardware Design"` are listed under that heading, and the rest under "Software".
@@ -65,7 +64,6 @@ The main pictures of the arcade and the plotter are drawn by the code in
 `plotter-front*` and `plotter-calendar*` are stills of its first frame, so retake
 them after changing it. The detail pictures are renders of the CAD models. The
 skyline in `arcade-layers*` is a frame of `toronto.js` laid over the render.
-`arcade-desk*` shows the desk hockey screen from `screens.js`.
 `screens.js`, `toronto.js`, `games.js` and `information.js` there draw the arcade's
 screens, and `screen-*.png` are their stills. The two calendar stills have no
 date on them, so they don't go stale; the pages draw today's over them.

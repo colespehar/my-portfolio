@@ -302,6 +302,7 @@ function makePlotter(width, { strokes, duration, framing, boardShadow, ink, inkW
 
 	return {
 		height: framing.height,
+		replayOffset: OPENING / SPEED,
 		draw(context, seconds) {
 			if (c !== context) {
 				c = context;
