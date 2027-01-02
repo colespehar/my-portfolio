@@ -8,6 +8,7 @@ const RUN_MS = 10100;
 export default function ContactPlotter({ card, dock, form }) {
   const [controls, setControls] = useState(null);
   const actions = useRef(null);
+  const buttons = useRef(null);
   const drawing = useRef(null);
   const guides = useRef(null);
   const strokes = useRef(null);
@@ -60,6 +61,10 @@ export default function ContactPlotter({ card, dock, form }) {
       held = false;
       delete station.dataset.drawing;
       paint(dockPosition(), false);
+      // "Show form now" is about to go, so keep keyboard focus beside it.
+      if (buttons.current?.contains(document.activeElement)) {
+        buttons.current.querySelector("button").focus({ preventScroll: true });
+      }
       if (updateControls) setControls(preference.matches ? null : "ready");
     }
 
@@ -193,12 +198,11 @@ export default function ContactPlotter({ card, dock, form }) {
 
   return (
     <>
-      <div className="contact-drawing-controls" hidden={!controls}>
+      <div ref={buttons} className="contact-drawing-controls" hidden={!controls}>
         <MotionToggle paused={controls !== "drawing"} onChange={(pause) => actions.current?.toggle(pause)} label="the plotter drawing" />
-        <button type="button" className="link" aria-disabled={controls === "ready"}
-          onClick={() => { if (controls !== "ready") actions.current?.skip(); }}>
-          Show form now
-        </button>
+        {(controls === "drawing" || controls === "paused") && (
+          <button type="button" className="link" onClick={() => actions.current?.skip()}>Show form now</button>
+        )}
       </div>
       <svg ref={drawing} className="contact-drawing-board" aria-hidden="true" focusable="false">
         <g ref={guides} visibility="hidden" />
