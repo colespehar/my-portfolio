@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import ContactPlotter from "../components/ContactPlotter.jsx";
+import "./Contact.css";
 import { buildMailto, CONTACT_EMAIL as EMAIL } from "../utils/mailto.js";
 
 // Formspree form IDs are public by design (they ship in the page HTML), but
@@ -16,6 +18,7 @@ export default function Contact() {
   const [fieldErrors, setFieldErrors] = useState({});
 
   const formRef = useRef(null);
+  const dock = useRef(null);
 
   // onSubmit checks the fields itself. Without JavaScript the browser must, so
   // `noValidate` cannot be in the prerendered HTML.
@@ -126,15 +129,22 @@ export default function Contact() {
   return (
     <section id="contact">
       <div className="wrap">
-        <div className="card contact">
-          <div>
-            <h2>Get in Touch</h2>
-            <p>Send me a message here, or find me wherever you prefer.</p>
-            <div className="contact-links">
-              <a className="link" href="https://www.linkedin.com/in/colespehar/" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a className="link" href="https://github.com/colespehar" target="_blank" rel="noreferrer">GitHub</a>
-              <a className="link" href={`mailto:${EMAIL}`}>Email</a>
+        <div className="card contact contact-plotter">
+          <div className="contact-plotter-frame" aria-hidden="true">
+            <i /><i /><i /><i />
+            <span ref={dock} className="contact-marker-dock" />
+          </div>
+          <div className="contact-intro">
+            <div className="contact-copy">
+              <h2>Get in Touch</h2>
+              <p>Send me a message here, or find me wherever you prefer.</p>
+              <div className="contact-links">
+                <a className="link" href="https://www.linkedin.com/in/colespehar/" target="_blank" rel="noreferrer">LinkedIn</a>
+                <a className="link" href="https://github.com/colespehar" target="_blank" rel="noreferrer">GitHub</a>
+                <a className="link" href={`mailto:${EMAIL}`}>Email</a>
+              </div>
             </div>
+            <ContactPlotter dock={dock} />
           </div>
           <form
             ref={formRef}

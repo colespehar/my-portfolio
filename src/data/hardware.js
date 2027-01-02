@@ -52,12 +52,13 @@ const detail = (sm, lg, alt) => ({
 const STILLS = import.meta.glob("../assets/projects/screen-*.png", { eager: true, import: "default" });
 const screen = (id, name) => ({ id, name, still: STILLS[`../assets/projects/screen-${id}.png`] });
 
-// Both are design projects. The main pictures are drawings (src/machines) and the details
-// are renders of the CAD models. Keep to "designed to" or a stated target for anything
-// that only the real machine can prove.
+// Neither machine is built yet. The main pictures are drawings of the designs
+// (src/machines) and the details are renders of the CAD models. The
+// text says "designed to" or "will" for anything that has not been tested.
 export const ARCADE = {
 	id: "arcade-frame",
-	kind: "Hardware Design",
+	kind: "Hardware",
+	status: "design",
 	title: "Living Arcade Frame",
 	stack: "C++, ESP32, LED matrix, electronics, CAD",
 	text: arcadeBreakdown.lead,
@@ -111,7 +112,8 @@ export const ARCADE = {
 
 export const PLOTTER = {
 	id: "whiteboard-plotter",
-	kind: "Hardware Design",
+	kind: "Hardware",
+	status: "design",
 	title: "Whiteboard Plotter",
 	stack: "Python, CadQuery, mechanical design, motion control",
 	text: plotterBreakdown.lead,
